@@ -2581,6 +2581,17 @@ kbd {
 .ki-ampel-kopf { display: flex; align-items: center; gap: 6px; }
 .ki-ampel-kopf .ki-ampel { width: 10px; height: 10px; }
 .ki-ampel-pop .btn { margin-top: 2px; }
+
+/* Während die KI-Karte am Baustein offen ist: keine zweiten Knöpfe („KI füllen“, „Wörter eingeben“) dahinter */
+.ab-block.is-karte .ab-qr-leer, .ab-block.is-karte .ki-magic { visibility: hidden; }
+
+/* „Bitte prüfen“: von der KI gefüllt, noch nicht angefasst – Chip oben rechts bei den Quellen (nicht im Druck) */
+.ab-qchip.ab-pruefen { gap: 4px; padding-right: 3px; cursor: pointer; background: #fff7e6; border-color: #f5c26b; color: #8a4b00; }
+.ab-pruefen-ok { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 1px solid #f5c26b; font-size: 9px; }
+.ab-qchips:hover .ab-qchip.ab-pruefen { border-color: #f5c26b; }
+.ab-qchip.ab-pruefen:hover { background: #ecfdf3; border-color: #4ade80; color: #166534; }
+.ab-qchip.ab-pruefen:hover .ab-pruefen-ok { border-color: #16a34a; background: #16a34a; color: #fff; }
+.ul-druck-p { margin: 0 0 10px; }
 /* ============================================================
    KAUZ – Einführung mit dem Kauz (src/tour.js), Update-Hinweis, „Was ist neu?“
    ============================================================ */
@@ -3408,7 +3419,7 @@ kbd {
                     </template>
                     <p class="ab-raster-tipp" x-show="!s.bloecke.length && !zug && !typWahl">Feld anklicken oder mehrere aufziehen</p>
                     <template x-for="b in s.bloecke" :key="b.id">
-                      <div class="ab-block" :id="'b-' + b.id" :data-block="b.id" :class="{ ['typ-' + b.typ]: true, ['art-' + artVon(b)]: !!artVon(b), 'ohne-kopf': !!b.art && !!b.ohneKopf, 'is-ueberlauf': b.typ === 'text' && !!ueberlauf[b.id] && !kiJobVon(b.id), 'is-markiert': istMarkiert(b), 'is-bewegt': !!bewegen && bewegen.b.id === b.id, 'is-ersetzt': wirdErsetzt(s, b), 'is-quellziel': quelleZiel === b.id, 'is-ki': !!kiJobVon(b.id), 'ki-erschienen': !!kiNeu[b.id] }" :style="blockStil(b)" @pointerdown="klickBlock(b, $event)"
+                      <div class="ab-block" :id="'b-' + b.id" :data-block="b.id" :class="{ ['typ-' + b.typ]: true, ['art-' + artVon(b)]: !!artVon(b), 'ohne-kopf': !!b.art && !!b.ohneKopf, 'is-ueberlauf': b.typ === 'text' && !!ueberlauf[b.id] && !kiJobVon(b.id), 'is-markiert': istMarkiert(b), 'is-bewegt': !!bewegen && bewegen.b.id === b.id, 'is-ersetzt': wirdErsetzt(s, b), 'is-quellziel': quelleZiel === b.id, 'is-ki': !!kiJobVon(b.id), 'is-karte': !!karte && karte.id === b.id, 'ki-erschienen': !!kiNeu[b.id] }" :style="blockStil(b)" @pointerdown="klickBlock(b, $event)"
                         @dragover="quelleUeberBlock($event, b)" @dragleave="if (quelleZiel === b.id && !$el.contains($event.relatedTarget)) quelleZiel = null" @drop="quelleAufBlock($event, b)">
                         <template x-if="b.typ === 'text'">
                           <div class="ab-textblock" :class="{ 'is-lt': !!b.lt, 'zeige-anfang': !!b.lt && !!b.ltAnfang, 'has-sf': !!b.sf }">
@@ -3547,8 +3558,10 @@ kbd {
                         <template x-if="b.typ === 'text' && ueberlauf[b.id] && !kiJobVon(b.id)">
                           <button type="button" class="ab-ueberlauf" @pointerdown.stop @click.stop="ulMenueAuf(s, b, $event)" title="Hier steht mehr Text, als in den Baustein passt. Klicken für Lösungen."><svg aria-hidden="true"><use href="#i-plus" /></svg><span x-text="ulText(b)"></span></button>
                         </template>
-                        <div class="ab-qchips" x-show="kiAn && (b.quellen?.length || (kiTyp(b) && istMarkiert(b) && !istLeer(b) && !kiJobVon(b.id)))"
+                        <div class="ab-qchips" x-show="kiAn && (b.quellen?.length || (b.kiPruefen && !istLeer(b) && !kiJobVon(b.id)) || (kiTyp(b) && istMarkiert(b) && !istLeer(b) && !kiJobVon(b.id)))"
                           @pointerdown.stop @click.stop="karteAuf(s, b)" title="Quelle, Wunsch an die KI, neu füllen">
+                          <button type="button" class="ab-qchip ab-pruefen" x-show="b.kiPruefen && !kiJobVon(b.id) && !istLeer(b)" x-cloak @pointerdown.stop @click.stop="delete b.kiPruefen"
+                            title="Von der KI gefüllt – bitte auf Fachfehler prüfen. Klick: als geprüft abhaken. Verschwindet auch, sobald du den Baustein bearbeitest. Nicht im Ausdruck."><svg aria-hidden="true"><use href="#i-wand" /></svg> Bitte prüfen <span class="ab-pruefen-ok">✓</span></button>
                           <span class="ab-qchip is-ki" x-show="kiAn && kiTyp(b) && !istLeer(b) && !kiJobVon(b.id)"><svg aria-hidden="true"><use href="#i-wand" /></svg><span>KI</span></span>
                           <template x-for="q in blockQuellen(b)" :key="q.id">
                             <span class="ab-qchip" :title="'Quelle: ' + (q.titel || q.url)"><svg aria-hidden="true"><use :href="quelleIcon(q)" /></svg><span x-text="q.titel || q.url"></span></span>
@@ -3755,15 +3768,16 @@ kbd {
 
       <!-- Warnung vor dem Drucken -->
       <template x-if="ulDruck">
-        <div class="modal" role="dialog" aria-modal="true" aria-label="Text passt nicht" @click.self="ulDruck = null" @keydown.escape.window="ulDruck = null">
+        <div class="modal" role="dialog" aria-modal="true" :aria-label="ulDruckTitel(ulDruck)" @click.self="ulDruck = null" @keydown.escape.window="ulDruck = null">
           <div class="sheet bs-sheet">
             <div class="sheet-head">
-              <h2 class="sheet-title">Text passt nicht aufs Blatt</h2>
+              <h2 class="sheet-title" x-text="ulDruckTitel(ulDruck)"></h2>
               <button type="button" class="icon-btn" aria-label="Schließen" @click="ulDruck = null"><svg class="icon"><use href="#i-x" /></svg></button>
             </div>
-            <p x-text="(ulDruck.n === 1 ? 'In einem Baustein steht' : 'In ' + ulDruck.n + ' Bausteinen steht') + ' mehr Text, als hineinpasst. Der verdeckte Teil fehlt im Ausdruck.'"></p>
+            <template x-for="t in ulDruckText(ulDruck)"><p class="ul-druck-p" x-text="t"></p></template>
             <div class="sheet-actions">
               <button type="button" class="btn btn-ghost" @click="ulTrotzdemDrucken()">Trotzdem drucken</button>
+              <button type="button" class="btn btn-ghost" x-show="!ulDruck.n && !ulDruck.leer.length" @click="ulKiAbhaken()" title="Alle als geprüft abhaken und drucken">Ist geprüft – drucken</button>
               <button type="button" class="btn btn-primary" @click="ulZeigen()" x-init="$nextTick(() => $el.focus())">Anzeigen</button>
             </div>
           </div>
@@ -6462,7 +6476,7 @@ var qrcode = function() {
 }));
     </script>
     <script type="module">
-const KAUZ_VERSION = "1.1.0", KAUZ_STAND = "2026-12-15T14:08:59Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
+const KAUZ_VERSION = "1.1.1", KAUZ_STAND = "2026-12-15T14:42:14Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
 const BS_BRIDGE_SKRIPT = "// ==UserScript==\n// @name         KAUZ-Bridge (YouTube-Transkripte)\n// @namespace    kauz-arbeitsblatt\n// @version      1.0.1\n// @description  Holt f\u00fcr KAUZ Titel und Transkript von YouTube-Videos \u2013 direkt aus deinem Browser, ohne fremde Dienste. Nur lesend.\n// @author       KAUZ \u2013 Kaufis Arbeitsblatt- & Unterrichts-Zentrale\n// @match        file:///*arbeitsblattassistent*\n// @match        file:///*KAUZ*\n// @match        file:///*kauz*\n// @match        http://localhost/*\n// @match        http://127.0.0.1/*\n// @connect      www.youtube.com\n// @connect      youtube.com\n// @grant        GM_xmlhttpRequest\n// @grant        GM.xmlHttpRequest\n// @sandbox      JavaScript\n// @run-at       document-start\n// @noframes\n// ==/UserScript==\n\n/*\n * Protokoll (postMessage im selben Fenster):\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-hallo\" }                 Bridge \u2192 KAUZ  { kauz: \"bridge-da\", version }\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-yt\", id, video }         Bridge \u2192 KAUZ  { kauz: \"bridge-yt-daten\", id, titel, kanal, text, sprache, auto }\n *                                                                          | { kauz: \"bridge-yt-fehler\", id, text }\n * Weg: Video-Seite (Titel, API-Schl\u00fcssel, Untertitelspuren) \u2192 Innertube-Player als Android-App (liefert\n * Untertitel-Links ohne PO-Token) \u2192 Untertitel-XML. F\u00e4llt einer aus, wird der n\u00e4chste versucht.\n */\n(function () {\n  const VERSION = \"1.0.1\";\n  // Ohne @grant (z. B. wenn oben noch \u201e@grant none\u201c aus der Tampermonkey-Vorlage steht) gibt es keine GM-Funktionen\n  const gm = typeof GM_xmlhttpRequest === \"function\" ? GM_xmlhttpRequest : typeof GM !== \"undefined\" && typeof GM.xmlHttpRequest === \"function\" ? GM.xmlHttpRequest : null;\n  const OHNE_RECHTE = \"Tampermonkey gibt der Bridge keine Rechte (GM_xmlhttpRequest fehlt). Meist steht im Skriptkopf noch \u201e@grant none\u201c aus der Vorlage. L\u00f6sung: Bridge in Tampermonkey l\u00f6schen und \u00fcber \u201eBridge installieren\u201c in KAUZ neu installieren\";\n  const holen = (url, o = {}) =>\n    new Promise((ok, nein) => {\n      if (!gm) return nein(new Error(OHNE_RECHTE));\n      gm({\n        url, method: o.method || \"GET\", headers: o.headers, data: o.body, anonymous: !!o.anonym, timeout: 30000,\n        onload: (r) => ok({ status: r.status, text: r.responseText }),\n        onerror: () => nein(new Error(\"YouTube nicht erreichbar \u2013 Internet oder Tampermonkey-Freigabe pr\u00fcfen\")),\n        ontimeout: () => nein(new Error(\"YouTube antwortet nicht (Zeit\u00fcberschreitung)\")),\n      });\n    });\n  const lokal = location.protocol === \"file:\" || location.origin === \"null\";\n  const senden = (m) => window.postMessage(m, lokal ? \"*\" : location.origin);\n\n  // JSON-Array/Objekt ab Position i herausschneiden (Klammern z\u00e4hlen, Strings beachten)\n  function jsonAb(t, i) {\n    let tiefe = 0, inStr = false;\n    for (let k = i; k < t.length; k++) {\n      const c = t[k];\n      if (inStr) { if (c === \"\\\\\") k++; else if (c === '\"') inStr = false; continue; }\n      if (c === '\"') inStr = true;\n      else if (c === \"[\" || c === \"{\") tiefe++;\n      else if ((c === \"]\" || c === \"}\") && --tiefe === 0) return t.slice(i, k + 1);\n    }\n    return null;\n  }\n  const entities = (s) => { const d = new DOMParser().parseFromString(\"<!doctype html><body>\" + s, \"text/html\"); return d.body.textContent || \"\"; };\n  function spurenAus(json) { return json?.captions?.playerCaptionsTracklistRenderer?.captionTracks || []; }\n  function besteSpur(spuren) {\n    const rang = (s) => (s.languageCode?.startsWith(\"de\") ? 0 : s.languageCode?.startsWith(\"en\") ? 2 : 4) + (s.kind === \"asr\" ? 1 : 0);\n    return [...spuren].sort((a, b) => rang(a) - rang(b))[0];\n  }\n  function xmlZuText(xml) {\n    // srv1: <text start dur>\u2026</text>   srv3: <p t d><s>\u2026</s></p>\n    let teile = [...xml.matchAll(/<text\\b[^>]*>([\\s\\S]*?)<\\/text>/g)].map((m) => m[1]);\n    if (!teile.length) teile = [...xml.matchAll(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, \"\"));\n    // YouTube kodiert doppelt (&amp;#39;) \u2192 zweimal entschl\u00fcsseln\n    return entities(entities(teile.join(\" \").replace(/<[^>]+>/g, \"\"))).replace(/\\[(Musik|Music|Applaus|Applause)\\]/gi, \" \").replace(/\\s+/g, \" \").trim();\n  }\n\n  async function transkript(video) {\n    const fehler = [];\n    let titel = \"\", kanal = \"\", key = \"\", webSpuren = [];\n    // 1) Video-Seite (mit deinen YouTube-Cookies \u2192 keine Zustimmungsseite)\n    try {\n      const r = await holen(\"https://www.youtube.com/watch?v=\" + video + \"&hl=de\");\n      const t = r.text;\n      key = t.match(/\"INNERTUBE_API_KEY\":\"([^\"]+)\"/)?.[1] || \"\";\n      const i = t.indexOf(\"ytInitialPlayerResponse\");\n      const j = i >= 0 ? t.indexOf(\"{\", i) : -1;\n      const pr = j >= 0 ? JSON.parse(jsonAb(t, j) || \"{}\") : {};\n      titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\";\n      webSpuren = spurenAus(pr);\n      if (pr.playabilityStatus?.status && pr.playabilityStatus.status !== \"OK\" && !titel) fehler.push(\"Video nicht verf\u00fcgbar (\" + (pr.playabilityStatus.reason || pr.playabilityStatus.status) + \")\");\n    } catch (e) { fehler.push(e.message); }\n    // 2) Innertube-Player als Android-App \u2192 Untertitel-Links ohne PO-Token\n    const versuche = [];\n    try {\n      const r = await holen(\"https://www.youtube.com/youtubei/v1/player?prettyPrint=false\" + (key ? \"&key=\" + key : \"\"), {\n        method: \"POST\", anonym: true, headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ context: { client: { clientName: \"ANDROID\", clientVersion: \"20.10.38\", hl: \"de\" } }, videoId: video }),\n      });\n      const pr = JSON.parse(r.text || \"{}\");\n      if (!titel) { titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\"; }\n      const s = besteSpur(spurenAus(pr)); if (s) versuche.push(s);\n    } catch (e) { fehler.push(\"Player: \" + e.message); }\n    const w = besteSpur(webSpuren); if (w) versuche.push(w);\n    const fehlerMit = (text) => Object.assign(new Error(text), { titel, kanal });\n    if (!versuche.length) {\n      if (!webSpuren.length && !fehler.length) throw fehlerMit(\"Zu diesem Video gibt es keine Untertitel \u2013 auch keine automatischen\");\n      throw fehlerMit(fehler.join(\" \u00b7 \") || \"Keine Untertitel gefunden\");\n    }\n    // 3) Untertitel laden\n    for (const spur of versuche) {\n      try {\n        const r = await holen(spur.baseUrl.replace(/&fmt=[^&]*/, \"\"), { anonym: true });\n        const text = xmlZuText(r.text || \"\");\n        if (text) return { titel, kanal, text, sprache: spur.languageCode || \"\", auto: spur.kind === \"asr\" };\n        fehler.push(\"leere Antwort\");\n      } catch (e) { fehler.push(e.message); }\n    }\n    throw fehlerMit(\"YouTube hat das Transkript nicht herausgegeben (\" + fehler.join(\" \u00b7 \") + \")\");\n  }\n\n  window.addEventListener(\"message\", async (e) => {\n    if (e.source !== window) return;\n    const d = e.data;\n    if (d?.kauz === \"bridge-hallo\") senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n    else if (d?.kauz === \"bridge-yt\" && /^[\\w-]{11}$/.test(d.video || \"\")) {\n      if (!gm) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: OHNE_RECHTE }); return; }\n      try { senden({ kauz: \"bridge-yt-daten\", id: d.id, ...(await transkript(d.video)) }); }\n      catch (err) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: err.message, titel: err.titel || \"\", kanal: err.kanal || \"\" }); }\n    }\n  });\n  senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n})();\n";
 /* ============================================================
    KAUZ – Arbeitsblatt-Editor: Seitenlayout, Kopf/Fuß, Schul-Design
@@ -8025,6 +8039,7 @@ function rtState() {
     woerterUebernehmen() {
       const d = this.woerterDialog, { s, b } = this.woerterBlock(); this.woerterDialog = null;
       if (!b) return;
+      delete b.kiPruefen;
       if (b.typ === "zuordnung") {
         b.paare = d.zeilen.filter((z) => z.w.trim() || z.h.trim()).map((z) => ({ l: z.w.trim(), r: z.h.trim() }));
         for (const k of ["titelL", "titelR"]) { if (d[k].trim()) b[k] = d[k].trim(); else delete b[k]; }
@@ -8226,6 +8241,16 @@ function qlNutzText(q) {
 let qlSeitenCache = { text: null, m: null };
 function qlSeitenMap(text) { if (qlSeitenCache.text !== text) qlSeitenCache = { text, m: qlSeitenTeilen(text) || new Map() }; return qlSeitenCache.m; }
 
+// Formelzeichen aus PDF-Textebenen reparieren. Word & Co. legen Zeichen der Schrift „Symbol“ in den Privatbereich
+// (U+F0xx) – das wird zum echten Zeichen. Dazu zwei Fälle aus Lehrbüchern, deren Textebene ≥ als „z“ und ½ als „%“ führt.
+const QL_SYMBOL = { "b3": "≥", "a3": "≤", "b4": "×", "b1": "±", "b0": "°", "b9": "≠", "bb": "≈", "ae": "→", "ac": "←", "de": "⇒", "d7": "·", "b7": "•", "a7": "•", "a5": "∞", "d6": "√", "e5": "∑", "a2": "′", "2d": "−",
+  "61": "α", "62": "β", "67": "γ", "64": "δ", "44": "Δ", "65": "ε", "6c": "λ", "6d": "μ", "70": "π", "72": "ρ", "73": "σ", "74": "τ", "66": "φ", "77": "ω", "57": "Ω", "fc": "✓" };
+function qlZeichen(t) {
+  return t.replace(/[\uf020-\uf0ff]/g, (z) => QL_SYMBOL[(z.charCodeAt(0) & 0xff).toString(16)] ?? "")
+    .replace(/(^|[\s(])z(?=\s+\d)/g, "$1≥")
+    .replace(/(^|[\s(])(?<!\d\s)%(?=-?\p{L})/gu, "$1½");
+}
+
 // nur: Seiten, die (falls eingescannt) erkannt werden sollen; alt: schon erkannte Seiten (Map) – werden übernommen
 async function qlPdfText(blob, melde, { nur, alt } = {}) {
   const lib = await qlPdfjs();
@@ -8234,7 +8259,7 @@ async function qlPdfText(blob, melde, { nur, alt } = {}) {
   for (let i = 1; i <= n; i++) {
     melde("Seite " + i + " / " + n);
     const inhalt = await (await pdf.getPage(i)).getTextContent();
-    seiten.push(qlZeilen(inhalt.items.map((it) => (it.str || "") + (it.hasEOL ? "\n" : "")).join("")));
+    seiten.push(qlZeichen(qlZeilen(inhalt.items.map((it) => (it.str || "") + (it.hasEOL ? "\n" : "")).join(""))));
   }
   let scan = false, auswahl;
   if (seiten.join("").replace(/\s/g, "").length < 40 * n) { // kaum Text → eingescannt → Texterkennung
@@ -9773,16 +9798,38 @@ function fmState() {
     },
 
     /* ---------- Vor dem Drucken prüfen ---------- */
+    // Vor dem Drucken: Text, der nicht hineinpasst, leere Bausteine (sie würden als leerer Kasten gedruckt)
+    // und KI-Inhalte, die noch niemand geprüft hat
     ulDruckPruefen() {
       this.ulAlleMessen();
-      const n = this.ulBloecke.length;
-      if (n) { this.ulDruck = { n }; return true; }
+      const n = this.ulBloecke.length, alle = this.dok.seiten.flatMap((s) => s.bloecke.map((b) => ({ s, b })));
+      const leer = alle.filter(({ b }) => bsIstLeer(b));
+      const ki = this.kiAn ? alle.filter(({ b }) => b.kiPruefen && !bsIstLeer(b)) : [];
+      if (n || leer.length || ki.length) { this.ulDruck = { n, leer, ki }; return true; }
       return false;
     },
+    ulDruckTitel(d) {
+      const arten = [d.n, d.leer.length, d.ki.length].filter(Boolean).length;
+      return arten > 1 ? "Bitte vor dem Drucken prüfen" : d.n ? "Text passt nicht aufs Blatt" : d.leer.length ? (d.leer.length === 1 ? "Ein Baustein ist leer" : "Leere Bausteine") : "KI-Inhalte noch nicht geprüft";
+    },
+    ulDruckText(d) {
+      const t = [], z = (n, eins, viele) => (n === 1 ? eins : n + " " + viele);
+      if (d.n) t.push((d.n === 1 ? "In einem Baustein steht" : "In " + d.n + " Bausteinen steht") + " mehr Text, als hineinpasst. Der verdeckte Teil fehlt im Ausdruck.");
+      if (d.leer.length) t.push(z(d.leer.length, "Ein Baustein ist", "Bausteine sind") + " noch leer – im Ausdruck " + (d.leer.length === 1 ? "erscheint er" : "erscheinen sie") + " als leerer Kasten.");
+      if (d.ki.length) t.push(z(d.ki.length, "Einen Baustein hat", "Bausteine hat") + " die KI gefüllt, und " + (d.ki.length === 1 ? "er ist" : "sie sind") + " noch nicht geprüft. Die KI kann sich bei Fachbegriffen irren.");
+      return t;
+    },
+    ulKiAbhaken() { for (const { b } of this.ulDruck?.ki || []) delete b.kiPruefen; this.ulTrotzdemDrucken(); },
     ulTrotzdemDrucken() { this.ulDruck = null; setTimeout(() => window.print(), 50); },
     ulZeigen() {
-      this.ulDruck = null;
-      const z = this.ulBloecke[0]; if (!z) return;
+      const d = this.ulDruck; this.ulDruck = null;
+      const z = this.ulBloecke[0];
+      if (!z) {
+        const l = d?.leer?.[0] || d?.ki?.[0]; if (!l) return;
+        this.markiert = [l.b.id];
+        document.querySelector(`[data-block="${l.b.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
       this.markiert = [z.b.id];
       const blk = document.querySelector(`[data-block="${z.b.id}"]`);
       blk?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -9790,7 +9837,7 @@ function fmState() {
     },
 
     /* ---------- Ereignisse des Textfelds ---------- */
-    fmEingabe(el, b) { fmFontFix(el, this.fmPunkt); this.textSpeichern(el, b); },
+    fmEingabe(el, b) { fmFontFix(el, this.fmPunkt); this.textSpeichern(el, b); delete b.kiPruefen; },
     fmTaste(e) {
       const el = e.currentTarget, strg = e.ctrlKey || e.metaKey;
       if (e.key === "Tab") {
@@ -10359,6 +10406,33 @@ const KI_ARTEN = {
   beispiel: "ein anschauliches Beispiel aus der Praxis, das das Thema erklärt",
   achtung: "einen Achtung-Kasten: typische Fehler, Gefahren oder Sicherheitsregeln zum Thema",
 };
+// Wunsch der Lehrkraft („nur Kreuzverband“): aus den Quellen nur die Sätze nehmen, die dazu passen (+ gut 400 Zeichen
+// Zusammenhang danach) – auch wenn die Quelle ganz ins Lesefenster passt; sonst schreibt die KI erst allgemein und dann erst zum Wunsch.
+// Nicht bei Verneinungen („nicht über …“) und nicht, wenn kaum etwas oder fast alles passt.
+const KI_WUNSCH_FUELL = new Set(["nur", "bitte", "eher", "einfach", "einfache", "einfacher", "sprache", "begriffe", "begriff", "thema", "themen", "text", "texte",
+  "kurz", "kurze", "kurzen", "sätze", "satz", "fragen", "aufgaben", "aufgabe", "wörter", "wichtig", "wichtige", "wichtigsten", "schüler", "schülerinnen", "klasse",
+  "beispiele", "beispiel", "mehr", "weniger", "über", "eingehen", "erklären", "erkläre", "schreibe", "schreiben", "dabei", "auch", "sowie", "zum", "zur", "fokus",
+  "nichts", "andere", "anderes", "anderen", "sehr", "schwache", "schwächere", "leser", "leicht", "leichte", "verständlich", "niveau", "sprachniveau", "kürzer",
+  "länger", "lange", "wenige", "viele", "alle", "allem", "besonders", "genau", "möglichst", "schwerpunkt", "bitte", "jeweils", "einen", "eine", "einer"]);
+function kiWunschAuszug(quellen, wunsch) {
+  if (!wunsch || /(^|[^\p{L}])(nicht|kein\p{L}*|ohne|außer|ausser)(?!\p{L})/iu.test(wunsch)) return quellen;
+  // Wortanfang ohne Endung („Fugen“ → „fuge“) – trifft auch Zusammensetzungen („Lagerfuge“, „Stoßfugen“)
+  const such = [...new Set((wunsch.match(/\p{L}{4,}/gu) || []).map((w) => w.toLowerCase()).filter((w) => !KI_WUNSCH_FUELL.has(w)).map((w) => w.slice(0, Math.max(4, Math.min(6, w.length - 1)))))];
+  if (!such.length) return quellen;
+  let vorher = 0, nachher = 0;
+  const neu = quellen.map((q) => {
+    const st = kiSaetze(q.text.replace(/\s+/g, " ")), nimm = st.map(() => false);
+    st.forEach((x, i) => {
+      const t = x.toLowerCase(); if (!such.some((w) => t.includes(w))) return;
+      for (let k = i, n = 0; k < st.length && n < 450; k++) { nimm[k] = true; if (k > i) n += st[k].length; }
+    });
+    const t = st.filter((_, i) => nimm[i]).join(" ");
+    vorher += q.text.length; nachher += t.length;
+    return { ...q, text: t };
+  });
+  if (nachher < 300 || nachher > vorher * 0.8) return quellen;
+  return neu.filter((q) => q.text);
+}
 // Lange Quellen kürzen: Abschnitte, die zum Thema passen, bleiben (in ihrer Reihenfolge)
 function kiQuellenAuszug(quellen, suchtext, max = KI_QUELLE_MAX, wunsch = "") {
   const bl = quellen.map((q, i) => ({ kopf: `### Quelle ${i + 1}${q.titel ? ": " + q.titel : ""}`, text: q.text.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim() }));
@@ -11068,6 +11142,7 @@ function kiState() {
           const plus = await KI_MOTOR.ergaenzen(auftrag, erg, Math.round(frei * 1.1), { signal: ac.signal });
           if (plus && this.blockVon(job.id)) { b2.html = kiAnhaengen(b2.html, plus, b2.lt); await this.kiEinpassen(b2, ac.signal, auftrag); }
         }
+        b2.kiPruefen = true; // „Bitte prüfen“, bis die Lehrkraft den Baustein anfasst oder abhakt
         job.anteil = 1; await kiSchlaf(300);
         this.kiNeu[job.id] = true; setTimeout(() => { delete this.kiNeu[job.id]; }, 1600);
       } catch (e) {
@@ -11081,6 +11156,7 @@ function kiState() {
       const a = { typ: b.typ, art: b.art || "", lt: !!b.lt, anrede: this.profil.anrede === "du" ? "du" : "sie",
         oberthema: this.dok.oberthema || "", unterthema: s?.unterthema || "", wunsch: (b.kiWunsch || "").trim(),
         quellen: this.kiQuellenDe(b).map((q) => ({ titel: q.titel || "", text: qlNutzText(q) })) };
+      a.quellen = kiWunschAuszug(a.quellen, a.wunsch);
       if (b.typ === "text") {
         const el = ulEl(b), grob = el ? ulKapazitaet(el) : 60, lz = (n) => Math.max(3, Math.min(25, Math.round(n / 12)));
         a.absaetze = kiAbsaetze(a.art, grob);
@@ -11187,6 +11263,18 @@ function kiState() {
    Bei jeder neuen Version (Datei VERSION) hier einen Eintrag ergänzen – build.sh bricht sonst ab.
    ============================================================ */
 const KAUZ_AENDERUNGEN = [
+  {
+    version: "1.1.1",
+    datum: "2026-12-15",
+    titel: "KAUZ 1.1.1 – genauer hinschauen",
+    punkte: [
+      { gross: true, text: "„Bitte prüfen“: Was die KI geschrieben hat, trägt ein kleines Schild, bis du den Baustein bearbeitest oder abhakst. Im Ausdruck erscheint es nicht." },
+      { text: "Vor dem Drucken weist KAUZ auf leere Bausteine und noch ungeprüfte KI-Inhalte hin – nicht erst, wenn Text nicht hineinpasst." },
+      { text: "Dein Wunsch an die KI wirkt stärker: Bei „nur über …“ liest sie nur die passenden Stellen der Quelle, auch bei kurzen Quellen." },
+      { text: "Zeichen wie ≥, ½ oder ° aus PDFs kommen richtig an, statt als „z“ oder „%“." },
+      { text: "Ist die Karte „Mit KI füllen“ offen, liegen dahinter keine doppelten Knöpfe mehr." },
+    ],
+  },
   {
     version: "1.1.0",
     datum: "2026-12-15",
@@ -11576,6 +11664,9 @@ document.addEventListener("alpine:init", () => {
     applyThemeColor() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEMES.find((t) => t.id === this.theme)?.themeColor || "#FFFFFF"); },
   }, abState(), bsState(), rtState(), qlState(), bdState(), pjState(), fmState(), sfState(), vlState(), kiState(), upState(), tourState()));
 });
+
+// Für die Kurzprüfung (scripts/pruefen.cjs): reine Textfunktionen, die sonst im Modul verborgen sind
+globalThis.kauzIntern = Object.freeze({ qlZeichen, qlNutzText, kiSaetze, kiOhneVerweis, kiWunschAuszug });
     </script>
     <script type="module">
 /*! Alpine.js 3.14.1 | MIT License | (c) Caleb Porzio and contributors | https://github.com/alpinejs/alpine */
