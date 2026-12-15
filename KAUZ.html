@@ -1413,10 +1413,6 @@ kbd {
 .acc.is-open .acc-body { grid-template-rows: 1fr; }
 .acc-inner { overflow: hidden; padding: 0 10px; display: flex; flex-direction: column; gap: 8px; }
 .acc.is-open .acc-inner { padding-bottom: 10px; }
-.acc.is-bald .acc-titel { color: var(--color-text-muted); }
-.acc-sub { margin: 14px 0 6px; font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-muted); }
-.acc-sub:first-child { margin-top: 4px; }
-.acc-sub .muted { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .input.input-sm { min-height: 34px; padding: 0 10px; font-size: var(--fs-sm); border-radius: var(--radius-sm); border-width: 1px; }
 .icon-btn-sm { width: 30px; height: 30px; }
 .icon-btn:disabled { opacity: 0.35; }
@@ -1730,11 +1726,6 @@ kbd {
 .ab-kopf .ab-logo { height: 8mm; padding: 0.6mm 1.8mm; border-radius: 1.2mm; background: #fff; }
 .ab-fuss .ab-logo { height: 6.5mm; }
 
-.ab-leer {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2mm;
-  border: 0.4mm dashed #d4d4d8; border-radius: 3mm; color: #a1a1aa; font-size: 10pt;
-}
-
 /* ---------- Stil-Auswahl im Menü (echte Mini-Seiten) ---------- */
 .ab-stile { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 .ab-stil { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px 3px; min-width: 0; border: 1.5px solid var(--color-hairline); border-radius: var(--radius-md); background: var(--color-surface); cursor: pointer; transition: border-color var(--dur-fast), transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast); }
@@ -1765,7 +1756,7 @@ kbd {
   .ab-page-wrap:last-of-type { break-after: auto; }
   .ab-page-wrap.is-quer { width: calc(297mm * var(--z)); height: calc(210mm * var(--z)); }
 .ab-page-wrap > .ab-page { transform: none !important; box-shadow: none !important; margin: 0 !important; }
-  .ab-leer, .ab-platzhalter { visibility: hidden; }
+  .ab-platzhalter { visibility: hidden; }
   .ab-slot { outline: none !important; }
 }
 /* Kastenfarben: Symbol auf Farbe, Name darunter; Klick öffnet die Farbwahl */
@@ -1969,6 +1960,7 @@ kbd {
 .bs-quelle-status { font-size: var(--fs-xs); color: var(--color-text-muted); }
 .bs-quelle-status.is-fehlt { color: #b54708; }
 .bs-quelle-status.is-laedt { color: var(--color-primary); }
+.bs-quelle-status.is-lang { color: #b54708; }
 
 /* Leiste für Mehrfachauswahl */
 .bs-mehrfach { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border-radius: 999px; background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: var(--shadow-card); }
@@ -2034,6 +2026,7 @@ kbd {
 .bs-karte textarea:focus { outline: 2px solid color-mix(in srgb, #7c3aed 45%, transparent); outline-offset: 0; border-color: transparent; }
 .bs-karte-grund { margin: -2px 0 0; color: #b54708; font-size: 12px; line-height: 1.35; }
 .bs-karte-info { margin: -2px 0 0; color: var(--color-text-muted); font-size: 12px; line-height: 1.35; }
+.bs-karte-info.is-lang { color: #b54708; }
 .bs-karte-klein { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 6px 6px 9px; border-radius: var(--radius-sm); background: color-mix(in srgb, #f79009 12%, var(--color-surface)); color: #93370d; font-size: 12px; line-height: 1.35; }
 .bs-karte-klein button { flex: none; margin-left: auto; padding: 3px 10px; border: 1px solid color-mix(in srgb, #f79009 50%, transparent); border-radius: 999px; background: var(--color-surface); color: #93370d; font: inherit; font-weight: 700; cursor: pointer; }
 .bs-karte-klein button:hover { background: #fff7ed; }
@@ -2151,7 +2144,6 @@ kbd {
 .menu-trenner { height: 1px; margin: 4px 8px; background: var(--color-hairline); }
 .tb-kasten span { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
 .tb-kasten > svg:first-child { width: 15px; height: 15px; opacity: 1; }
-.tb-leer { margin: 4px 10px; }
 .tb-loesung { display: inline-flex; gap: 5px; padding: 0 8px; }
 .tb-loesung[aria-pressed="true"] { background: #fde8e8; border-color: #f4b4b4; color: #c81e1e; }
 
@@ -2365,6 +2357,14 @@ kbd {
 .ki-sheet { width: min(580px, 100%); }
 .ki-sheet .sheet-actions { flex-wrap: nowrap; }
 .ki-sheet .sheet-actions .btn { white-space: nowrap; }
+.webgpu-sheet { width: min(620px, 100%); max-height: 90vh; overflow: auto; }
+.webgpu-sheet p { margin: 0 0 10px; }
+.webgpu-grund { padding: 8px 10px; border-radius: 8px; background: color-mix(in oklab, var(--color-primary) 10%, transparent); }
+.webgpu-liste { display: grid; gap: 6px; margin: 4px 0 12px; }
+.webgpu-liste details { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 6px 10px; }
+.webgpu-liste summary { cursor: pointer; }
+.webgpu-liste ul { margin: 6px 0 2px; padding-left: 18px; display: grid; gap: 4px; font-size: .92em; }
+.webgpu-liste code { font-size: .9em; padding: 0 3px; border-radius: 4px; background: var(--color-surface-alt); }
 .ki-probe { padding: 1px 5px; border-radius: 999px; background: color-mix(in srgb, #7c3aed 14%, transparent); color: #6d28d9; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; }
 .tb-magic, .ki-magic {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; cursor: pointer; white-space: nowrap;
@@ -2560,6 +2560,27 @@ kbd {
   .sf-loesung::placeholder { color: transparent !important; }
   .sf-loesung:focus { background: none; }
 }
+
+/* PDF: Seiten für die KI wählen */
+.ql-seiten { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-alt); }
+.ql-zulang { color: #b54708; }
+.ql-seiten-raster { display: flex; flex-wrap: wrap; gap: 4px; max-height: 128px; overflow: auto; }
+.ql-seiten-raster button { min-width: 34px; height: 28px; padding: 0 6px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text-muted); font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ql-seiten-raster button[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.ql-seiten-raster button.is-leer { border-style: dashed; }
+
+/* KI-Ampel: wie schnell die KI auf diesem Rechner ist (grün Grafikeinheit, gelb Prozessor, rot keine KI) */
+.ki-anker { position: relative; flex: none; }
+.ki-ampel { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.ki-ampel.is-gruen { background: #16a34a; }
+.ki-ampel.is-gelb { background: #eab308; }
+.ki-ampel.is-rot { background: #dc2626; }
+.ki-ampel-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: 300px; padding: 10px 12px; border-radius: 10px;
+  background: var(--color-surface, #fff); border: 1px solid var(--color-border, #ddd); box-shadow: 0 8px 24px rgb(0 0 0 / 0.14); font-size: 12.5px; line-height: 1.45; cursor: pointer; }
+.ki-ampel-pop p { margin: 0 0 6px; }
+.ki-ampel-kopf { display: flex; align-items: center; gap: 6px; }
+.ki-ampel-kopf .ki-ampel { width: 10px; height: 10px; }
+.ki-ampel-pop .btn { margin-top: 2px; }
 /* ============================================================
    KAUZ – Einführung mit dem Kauz (src/tour.js), Update-Hinweis, „Was ist neu?“
    ============================================================ */
@@ -2599,9 +2620,6 @@ kbd {
 .tour-weiter { min-height: 44px; min-width: 110px; font-size: 1rem; }
 .is-zeigen .tour-knoepfe { flex-wrap: nowrap; }
 .is-zeigen .tour-weiter { min-width: 96px; }
-.tour-punkte { display: flex; gap: 5px; align-items: center; }
-.tour-punkte i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-hairline, #ddd); transition: background 0.2s, transform 0.2s; }
-.tour-punkte i.is-an { background: var(--color-primary); transform: scale(1.3); }
 
 /* Brille bei den ernsten Themen, sonst blinzeln die Augen wie im Logo */
 .tour-brille { display: none; }
@@ -2784,14 +2802,23 @@ kbd {
           </div>
 
           <div class="app-actions">
-            <div class="segmented ki-schalter" role="radiogroup" aria-label="Bearbeitung">
-              <button type="button" role="radio" :aria-checked="!kiAn" @click="kiModus('manuell')" title="Alles von Hand bearbeiten – die KI ist aus und belegt keinen Speicher">Manuell</button>
-              <button type="button" role="radio" :aria-checked="kiAn" :class="{ 'is-aus': kiStatus === 'ungeeignet' }" :aria-disabled="kiStatus === 'ungeeignet'" @click="kiModus('ki')" :title="kiSchalterTitel">
-                <svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg> KI
-                <span class="ki-mini" x-show="kiAn && (kiStatus === 'laden' || kiStatus === 'pruefen')" x-cloak :style="{ '--a': kiLadeAnteil }"></span>
-                <span class="ki-prozent tabular" x-show="kiAn && kiStatus === 'laden'" x-cloak x-text="kiProzent"></span>
-                <span class="ki-probe" x-show="kiAn && kiStatus === 'bereit' && kiProbebetrieb" x-cloak>Probe</span>
-              </button>
+            <div class="ki-anker">
+              <div class="segmented ki-schalter" role="radiogroup" aria-label="Bearbeitung">
+                <button type="button" role="radio" :aria-checked="!kiAn" @click="kiModus('manuell')" title="Alles von Hand bearbeiten – die KI ist aus und belegt keinen Speicher">Manuell</button>
+                <button type="button" role="radio" :aria-checked="kiAn" :class="{ 'is-aus': kiStatus === 'ungeeignet' }" @click="kiModus('ki')" :title="kiSchalterTitel">
+                  <svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg> KI
+                  <span class="ki-ampel" x-show="kiAmpel" x-cloak :class="'is-' + kiAmpel" aria-hidden="true"></span>
+                  <span class="ki-mini" x-show="kiAn && (kiStatus === 'laden' || kiStatus === 'pruefen')" x-cloak :style="{ '--a': kiLadeAnteil }"></span>
+                  <span class="ki-prozent tabular" x-show="kiAn && kiStatus === 'laden'" x-cloak x-text="kiProzent"></span>
+                  <span class="ki-probe" x-show="kiAn && kiStatus === 'bereit' && kiProbebetrieb" x-cloak>Probe</span>
+                </button>
+              </div>
+              <!-- Ampel beim Start: wie schnell die KI auf diesem Rechner ist -->
+              <div class="ki-ampel-pop" x-show="kiAmpelZeigen" x-cloak x-transition.opacity role="status" @click="kiAmpelZeigen = false">
+                <p class="ki-ampel-kopf"><span class="ki-ampel" :class="'is-' + kiAmpel"></span> <b x-text="kiAmpelTitel"></b></p>
+                <p x-text="kiAmpelText"></p>
+                <button type="button" class="btn btn-ghost btn-sm" x-show="kiAmpel !== 'gruen'" @click.stop="kiAmpelZeigen = false; webgpuOffen = true" x-text="kiAmpel === 'gelb' ? 'So wird die KI schneller' : 'Anleitung: KI einschalten'"></button>
+              </div>
             </div>
             <button type="button" class="btn btn-sm btn-primary druck-btn" @click="drucken()" title="Drucken oder als PDF speichern">
               <svg class="icon-sm"><use href="#i-printer" /></svg> <span class="tab-label">Drucken / PDF</span>
@@ -2825,6 +2852,7 @@ kbd {
                   <div class="row">
                     <button type="button" class="btn btn-sm" @click="tourStarten()">Einführung starten</button>
                     <button type="button" class="btn btn-sm" @click="clZeigen()">Was ist neu?</button>
+                    <button type="button" class="btn btn-sm" @click="webgpuOffen = true">KI einschalten – Hilfe</button>
                   </div>
                   <p class="muted small set-hint">Version <b x-text="upVersion"></b><span x-show="upStandText" x-text="' · Stand ' + upStandText"></span> · <span x-text="upIstWeb ? 'Web-App' : 'Datei-Version'"></span></p>
                   <div class="row">
@@ -2838,6 +2866,7 @@ kbd {
                   <p class="muted small set-hint" x-show="upIstWeb">Updates kommen von selbst – KAUZ sagt Bescheid, sobald eine neue Version bereit ist.</p>
                   <p class="small set-hint">Fragen, Kritik, Ideen: <a :href="'mailto:' + kontakt + '?subject=KAUZ%20' + upVersion" x-text="kontakt"></a></p>
                   <p class="small set-hint"><a href="https://kauz.baulehrer.de/impressum.html" target="_blank" rel="noopener">Impressum &amp; Datenschutz</a> · <a :href="github" target="_blank" rel="noopener">KAUZ auf GitHub</a></p>
+                  <p class="muted small set-hint">© 2026 Stephan Kaufmann · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" target="_blank" rel="noopener" title="Nutzen, weitergeben und verändern erlaubt – mit Namensnennung, nicht kommerziell, unter gleichen Bedingungen">CC BY-NC-SA 4.0</a></p>
                 </section>
               </div>
             </div>
@@ -3102,11 +3131,11 @@ kbd {
                 <template x-for="e in quellen" :key="e.id">
                   <li>
                     <button type="button" class="bs-quelle" draggable="true" @dragstart="quelleZiehen($event, e)" @dragend="quelleZiehenEnde()" @click="quelleOeffnen(e)"
-                      :title="(e.url || e.datei?.name || e.titel) + ' – auf eine Bubble ziehen (verknüpfen) oder auf ein leeres Feld (neue Bubble)'">
+                      :title="(e.url || e.datei?.name || e.titel) + ' – auf einen Baustein ziehen (verknüpfen) oder auf ein leeres Feld (neuer Baustein)'">
                       <span class="bs-quelle-icon" :class="'is-' + e.typ"><svg class="icon-sm"><use :href="quelleIcon(e)" /></svg></span>
                       <span class="bs-quelle-text">
                         <span class="bs-quelle-titel" x-text="e.titel || e.url"></span>
-                        <span class="bs-quelle-status" :class="{ 'is-fehlt': quelleFehlt(e), 'is-laedt': e.status === 'laedt' }" x-text="quelleStatus(e)"></span>
+                        <span class="bs-quelle-status" :class="{ 'is-fehlt': quelleFehlt(e), 'is-laedt': e.status === 'laedt', 'is-lang': quelleLang(e) }" x-text="quelleStatus(e)" :title="quelleLang(e) ? 'Zu lang, um es ganz zu lesen – anklicken und nur die nötigen Seiten wählen' : ''"></span>
                       </span>
                     </button>
                   </li>
@@ -3326,7 +3355,7 @@ kbd {
             </template>
             <div class="bs-mehrfach" x-show="markiert.length > 1" x-cloak>
               <span class="small"><b x-text="markiert.length"></b> markiert</span>
-              <button type="button" class="tb-magic" x-show="kiAn && markierteBloecke().some(({ b }) => kiTyp(b))" @click="kiFuellen(markierteBloecke().map(({ b }) => b))" title="Alle markierten Bubbles nacheinander mit KI füllen"><svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg> KI füllen</button>
+              <button type="button" class="tb-magic" x-show="kiAn && markierteBloecke().some(({ b }) => kiTyp(b))" @click="kiFuellen(markierteBloecke().map(({ b }) => b))" title="Alle markierten Bausteine nacheinander mit KI füllen"><svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg> KI füllen</button>
               <button type="button" class="btn btn-sm btn-primary" :disabled="!verbindenInfo?.ok" :title="verbindenInfo?.ok ? 'Zu einem Baustein verbinden' : verbindenInfo?.grund" @click="verbinden()"><svg class="icon-sm"><use href="#i-merge" /></svg> Verbinden</button>
               <span class="small muted" x-show="verbindenInfo && !verbindenInfo.ok" x-text="verbindenInfo?.grund"></span>
               <button type="button" class="tb-btn is-weg" @click="loescheMarkierte()" title="Markierte löschen"><svg class="icon-sm"><use href="#i-trash" /></svg></button>
@@ -3379,7 +3408,7 @@ kbd {
                     </template>
                     <p class="ab-raster-tipp" x-show="!s.bloecke.length && !zug && !typWahl">Feld anklicken oder mehrere aufziehen</p>
                     <template x-for="b in s.bloecke" :key="b.id">
-                      <div class="ab-block" :id="'b-' + b.id" :data-block="b.id" :class="{ ['typ-' + b.typ]: true, ['art-' + artVon(b)]: !!artVon(b), 'ohne-kopf': !!b.art && !!b.ohneKopf, 'is-ueberlauf': b.typ === 'text' && !!ueberlauf[b.id], 'is-markiert': istMarkiert(b), 'is-bewegt': !!bewegen && bewegen.b.id === b.id, 'is-ersetzt': wirdErsetzt(s, b), 'is-quellziel': quelleZiel === b.id, 'is-ki': !!kiJobVon(b.id), 'ki-erschienen': !!kiNeu[b.id] }" :style="blockStil(b)" @pointerdown="klickBlock(b, $event)"
+                      <div class="ab-block" :id="'b-' + b.id" :data-block="b.id" :class="{ ['typ-' + b.typ]: true, ['art-' + artVon(b)]: !!artVon(b), 'ohne-kopf': !!b.art && !!b.ohneKopf, 'is-ueberlauf': b.typ === 'text' && !!ueberlauf[b.id] && !kiJobVon(b.id), 'is-markiert': istMarkiert(b), 'is-bewegt': !!bewegen && bewegen.b.id === b.id, 'is-ersetzt': wirdErsetzt(s, b), 'is-quellziel': quelleZiel === b.id, 'is-ki': !!kiJobVon(b.id), 'ki-erschienen': !!kiNeu[b.id] }" :style="blockStil(b)" @pointerdown="klickBlock(b, $event)"
                         @dragover="quelleUeberBlock($event, b)" @dragleave="if (quelleZiel === b.id && !$el.contains($event.relatedTarget)) quelleZiel = null" @drop="quelleAufBlock($event, b)">
                         <template x-if="b.typ === 'text'">
                           <div class="ab-textblock" :class="{ 'is-lt': !!b.lt, 'zeige-anfang': !!b.lt && !!b.ltAnfang, 'has-sf': !!b.sf }">
@@ -3515,10 +3544,10 @@ kbd {
                             <p class="bd-nachweis" x-show="b.nachweis" x-text="b.nachweis"></p>
                           </div>
                         </template>
-                        <template x-if="b.typ === 'text' && ueberlauf[b.id]">
+                        <template x-if="b.typ === 'text' && ueberlauf[b.id] && !kiJobVon(b.id)">
                           <button type="button" class="ab-ueberlauf" @pointerdown.stop @click.stop="ulMenueAuf(s, b, $event)" title="Hier steht mehr Text, als in den Baustein passt. Klicken für Lösungen."><svg aria-hidden="true"><use href="#i-plus" /></svg><span x-text="ulText(b)"></span></button>
                         </template>
-                        <div class="ab-qchips" x-show="b.quellen?.length || (kiAn && kiTyp(b) && istMarkiert(b) && !istLeer(b) && !kiJobVon(b.id))"
+                        <div class="ab-qchips" x-show="kiAn && (b.quellen?.length || (kiTyp(b) && istMarkiert(b) && !istLeer(b) && !kiJobVon(b.id)))"
                           @pointerdown.stop @click.stop="karteAuf(s, b)" title="Quelle, Wunsch an die KI, neu füllen">
                           <span class="ab-qchip is-ki" x-show="kiAn && kiTyp(b) && !istLeer(b) && !kiJobVon(b.id)"><svg aria-hidden="true"><use href="#i-wand" /></svg><span>KI</span></span>
                           <template x-for="q in blockQuellen(b)" :key="q.id">
@@ -3530,7 +3559,7 @@ kbd {
                         <button type="button" class="ki-magic" x-show="kiAn && kiTyp(b) && istLeer(b) && !kiJobVon(b.id)" x-cloak @pointerdown.stop @click.stop="karteAuf(s, b)" title="Quelle und Wunsch festlegen, dann mit KI füllen"><svg aria-hidden="true"><use href="#i-wand" /></svg> KI füllen</button>
                         <template x-for="j in kiJobListe(b)" :key="j.id">
                           <div class="ki-arbeit" :class="'is-' + j.phase" @pointerdown.stop @dblclick.stop>
-                            <div class="ki-kreis" role="progressbar" aria-label="KI füllt die Bubble" :aria-valuenow="Math.round(j.anteil * 100)" aria-valuemin="0" aria-valuemax="100">
+                            <div class="ki-kreis" role="progressbar" aria-label="KI füllt den Baustein" :aria-valuenow="Math.round(j.anteil * 100)" aria-valuemin="0" aria-valuemax="100">
                               <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="ki-bahn" cx="20" cy="20" r="17" pathLength="100" /><circle class="ki-fuell" cx="20" cy="20" r="17" pathLength="100" :style="{ strokeDashoffset: 100 - j.anteil * 100 }" /></svg>
                               <span class="ki-zahl tabular" x-text="j.phase === 'wartet' ? '' : Math.round(j.anteil * 100) + ' %'"></span>
                             </div>
@@ -3545,9 +3574,9 @@ kbd {
               </article>
               <!-- Was soll die Bubble werden? Dropdown an der angeklickten Bubble, scrollt mit der Seite -->
               <template x-if="typWahl && typWahl.seite === s.id">
-                <div class="bs-drop" role="menu" tabindex="-1" aria-label="Was soll die Bubble werden?" :style="typWahl.stil" @pointerdown.stop @click.outside="wahlAussen($event)" @keydown="wahlTaste($event)"
+                <div class="bs-drop" role="menu" tabindex="-1" aria-label="Was soll der Baustein werden?" :style="typWahl.stil" @pointerdown.stop @click.outside="wahlAussen($event)" @keydown="wahlTaste($event)"
                   x-init="$nextTick(() => $el.focus({ preventScroll: true }))">
-                  <p class="bs-drop-titel"><span>Was soll die Bubble werden?</span><small x-text="typWahl.w + ' × ' + typWahl.h"></small></p>
+                  <p class="bs-drop-titel"><span>Was soll der Baustein werden?</span><small x-text="typWahl.w + ' × ' + typWahl.h"></small></p>
                   <p class="bs-drop-quelle" x-show="typWahl.quelle" x-text="'aus „' + (quellen.find((q) => q.id === typWahl.quelle)?.titel || 'Quelle') + '“'"></p>
                   <template x-for="t in typen" :key="t.id">
                     <button type="button" role="menuitem" class="bs-drop-item" :title="t.hinweis" @click="neuerBlock(t.id)">
@@ -3558,7 +3587,7 @@ kbd {
               </template>
               <!-- Bubble-Karte: Woraus? Wunsch? Mit KI füllen oder selbst eingeben – für neue und fertige Bubbles -->
               <template x-if="karte && karte.seite === s.id && karteBlock().length">
-                <div class="bs-drop bs-karte" role="dialog" tabindex="-1" aria-label="Bubble füllen" :style="karte.stil" x-data="{ plus: false }"
+                <div class="bs-drop bs-karte" role="dialog" tabindex="-1" aria-label="Baustein füllen" :style="karte.stil" x-data="{ plus: false }"
                   @pointerdown.stop @click.outside="karteAussen($event)" x-init="$nextTick(() => $el.focus({ preventScroll: true }))">
                   <template x-for="kb in karteBlock()" :key="kb.id">
                     <div class="bs-karte-inhalt">
@@ -3603,6 +3632,7 @@ kbd {
                       </label>
                       <p class="bs-karte-grund" x-show="kiGrund(kb, true)" x-text="kiGrund(kb, true)"></p>
                       <p class="bs-karte-info" x-show="karteHinweis(kb)" x-text="karteHinweis(kb)"></p>
+                      <p class="bs-karte-info is-lang" x-show="!kiGrund(kb, true) && kiZuLang(kb)" x-text="kiZuLang(kb)"></p>
                       <div class="bs-karte-knoepfe">
                         <button type="button" class="tb-magic" :class="{ 'is-aus': !!kiGrund(kb, true) }" :aria-disabled="!!kiGrund(kb, true)" @click="kiGrund(kb, true) ? (plus = true) : karteFuellen(kb)">
                           <svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg> <span x-text="karteKnopf(kb)"></span></button>
@@ -3658,12 +3688,59 @@ kbd {
         </div>
       </template>
 
+      <!-- KI: Hilfe, wenn der Rechner die KI (noch) nicht ausführen kann -->
+      <template x-if="webgpuOffen">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="KI auf diesem Rechner einschalten" @click.self="webgpuOffen = false" @keydown.escape.window="webgpuOffen = false">
+          <div class="sheet bs-sheet webgpu-sheet">
+            <div class="sheet-head">
+              <h2 class="sheet-title">KI auf diesem Rechner einschalten</h2>
+              <button type="button" class="icon-btn" aria-label="Schließen" @click="webgpuOffen = false" x-init="$nextTick(() => $el.focus())"><svg class="icon"><use href="#i-x" /></svg></button>
+            </div>
+            <p class="webgpu-grund" x-show="kiStatus === 'ungeeignet'" x-text="kiGeraetGrund"></p>
+            <p class="webgpu-grund" x-show="kiAmpel === 'gelb'">Die KI läuft hier ohne Grafikeinheit, nur mit dem Prozessor – das ist etwa dreimal langsamer. Mit WebGPU wird sie schneller:</p>
+            <p x-show="kiStatus !== 'ungeeignet' && kiAmpel !== 'gelb'">Auf diesem Rechner kann die KI laufen. Die Anleitung hilft, wenn sie auf einem anderen Gerät grau bleibt.</p>
+            <p class="small">Die KI rechnet mit der Grafikeinheit des Rechners. Dafür braucht der Browser <b>WebGPU</b>. Ohne WebGPU funktioniert alles andere in KAUZ ganz normal – nur ohne KI. Auf Rechnern mit mindestens 8 Rechenkernen läuft die KI in der Web-Version (kauz.baulehrer.de) auch ohne Grafikeinheit, nur langsamer.</p>
+            <template x-if="kiGeraetArt !== 'ram'">
+              <div class="webgpu-liste">
+                <details open>
+                  <summary><b>Chrome oder Edge</b> – empfohlen</summary>
+                  <ul>
+                    <li>Windows, Mac, Chromebook: WebGPU ist eingebaut. Browser und Grafiktreiber aktualisieren, dann neu starten.</li>
+                    <li>Grafikbeschleunigung muss an sein: Einstellungen → System → „Grafikbeschleunigung verwenden, wenn verfügbar“.</li>
+                    <li>Prüfen: <code>chrome://gpu</code> (Edge: <code>edge://gpu</code>) in die Adresszeile – bei „WebGPU“ sollte „Hardware accelerated“ stehen.</li>
+                    <li>Linux: ab Chrome 144 für neuere Intel-Grafik eingebaut. Sonst unter <code>chrome://flags</code> „Unsafe WebGPU Support“ und „Vulkan“ aktivieren.</li>
+                  </ul>
+                </details>
+                <details>
+                  <summary><b>Firefox</b></summary>
+                  <ul>
+                    <li>Windows ab Firefox 141, Mac mit Apple-Chip ab Firefox 145: eingebaut – Firefox aktualisieren.</li>
+                    <li>Linux: noch nicht freigegeben. Bitte Chrome oder Edge verwenden.</li>
+                  </ul>
+                </details>
+                <details>
+                  <summary><b>Safari</b> (Mac, iPad)</summary>
+                  <ul>
+                    <li>Ab Safari 26 (macOS 26, iPadOS 26) eingebaut – System aktualisieren.</li>
+                    <li>Ältere Versionen: Safari → Einstellungen → Erweitert → „Funktionen für Webentwickler“, dann im Menü Entwickler → Funktionsflags → „WebGPU“.</li>
+                  </ul>
+                </details>
+              </div>
+            </template>
+            <p class="small">Außerdem: mindestens 8&nbsp;GB, besser 16&nbsp;GB Arbeitsspeicher und gut 4&nbsp;GB freier Platz für das Sprachmodell. Auf Schulrechnern kann die Grafikbeschleunigung von der Verwaltung gesperrt sein – dann bitte dort nachfragen.</p>
+            <div class="sheet-actions">
+              <button type="button" class="btn btn-primary" @click="webgpuOffen = false">Verstanden</button>
+            </div>
+          </div>
+        </div>
+      </template>
+
       <!-- KI: Warnung vor dem Überschreiben -->
       <template x-if="kiWarnung">
-        <div class="modal" role="dialog" aria-modal="true" aria-label="Bubble überschreiben" @click.self="kiWarnung = null" @keydown.escape.window="kiWarnung = null">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="Baustein überschreiben" @click.self="kiWarnung = null" @keydown.escape.window="kiWarnung = null">
           <div class="sheet bs-sheet">
             <div class="sheet-head">
-              <h2 class="sheet-title" x-text="kiWarnung.ids.length === 1 ? 'Bubble überschreiben?' : 'Bubbles überschreiben?'"></h2>
+              <h2 class="sheet-title" x-text="kiWarnung.ids.length === 1 ? 'Baustein überschreiben?' : 'Bausteine überschreiben?'"></h2>
               <button type="button" class="icon-btn" aria-label="Schließen" @click="kiWarnung = null"><svg class="icon"><use href="#i-x" /></svg></button>
             </div>
             <p x-text="kiWarnungText()"></p>
@@ -3678,7 +3755,7 @@ kbd {
 
       <!-- Warnung vor dem Drucken -->
       <template x-if="ulDruck">
-        <div class="modal" role="dialog" aria-modal="true" aria-label="Text passt nicht" @click.self="ulDruck = null">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="Text passt nicht" @click.self="ulDruck = null" @keydown.escape.window="ulDruck = null">
           <div class="sheet bs-sheet">
             <div class="sheet-head">
               <h2 class="sheet-title">Text passt nicht aufs Blatt</h2>
@@ -3749,6 +3826,21 @@ kbd {
                 <span class="muted" x-show="qd.datei" x-text="qd.datei && (qd.datei.name + ' · ' + qlGroesse(qd.datei.groesse))"></span>
               </p>
               <template x-if="qd.vorschau"><img class="ql-vorschau" :src="qd.vorschau" alt="" /></template>
+              <template x-if="!qd.neu && qd.typ === 'pdf' && qd.seiten > 1 && qd.status !== 'laedt'">
+                <div class="ql-seiten">
+                  <div class="row-between">
+                    <span class="label" style="margin: 0">Seiten für die KI</span>
+                    <span class="small" :class="qlUmfang(qd) > kiQuelleMax ? 'ql-zulang' : 'muted'" x-text="qlUmfangText(qd)"></span>
+                  </div>
+                  <input class="input" x-model="qd.auswahl" placeholder="alle – oder z. B. 3–5, 8" aria-label="Seiten für die KI" />
+                  <div class="ql-seiten-raster" role="group" aria-label="Seiten an- und abwählen">
+                    <template x-for="nr in qlSeitenListe(qd)" :key="nr">
+                      <button type="button" :aria-pressed="qlSeiteAn(qd, nr)" :class="{ 'is-leer': qlSeiteLeer(qd, nr) }" :title="qlSeiteInfo(qd, nr)" @click="qlSeiteUmschalten(qd, nr)" x-text="nr"></button>
+                    </template>
+                  </div>
+                  <p class="muted small" style="margin: 0" x-text="qd.scan ? 'Eingescanntes PDF: Der Text wird nur für die gewählten Seiten erkannt – neue Seiten beim Speichern. Die KI liest nur die gewählten Seiten.' : 'Die KI liest nur die gewählten Seiten. Die übrigen bleiben gespeichert und lassen sich jederzeit wieder dazunehmen.'"></p>
+                </div>
+              </template>
               <template x-if="!qd.neu || qd.typ !== 'link'">
                 <div class="stack bs-transkript">
                   <div class="row-between">
@@ -3864,7 +3956,7 @@ kbd {
                 <div class="bd-seite">
                   <template x-if="ed.schritt === 'aus'">
                     <div class="stack">
-                      <p class="small muted bd-tipp">Bild ziehen: verschieben · Mausrad: zoomen. Der helle Rahmen ist die Bubble auf dem Blatt.</p>
+                      <p class="small muted bd-tipp">Bild ziehen: verschieben · Mausrad: zoomen. Der helle Rahmen ist der Baustein auf dem Blatt.</p>
                       <div>
                         <span class="label">Zoom</span>
                         <div class="bd-zeile">
@@ -3874,7 +3966,7 @@ kbd {
                         </div>
                         <div class="bd-zeile bd-knoepfe">
                           <button type="button" class="btn btn-sm" :aria-pressed="!!b.aus.ganz" @click="bdGanz(b)" title="Das ganze Bild zeigen (Rest bleibt weiß)"><svg class="icon-sm"><use href="#i-ganz" /></svg> Ganzes Bild</button>
-                          <button type="button" class="btn btn-sm" @click="bdFuellen(b)" title="Die Bubble ganz ausfüllen (Ränder werden abgeschnitten)"><svg class="icon-sm"><use href="#i-crop" /></svg> Füllen</button>
+                          <button type="button" class="btn btn-sm" @click="bdFuellen(b)" title="Den Baustein ganz ausfüllen (Ränder werden abgeschnitten)"><svg class="icon-sm"><use href="#i-crop" /></svg> Füllen</button>
                         </div>
                       </div>
                       <div>
@@ -6370,7 +6462,7 @@ var qrcode = function() {
 }));
     </script>
     <script type="module">
-const KAUZ_VERSION = "1.0.0", KAUZ_STAND = "2026-12-15T05:51:19Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
+const KAUZ_VERSION = "1.1.0", KAUZ_STAND = "2026-12-15T14:08:59Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
 const BS_BRIDGE_SKRIPT = "// ==UserScript==\n// @name         KAUZ-Bridge (YouTube-Transkripte)\n// @namespace    kauz-arbeitsblatt\n// @version      1.0.1\n// @description  Holt f\u00fcr KAUZ Titel und Transkript von YouTube-Videos \u2013 direkt aus deinem Browser, ohne fremde Dienste. Nur lesend.\n// @author       KAUZ \u2013 Kaufis Arbeitsblatt- & Unterrichts-Zentrale\n// @match        file:///*arbeitsblattassistent*\n// @match        file:///*KAUZ*\n// @match        file:///*kauz*\n// @match        http://localhost/*\n// @match        http://127.0.0.1/*\n// @connect      www.youtube.com\n// @connect      youtube.com\n// @grant        GM_xmlhttpRequest\n// @grant        GM.xmlHttpRequest\n// @sandbox      JavaScript\n// @run-at       document-start\n// @noframes\n// ==/UserScript==\n\n/*\n * Protokoll (postMessage im selben Fenster):\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-hallo\" }                 Bridge \u2192 KAUZ  { kauz: \"bridge-da\", version }\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-yt\", id, video }         Bridge \u2192 KAUZ  { kauz: \"bridge-yt-daten\", id, titel, kanal, text, sprache, auto }\n *                                                                          | { kauz: \"bridge-yt-fehler\", id, text }\n * Weg: Video-Seite (Titel, API-Schl\u00fcssel, Untertitelspuren) \u2192 Innertube-Player als Android-App (liefert\n * Untertitel-Links ohne PO-Token) \u2192 Untertitel-XML. F\u00e4llt einer aus, wird der n\u00e4chste versucht.\n */\n(function () {\n  const VERSION = \"1.0.1\";\n  // Ohne @grant (z. B. wenn oben noch \u201e@grant none\u201c aus der Tampermonkey-Vorlage steht) gibt es keine GM-Funktionen\n  const gm = typeof GM_xmlhttpRequest === \"function\" ? GM_xmlhttpRequest : typeof GM !== \"undefined\" && typeof GM.xmlHttpRequest === \"function\" ? GM.xmlHttpRequest : null;\n  const OHNE_RECHTE = \"Tampermonkey gibt der Bridge keine Rechte (GM_xmlhttpRequest fehlt). Meist steht im Skriptkopf noch \u201e@grant none\u201c aus der Vorlage. L\u00f6sung: Bridge in Tampermonkey l\u00f6schen und \u00fcber \u201eBridge installieren\u201c in KAUZ neu installieren\";\n  const holen = (url, o = {}) =>\n    new Promise((ok, nein) => {\n      if (!gm) return nein(new Error(OHNE_RECHTE));\n      gm({\n        url, method: o.method || \"GET\", headers: o.headers, data: o.body, anonymous: !!o.anonym, timeout: 30000,\n        onload: (r) => ok({ status: r.status, text: r.responseText }),\n        onerror: () => nein(new Error(\"YouTube nicht erreichbar \u2013 Internet oder Tampermonkey-Freigabe pr\u00fcfen\")),\n        ontimeout: () => nein(new Error(\"YouTube antwortet nicht (Zeit\u00fcberschreitung)\")),\n      });\n    });\n  const lokal = location.protocol === \"file:\" || location.origin === \"null\";\n  const senden = (m) => window.postMessage(m, lokal ? \"*\" : location.origin);\n\n  // JSON-Array/Objekt ab Position i herausschneiden (Klammern z\u00e4hlen, Strings beachten)\n  function jsonAb(t, i) {\n    let tiefe = 0, inStr = false;\n    for (let k = i; k < t.length; k++) {\n      const c = t[k];\n      if (inStr) { if (c === \"\\\\\") k++; else if (c === '\"') inStr = false; continue; }\n      if (c === '\"') inStr = true;\n      else if (c === \"[\" || c === \"{\") tiefe++;\n      else if ((c === \"]\" || c === \"}\") && --tiefe === 0) return t.slice(i, k + 1);\n    }\n    return null;\n  }\n  const entities = (s) => { const d = new DOMParser().parseFromString(\"<!doctype html><body>\" + s, \"text/html\"); return d.body.textContent || \"\"; };\n  function spurenAus(json) { return json?.captions?.playerCaptionsTracklistRenderer?.captionTracks || []; }\n  function besteSpur(spuren) {\n    const rang = (s) => (s.languageCode?.startsWith(\"de\") ? 0 : s.languageCode?.startsWith(\"en\") ? 2 : 4) + (s.kind === \"asr\" ? 1 : 0);\n    return [...spuren].sort((a, b) => rang(a) - rang(b))[0];\n  }\n  function xmlZuText(xml) {\n    // srv1: <text start dur>\u2026</text>   srv3: <p t d><s>\u2026</s></p>\n    let teile = [...xml.matchAll(/<text\\b[^>]*>([\\s\\S]*?)<\\/text>/g)].map((m) => m[1]);\n    if (!teile.length) teile = [...xml.matchAll(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, \"\"));\n    // YouTube kodiert doppelt (&amp;#39;) \u2192 zweimal entschl\u00fcsseln\n    return entities(entities(teile.join(\" \").replace(/<[^>]+>/g, \"\"))).replace(/\\[(Musik|Music|Applaus|Applause)\\]/gi, \" \").replace(/\\s+/g, \" \").trim();\n  }\n\n  async function transkript(video) {\n    const fehler = [];\n    let titel = \"\", kanal = \"\", key = \"\", webSpuren = [];\n    // 1) Video-Seite (mit deinen YouTube-Cookies \u2192 keine Zustimmungsseite)\n    try {\n      const r = await holen(\"https://www.youtube.com/watch?v=\" + video + \"&hl=de\");\n      const t = r.text;\n      key = t.match(/\"INNERTUBE_API_KEY\":\"([^\"]+)\"/)?.[1] || \"\";\n      const i = t.indexOf(\"ytInitialPlayerResponse\");\n      const j = i >= 0 ? t.indexOf(\"{\", i) : -1;\n      const pr = j >= 0 ? JSON.parse(jsonAb(t, j) || \"{}\") : {};\n      titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\";\n      webSpuren = spurenAus(pr);\n      if (pr.playabilityStatus?.status && pr.playabilityStatus.status !== \"OK\" && !titel) fehler.push(\"Video nicht verf\u00fcgbar (\" + (pr.playabilityStatus.reason || pr.playabilityStatus.status) + \")\");\n    } catch (e) { fehler.push(e.message); }\n    // 2) Innertube-Player als Android-App \u2192 Untertitel-Links ohne PO-Token\n    const versuche = [];\n    try {\n      const r = await holen(\"https://www.youtube.com/youtubei/v1/player?prettyPrint=false\" + (key ? \"&key=\" + key : \"\"), {\n        method: \"POST\", anonym: true, headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ context: { client: { clientName: \"ANDROID\", clientVersion: \"20.10.38\", hl: \"de\" } }, videoId: video }),\n      });\n      const pr = JSON.parse(r.text || \"{}\");\n      if (!titel) { titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\"; }\n      const s = besteSpur(spurenAus(pr)); if (s) versuche.push(s);\n    } catch (e) { fehler.push(\"Player: \" + e.message); }\n    const w = besteSpur(webSpuren); if (w) versuche.push(w);\n    const fehlerMit = (text) => Object.assign(new Error(text), { titel, kanal });\n    if (!versuche.length) {\n      if (!webSpuren.length && !fehler.length) throw fehlerMit(\"Zu diesem Video gibt es keine Untertitel \u2013 auch keine automatischen\");\n      throw fehlerMit(fehler.join(\" \u00b7 \") || \"Keine Untertitel gefunden\");\n    }\n    // 3) Untertitel laden\n    for (const spur of versuche) {\n      try {\n        const r = await holen(spur.baseUrl.replace(/&fmt=[^&]*/, \"\"), { anonym: true });\n        const text = xmlZuText(r.text || \"\");\n        if (text) return { titel, kanal, text, sprache: spur.languageCode || \"\", auto: spur.kind === \"asr\" };\n        fehler.push(\"leere Antwort\");\n      } catch (e) { fehler.push(e.message); }\n    }\n    throw fehlerMit(\"YouTube hat das Transkript nicht herausgegeben (\" + fehler.join(\" \u00b7 \") + \")\");\n  }\n\n  window.addEventListener(\"message\", async (e) => {\n    if (e.source !== window) return;\n    const d = e.data;\n    if (d?.kauz === \"bridge-hallo\") senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n    else if (d?.kauz === \"bridge-yt\" && /^[\\w-]{11}$/.test(d.video || \"\")) {\n      if (!gm) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: OHNE_RECHTE }); return; }\n      try { senden({ kauz: \"bridge-yt-daten\", id: d.id, ...(await transkript(d.video)) }); }\n      catch (err) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: err.message, titel: err.titel || \"\", kanal: err.kanal || \"\" }); }\n    }\n  });\n  senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n})();\n";
 /* ============================================================
    KAUZ – Arbeitsblatt-Editor: Seitenlayout, Kopf/Fuß, Schul-Design
@@ -6814,7 +6906,12 @@ function abState() {
     },
     blockVon(id) { for (const s of this.dok.seiten) { const b = s.bloecke.find((x) => x.id === id); if (b) return b; } return null; },
     feldTaste(e) { if (e.key === "Enter") { e.preventDefault(); this.feldSpeichern(); } else if (e.key === "Escape") { e.stopPropagation(); this.feldEdit = null; } },
-    dupliziereSeite(i) { this.dok.seiten.splice(i + 1, 0, { ...structuredClone(this.dok.seiten[i]), id: abId() }); },
+    // Kopie mit neuen IDs – sonst träfen Markieren, Verschieben, KI und Quellen auch den Baustein der Originalseite
+    dupliziereSeite(i) {
+      const k = JSON.parse(JSON.stringify(this.dok.seiten[i]));
+      k.id = abId(); for (const b of k.bloecke) b.id = abId();
+      this.dok.seiten.splice(i + 1, 0, k);
+    },
     loescheSeite(i) {
       if (this.dok.seiten.length < 2) return;
       if (this.dok.seiten[i].bloecke.length && !confirm("Seite " + (i + 1) + " mit Inhalt löschen?")) return;
@@ -7117,14 +7214,13 @@ function bsState() {
           if (this.quelleDialog) this.quelleSchliessen();
         }
         const t = e.target; if (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
-        if (this.bdEdit || this.imDialog || this.qrDialog || this.woerterDialog || this.quelleDialog) return; // in Dialogen nie Bausteine löschen
+        if (this.bdEdit || document.querySelector(".modal, .tour-host .tour")) return; // in Dialogen und der Einführung nie Bausteine löschen
         if ((e.key === "Delete" || e.key === "Backspace") && this.markiert.length) { e.preventDefault(); this.loescheMarkierte(); }
       });
     },
 
     /* ---------- Raster ---------- */
     seiteVon(sid) { return this.dok.seiten.find((s) => s.id === sid); },
-    blockAn(s, x, y) { return s.bloecke.find((b) => bsDeckt(b, x, y)); },
     zellenVon(s) { return BS_ZELLEN[!!s.quer]; },
     // leereWeg: leere Bausteine zählen nicht als Hindernis (Verschieben/Vergrößern ersetzt sie)
     frei(s, r, ohne, leereWeg) { return r.x >= 0 && r.y >= 0 && r.x + r.w <= bsSp(s) && r.y + r.h <= bsZe(s) && !s.bloecke.some((b) => b.id !== ohne && bsUeberlappt(b, r) && !(leereWeg && this.istLeer(b))); },
@@ -7238,7 +7334,7 @@ function bsState() {
     /* ---------- Bubble-Karte: Woraus? Wunsch? Mit KI füllen oder selbst eingeben ----------
        Ein Ort für neue und fertige Bubbles; sitzt wie das Dropdown im Seitenrahmen an der Bubble. */
     karteAuf(s, b) {
-      if (!s || !b || this.kiJobVon(b.id)) return;
+      if (!this.kiAn || !s || !b || this.kiJobVon(b.id)) return; // die Karte gehört zur KI – im Modus „Manuell“ gibt es sie nicht
       this.typWahl = null; this.markiert = [b.id];
       const el = document.querySelector(`[data-block="${b.id}"]`);
       if (el) { const r = el.getBoundingClientRect(), c = this.$refs.canvas?.getBoundingClientRect(); if (c && (r.top < c.top + 50 || r.top > c.bottom - 120)) el.scrollIntoView({ block: "center", behavior: "smooth" }); }
@@ -7260,8 +7356,8 @@ function bsState() {
     // Was beim Füllen zusätzlich passiert (nur wenn nichts dagegen spricht)
     karteHinweis(b) {
       if (this.kiGrund(b, true)) return "";
-      if (!this.kiAn) return "Schaltet die KI ein" + (KI_MOTOR.stand && !this.kiModellDa ? " – beim ersten Mal wird das Sprachmodell gespeichert (" + kiGB(KI_MODELL.groesse) + " GB)." : ".");
-      if (this.kiStatus !== "bereit") return "Die KI lädt noch" + (this.kiStatus === "laden" ? " (" + this.kiProzent + ")" : "") + ". Die Bubble wird gefüllt, sobald sie bereit ist.";
+      if (KI_MOTOR.stand && !this.kiModellDa && this.kiStatus !== "laden") return "Beim ersten Mal wird das Sprachmodell gespeichert (" + kiGB(KI_MODELL.groesse) + "\u00a0GB) – du wirst vorher gefragt.";
+      if (this.kiStatus !== "bereit") return "Die KI lädt noch" + (this.kiStatus === "laden" ? " (" + this.kiProzent + ")" : "") + ". Der Baustein wird gefüllt, sobald sie bereit ist.";
       return "";
     },
     // Rätsel brauchen Platz: empfohlene Größe des Typs, falls die Bubble kleiner ist
@@ -7324,8 +7420,8 @@ function bsState() {
         // Bild-Quelle auf ein leeres Feld gezogen → gleich dieses Bild nehmen
         if (q?.typ === "bild") qlDateiHol(q.id).then((blob) => blob && this.imDialog?.id === b.id && this.imAnnehmen(blob, q.url || "")).catch(() => {});
       }
-      // Text und Rätsel: Bubble-Karte (Quelle, Wunsch, KI oder selbst) – nur ohne KI-fähiges Gerät gleich von Hand
-      else if (this.kiTyp(rb) && this.kiStatus !== "ungeeignet") this.$nextTick(() => this.karteAuf(s, rb));
+      // Text und Rätsel: im KI-Modus die Bubble-Karte (Quelle, Wunsch, KI oder selbst), sonst gleich von Hand
+      else if (this.kiAn && this.kiTyp(rb)) this.$nextTick(() => this.karteAuf(s, rb));
       else if (typ === "kreuzwort" || typ === "suchsel" || typ === "zuordnung") this.woerterOeffnen(s, rb, true);
       else setTimeout(() => document.querySelector(`[data-block="${b.id}"] .ab-text`)?.focus(), 60);
       return rb;
@@ -8098,7 +8194,40 @@ async function qlOcrText(bild, melde) {
   qlOcrMeldung = melde;
   try { return qlZeilen((await w.recognize(bild)).data.text); } finally { qlOcrMeldung = null; }
 }
-async function qlPdfText(blob, melde) {
+/* ---------------- PDF: Seiten wählen – die KI liest nur diese ----------------
+   Der Text steht mit Marken „— Seite N —“ in e.text; e.auswahl („3–5, 8“, leer = alle) bestimmt, was die KI bekommt.
+   Der Rest bleibt gespeichert (auch in der Projektdatei) und lässt sich jederzeit wieder dazunehmen. */
+const QL_OCR_MAX = 8; // eingescannte PDFs: Texterkennung zuerst nur für so viele Seiten (der Rest auf Wunsch)
+function qlSeitenTeilen(text) {
+  const t = (text || "").split(/^— Seite (\d+) —$/m); if (t.length < 3) return null;
+  const m = new Map(); for (let i = 1; i < t.length; i += 2) m.set(+t[i], t[i + 1].trim());
+  return m;
+}
+function qlAuswahlLesen(s, n) {
+  const nr = new Set();
+  for (const t of (s || "").split(/[,;\s]+/)) {
+    const m = t.match(/^(\d+)(?:[-–](\d+))?$/); if (!m) continue;
+    let a = +m[1], b = +(m[2] || m[1]); if (a > b) [a, b] = [b, a];
+    for (let i = Math.max(1, a); i <= Math.min(n || b, b); i++) nr.add(i);
+  }
+  return nr.size ? [...nr].sort((a, b) => a - b) : null;
+}
+function qlAuswahlText(nr) {
+  const teile = [];
+  for (let i = 0; i < nr.length; i++) { const a = nr[i]; while (nr[i + 1] === nr[i] + 1) i++; teile.push(a === nr[i] ? String(a) : a + "–" + nr[i]); }
+  return teile.join(", ");
+}
+// Der Text, mit dem die KI arbeitet: bei PDFs nur die gewählten Seiten
+function qlNutzText(q) {
+  if (q.typ !== "pdf" || !q.auswahl) return q.text || "";
+  const m = qlSeitenTeilen(q.text), nr = m && qlAuswahlLesen(q.auswahl, q.seiten);
+  return nr ? nr.map((i) => "— Seite " + i + " —\n" + (m.get(i) || "")).join("\n\n") : q.text || "";
+}
+let qlSeitenCache = { text: null, m: null };
+function qlSeitenMap(text) { if (qlSeitenCache.text !== text) qlSeitenCache = { text, m: qlSeitenTeilen(text) || new Map() }; return qlSeitenCache.m; }
+
+// nur: Seiten, die (falls eingescannt) erkannt werden sollen; alt: schon erkannte Seiten (Map) – werden übernommen
+async function qlPdfText(blob, melde, { nur, alt } = {}) {
   const lib = await qlPdfjs();
   const pdf = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }).promise, n = pdf.numPages;
   const seiten = [];
@@ -8107,15 +8236,21 @@ async function qlPdfText(blob, melde) {
     const inhalt = await (await pdf.getPage(i)).getTextContent();
     seiten.push(qlZeilen(inhalt.items.map((it) => (it.str || "") + (it.hasEOL ? "\n" : "")).join("")));
   }
+  let scan = false, auswahl;
   if (seiten.join("").replace(/\s/g, "").length < 40 * n) { // kaum Text → eingescannt → Texterkennung
+    scan = true;
+    const ziel = nur || (n > QL_OCR_MAX ? Array.from({ length: QL_OCR_MAX }, (_, i) => i + 1) : null);
+    if (!nur && ziel) auswahl = qlAuswahlText(ziel);
     for (let i = 1; i <= n; i++) {
+      if (alt?.get(i)) { seiten[i - 1] = alt.get(i); continue; }
+      if (ziel && !ziel.includes(i)) { seiten[i - 1] = ""; continue; }
       const s = await pdf.getPage(i), vp = s.getViewport({ scale: 2 }), c = document.createElement("canvas");
       c.width = vp.width; c.height = vp.height;
       await s.render({ canvas: c, canvasContext: c.getContext("2d"), viewport: vp }).promise;
       seiten[i - 1] = await qlOcrText(c, (p) => melde("Texterkennung Seite " + i + " / " + n + (p ? " · " + Math.round(p * 100) + " %" : "")));
     }
   }
-  return { text: seiten.map((t, i) => (n > 1 ? "— Seite " + (i + 1) + " —\n" : "") + t).join("\n\n").trim(), seiten: n };
+  return { text: seiten.map((t, i) => (n > 1 ? "— Seite " + (i + 1) + " —\n" : "") + t).join("\n\n").trim(), seiten: n, scan, ...(auswahl ? { auswahl } : {}) };
 }
 
 /* ---------------- Word, PowerPoint, OpenOffice (ZIP mit XML) ---------------- */
@@ -8380,7 +8515,7 @@ function qlState() {
         const typ = qlDateiTyp(f);
         if (typ === "kauz") { this.projektDateiGewaehlt(f); return; }
         if (!typ) { this.qlHinweis = "„" + f.name + "“ kann KAUZ nicht lesen. Möglich sind PDF, Word, PowerPoint, Bilder und Textdateien."; continue; }
-        const e = this.quelleAnlegen({ typ, titel: f.name.replace(/\.[^.]+$/, ""), datei: { name: f.name, mime: f.type, groesse: f.size } });
+        const e = this.quelleAnlegen({ typ, titel: f.name.replace(/\.[^.]+$/, ""), datei: { name: f.name, mime: f.type, groesse: f.size }, status: "laedt", schritt: "wird gelesen …" });
         neu.push(e);
         try { await qlDateiPut(e.id, f); } catch (err) { console.warn("Datei speichern:", err); }
         this.quelleLesen(e, f);
@@ -8389,13 +8524,13 @@ function qlState() {
       this.ui.offen.quellen = true;
     },
     // Text aus der Originaldatei holen
-    async quelleLesen(e, blob) {
+    async quelleLesen(e, blob, pdfWahl) {
       Object.assign(e, { status: "laedt", fehler: "", schritt: "wird gelesen …" });
       const melde = (t) => { e.schritt = t; this.qlDialogNachziehen(e); };
       try {
         blob ||= await qlDateiHol(e.id);
         if (!blob) throw new Error("Die Originaldatei fehlt");
-        if (e.typ === "pdf") Object.assign(e, await qlPdfText(blob, melde));
+        if (e.typ === "pdf") Object.assign(e, await qlPdfText(blob, melde, pdfWahl));
         else if (e.typ === "bild") e.text = await qlOcrText(blob, (p) => melde(p ? "Texterkennung " + Math.round(p * 100) + " %" : "Texterkennung wird geladen …"));
         else if (["docx", "pptx", "odt"].includes(e.typ)) e.text = await qlOfficeText(blob, e.typ);
         else e.text = (await blob.text()).trim();
@@ -8472,11 +8607,34 @@ function qlState() {
       const n = bsWoerter(e.text), w = n ? n.toLocaleString("de") + " Wörter" + (bsSprache(e.text) === "en" ? " · Englisch" : "") : "";
       if (e.typ === "youtube") return e.text ? "Transkript · " + w + (e.auto ? " (automatisch)" : "") : "Transkript fehlt – anklicken";
       if (e.typ === "link") return w ? "Webseite · " + w : "Text nicht abrufbar – anklicken";
-      if (e.typ === "pdf") return "PDF · " + (e.seiten ? e.seiten + " S. · " : "") + (w || "kein Text");
+      if (e.typ === "pdf") {
+        const nr = e.auswahl && qlAuswahlLesen(e.auswahl, e.seiten), k = qlNutzText(e);
+        return "PDF · " + (nr ? nr.length + " von " + e.seiten + " S. · " : e.seiten ? e.seiten + " S. · " : "") + (k.trim() ? bsWoerter(k).toLocaleString("de") + " Wörter" : "kein Text") +
+          (k.length > KI_QUELLE_MAX && e.seiten > 1 ? " · lang – Seiten wählen" : "");
+      }
       if (e.typ === "bild") return "Bild · " + (w || "kein Text erkannt");
       return QL_ARTEN[e.typ] + " · " + (w || "leer");
     },
     quelleFehlt(e) { return e.status !== "laedt" && !e.text; },
+    quelleLang(e) { return e.status === "ok" && e.typ === "pdf" && e.seiten > 1 && qlNutzText(e).length > KI_QUELLE_MAX; },
+    /* PDF-Seitenwahl im Quellen-Dialog (qd = Kopie der Quelle) */
+    qlSeitenListe(qd) { return Array.from({ length: qd.seiten || 0 }, (_, i) => i + 1); },
+    qlSeiteAn(qd, nr) { const a = qlAuswahlLesen(qd.auswahl, qd.seiten); return !a || a.includes(nr); },
+    qlSeiteUmschalten(qd, nr) {
+      const a = new Set(qlAuswahlLesen(qd.auswahl, qd.seiten) || this.qlSeitenListe(qd));
+      a.has(nr) ? a.delete(nr) : a.add(nr);
+      qd.auswahl = a.size && a.size < qd.seiten ? qlAuswahlText([...a].sort((x, y) => x - y)) : "";
+    },
+    qlSeiteInfo(qd, nr) {
+      const t = qlSeitenMap(qd.text).get(nr);
+      return "Seite " + nr + (t ? " · " + bsWoerter(t).toLocaleString("de") + " Wörter" : qd.scan ? " · Text noch nicht erkannt" : " · kein Text");
+    },
+    qlSeiteLeer(qd, nr) { return !qlSeitenMap(qd.text).get(nr); },
+    qlUmfang(qd) { return qlNutzText(qd).length; },
+    qlUmfangText(qd) {
+      const n = this.qlUmfang(qd), nr = qlAuswahlLesen(qd.auswahl, qd.seiten);
+      return (nr ? nr.length + " von " + qd.seiten : "Alle " + qd.seiten) + " Seiten · " + (n <= KI_QUELLE_MAX ? "die KI liest sie ganz" : "zu lang – die KI liest nur passende Abschnitte");
+    },
     quelleWoerter(t) { return bsWoerter(t); },
     qlGroesse(n) { return qlGroesse(n); },
 
@@ -8493,7 +8651,7 @@ function qlState() {
     },
     qlDialogNachziehen(e) {
       const d = this.quelleDialog; if (d?.id !== e.id) return;
-      Object.assign(d, { titel: d.titel || e.titel, kanal: e.kanal, status: e.status, fehler: e.fehler, schritt: e.schritt, seiten: e.seiten, weg: e.weg });
+      Object.assign(d, { titel: d.titel || e.titel, kanal: e.kanal, status: e.status, fehler: e.fehler, schritt: e.schritt, seiten: e.seiten, weg: e.weg, scan: e.scan, auswahl: e.auswahl || "" });
       if (e.status !== "laedt") d.text = e.text;
     },
     quelleEinfuegen(ev) {
@@ -8524,6 +8682,13 @@ function qlState() {
         if (text !== e.text) e.weg = ""; // von Hand geändert oder eingefügt
         e.text = text; e.status = text ? "ok" : "fehlt";
       }
+      if (e.typ === "pdf" && e.seiten > 1) {
+        const nr = qlAuswahlLesen(d.auswahl, e.seiten);
+        e.auswahl = nr && nr.length < e.seiten ? qlAuswahlText(nr) : "";
+        // eingescanntes PDF: gewählte Seiten ohne erkannten Text jetzt erkennen (die übrigen bleiben, wie sie sind)
+        const m = qlSeitenMap(e.text), fehlen = (nr || this.qlSeitenListe(e)).filter((i) => !m.get(i));
+        if (e.scan && fehlen.length && e.status !== "laedt") { this.quelleSpeichern(e); this.quelleLesen(e, null, { nur: fehlen, alt: new Map(m) }); return; }
+      }
       this.quelleSpeichern(e);
     },
     quelleNeuLaden() {
@@ -8531,7 +8696,7 @@ function qlState() {
       this.quelleDialog.status = "laedt";
       if (e.typ === "youtube") this.quelleLaden(e);
       else if (e.typ === "link") this.quelleSeite(e);
-      else if (e.datei) this.quelleLesen(e);
+      else if (e.datei) this.quelleLesen(e, null, e.scan && e.auswahl ? { nur: qlAuswahlLesen(e.auswahl, e.seiten) } : {}); // Seitenwahl bleibt
     },
     // Kopie, z. B. um den Text für schwächere Schüler zu kürzen – das Original bleibt
     async quelleDuplizieren() {
@@ -9957,6 +10122,9 @@ function vlState() {
    ============================================================ */
 const KI_TYPEN = new Set(["text", "zuordnung", "kreuzwort", "suchsel"]); // füllbar (nicht: Inhaltsverzeichnis, QR-Code)
 const KI_PHASEN = { lesen: [0, 0.3], schreiben: [0.3, 0.95], pruefen: [0.95, 1] }; // Anteil der Phasen am Kreis
+// So viel Quelltext (Zeichen, alle verknüpften Quellen zusammen) liest die KI ganz – längere Quellen werden auf
+// die zum Thema passenden Abschnitte gekürzt. Grenze: Lesefenster des Modells (n_ctx 8192 Token, s. kiGemma).
+const KI_QUELLE_MAX = 16000;
 const KI_PHASE_TEXT = { wartet: "wartet", lesen: "liest die Quelle", schreiben: "schreibt", pruefen: "prüft" };
 
 const kiAbbruchFehler = () => new DOMException("Abgebrochen", "AbortError");
@@ -9966,15 +10134,23 @@ const kiSchlaf = (ms, signal) => new Promise((ok, err) => {
   signal?.addEventListener("abort", () => { clearTimeout(t); err(kiAbbruchFehler()); }, { once: true });
 });
 
-/* ---------- Gerät prüfen: WebGPU und Arbeitsspeicher ---------- */
+/* ---------- Gerät prüfen (Ampel): grün = Grafikeinheit, gelb = nur Prozessor (langsamer), rot = keine KI ---------- */
+// Ohne Grafikeinheit geht es nur mit vielen Rechenkernen und nur in der Web-Version: Mehrere Kerne brauchen
+// „Cross-Origin-Isolation“ (zwei Server-Header, siehe server/LIESMICH.md). Gemessen 15.12.2026: GPU 38, CPU 8 Kerne/16 Threads 14 Token/s.
+const KI_CPU_THREADS = 8;
 async function kiGeraet() {
-  if (!navigator.gpu) return { ok: false, grund: "Dieser Browser kann die KI nicht ausführen (WebGPU fehlt). Bitte Chrome oder Edge verwenden." };
-  let ad = null;
-  try { ad = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" }); } catch {}
-  if (!ad) return { ok: false, grund: "Keine passende Grafikeinheit gefunden – die KI kann auf diesem Gerät nicht laufen." };
   const ram = navigator.deviceMemory; // Chrome meldet höchstens 8 (Datenschutz) – mehr lässt sich im Browser nicht prüfen
-  if (ram && ram < 8) return { ok: false, grund: "Zu wenig Arbeitsspeicher (" + ram + " GB). Die KI braucht mindestens 16 GB." };
-  return { ok: true };
+  if (ram && ram < 8) return { ok: false, stufe: "rot", art: "ram", grund: "Zu wenig Arbeitsspeicher (" + ram + " GB). Die KI braucht mindestens 16 GB." };
+  let ad = null;
+  if (navigator.gpu) try { ad = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" }); } catch {}
+  if (ad) return { ok: true, stufe: "gruen" };
+  const kerne = navigator.hardwareConcurrency || 0;
+  if (self.crossOriginIsolated && kerne >= KI_CPU_THREADS) return { ok: true, stufe: "gelb", cpu: true };
+  const grund = !navigator.gpu ? "Dieser Browser kann die KI nicht ausführen – WebGPU fehlt oder ist ausgeschaltet."
+    : "Der Browser kennt WebGPU, findet aber keine passende Grafikeinheit – oft ist die Grafikbeschleunigung aus oder der Treiber zu alt.";
+  // Datei-Version auf einem kräftigen Rechner: Die Web-Version kann die KI dort ohne Grafikeinheit ausführen (langsamer)
+  const tipp = location.protocol === "file:" && kerne >= KI_CPU_THREADS ? " Tipp: In der Web-Version (kauz.baulehrer.de) läuft die KI hier auch ohne Grafikeinheit – nur langsamer." : "";
+  return { ok: false, stufe: "rot", art: navigator.gpu ? "gpu" : "webgpu", grund: grund + tipp };
 }
 
 /* ---------- Probebetrieb: kein Modell. Setzt Inhalte aus der Quelle zusammen, damit sich der Ablauf testen lässt ---------- */
@@ -10144,6 +10320,9 @@ async function kiAusDatei(datei, { fortschritt, signal }) {
     fertig += kiTeilGroesse(i); fortschritt(fertig / KI_MODELL.groesse);
   }
 }
+// Nur für Messreihen (ki-test/): zusätzliche Ladeoptionen für wllama aus localStorage „kauz.ki.test“ (JSON),
+// z. B. {"spec_type":"ngram-simple"} oder {"n_gpu_layers":0}. Normal leer.
+function kiTestOptionen() { try { return JSON.parse(localStorage.getItem("kauz.ki.test") || "{}") || {}; } catch { return {}; } }
 // wllama startet seinen Worker als Modul aus einer blob:-Adresse. Ist KAUZ als Datei geöffnet (Herkunft „null“),
 // verweigert Chromium das. Der Worker-Code kommt ohne import/export aus und läuft auch als klassischer Worker.
 async function kiMitKlassischemWorker(fn) {
@@ -10166,10 +10345,12 @@ class KiZaehlBlob extends Blob {
 const KI_SYSTEM = `Du schreibst Inhalte für Arbeitsblätter an einer berufsbildenden Schule.
 Regeln:
 - Verwende nur Informationen aus den QUELLEN. Erfinde nichts dazu, auch keine Zahlenwerte.
+- Schreibe Zahlen und Maße mit Ziffern wie in den QUELLEN (z. B. 4,5 cm), nicht in Worten.
 - Schreibe korrektes Deutsch nach neuer Rechtschreibung.
 - Sprachniveau B1: kurze, klare Sätze mit höchstens 15 Wörtern. Fachbegriffe beibehalten.
 - Formuliere selbst, statt Sätze aus den QUELLEN abzuschreiben.
 - Kein Markdown, keine Überschriften, keine Aufzählungszeichen.
+- Verweise nicht auf Abbildungen, Tabellen, Seiten oder Kapitel der QUELLEN – das Arbeitsblatt enthält sie nicht.
 - Antworte ausschließlich mit JSON nach dem vorgegebenen Schema.`;
 const KI_ARTEN = {
   "": "einen sachlichen Informationstext",
@@ -10179,12 +10360,14 @@ const KI_ARTEN = {
   achtung: "einen Achtung-Kasten: typische Fehler, Gefahren oder Sicherheitsregeln zum Thema",
 };
 // Lange Quellen kürzen: Abschnitte, die zum Thema passen, bleiben (in ihrer Reihenfolge)
-function kiQuellenAuszug(quellen, suchtext, max = 16000) {
+function kiQuellenAuszug(quellen, suchtext, max = KI_QUELLE_MAX, wunsch = "") {
   const bl = quellen.map((q, i) => ({ kopf: `### Quelle ${i + 1}${q.titel ? ": " + q.titel : ""}`, text: q.text.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim() }));
   const ganz = bl.map((b) => b.kopf + "\n" + b.text).join("\n\n");
   if (ganz.length <= max) return ganz;
   const stamm = (w) => w.toLowerCase().slice(0, 6);
-  const such = new Set((suchtext.match(/\p{L}{4,}/gu) || []).map(stamm));
+  // Thema zählt einfach, Wörter aus dem Wunsch der Lehrkraft dreifach
+  const gewicht = new Map(), merke = (t, g) => { for (const w of t.match(/\p{L}{4,}/gu) || []) gewicht.set(stamm(w), Math.max(gewicht.get(stamm(w)) || 0, g)); };
+  merke(suchtext, 1); merke(wunsch, 3);
   const st = [];
   bl.forEach((b, qi) => {
     let puffer = "";
@@ -10194,7 +10377,7 @@ function kiQuellenAuszug(quellen, suchtext, max = 16000) {
     }
     if (puffer) st.push({ qi, t: puffer });
   });
-  st.forEach((x, i) => { const w = x.t.match(/\p{L}{4,}/gu) || []; x.i = i; x.p = such.size ? w.filter((v) => such.has(stamm(v))).length / Math.sqrt(w.length + 1) : 0; });
+  st.forEach((x, i) => { const w = x.t.match(/\p{L}{4,}/gu) || []; x.i = i; x.p = gewicht.size ? w.reduce((n, v) => n + (gewicht.get(stamm(v)) || 0), 0) / Math.sqrt(w.length + 1) : 0; });
   const wahl = []; let n = 0;
   for (const x of [...st].sort((a, b) => b.p - a.p || a.i - b.i)) { if (n + x.t.length > max) continue; wahl.push(x); n += x.t.length + 2; }
   wahl.sort((a, b) => a.i - b.i);
@@ -10256,13 +10439,14 @@ function kiPrompt(a) {
     z.push(`Schreibe ${KI_ARTEN[a.art] || KI_ARTEN[""]} mit etwa ${wo} Wörtern in ${abs === 1 ? "einem Absatz" : abs + " Absätzen"}.`);
     if (a.art === "hinweis" || a.art === "achtung") z.push(`- Wenn du die Leser ansprichst, dann mit „${sie ? "Sie" : "du"}“.`);
     if (a.lt) z.push(`- Markiere genau ${a.luecken} wichtige Fachbegriffe als Lücken, indem du sie in doppelte eckige Klammern setzt, z. B. [[Zement]].`,
-      "- Eine Lücke ist immer ein einzelnes Wort. Markiere jeden Begriff nur einmal und verteile die Lücken über den ganzen Text.");
+      "- Eine Lücke ist immer ein einzelnes Nomen (ein Fachbegriff, kein Verb oder Adjektiv), genau so geschrieben wie im Satz. Markiere jeden Begriff nur einmal und verteile die Lücken über den ganzen Text.");
     schema = { type: "object", properties: { absaetze: { type: "array", items: { type: "string" }, minItems: abs, maxItems: abs } }, required: ["absaetze"] };
     erwartet = Math.round(wo * 1.8 + 15); max = Math.round(wo * 3 + 120);
   }
-  if (a.wunsch) z.push("Wunsch der Lehrkraft: " + a.wunsch);
+  // Wunsch der Lehrkraft geht vor: vorn und hinten im Auftrag (ein kleines Modell vergisst ihn sonst über langen Quellen)
+  if (a.wunsch) { z.unshift(`WUNSCH DER LEHRKRAFT (hat Vorrang): „${a.wunsch}“`); z.push(`- Halte dich genau an den Wunsch der Lehrkraft: „${a.wunsch}“. Lass Inhalte der QUELLEN weg, die nicht dazu passen.`); }
   const kompakt = a.typ !== "text";
-  const nutzer = `QUELLEN:\n${kiQuellenAuszug(a.quellen, [thema, a.wunsch].join(" "))}\n\nAUFTRAG:\n${z.join("\n")}`;
+  const nutzer = `QUELLEN:\n${kiQuellenAuszug(a.quellen, thema, KI_QUELLE_MAX, a.wunsch)}\n\nAUFTRAG:\n${z.join("\n")}`;
   return { messages: [{ role: "system", content: KI_SYSTEM }, { role: "user", content: nutzer }], schema, kompakt, max, erwartet, tokenSchaetzung: Math.round((KI_SYSTEM.length + nutzer.length) / 3.3) };
 }
 // JSON-Schema → Grammatik (GBNF) für einzeiliges JSON: {"a": "x", "b": ["y", "z"]}. Für Rätsel und Zuordnung: Eingerücktes JSON
@@ -10285,6 +10469,14 @@ function kiGrammatik(schema) {
   const wurzel = regel(schema);
   return [`root ::= ${wurzel}`, ...regeln.map(([k, v]) => `${k} ::= ${v}`)].join("\n");
 }
+// Sätze und ihre Inhaltswörter (für den Vergleich „schon gesagt?“)
+// Satzende – aber nicht nach Abkürzungen wie „z. B.“, „S. 95“, „Abb. 3“, „ca.“, „Nr.“
+const kiSaetze = (t) => String(t).split(/(?<=[.!?])(?<!(?:^|[\s(])(?:\p{L}|Abb|Tab|Kap|Nr|ca|vgl|bzw|ggf|evtl|inkl|max|min)\.)\s+(?=\P{Ll})/u).map((x) => x.trim()).filter(Boolean);
+// Sätze mit Verweis auf Abbildungen/Tabellen/Seiten der Quelle („siehe Abbildung 2.3.16“) gibt es auf dem Blatt nicht – weg damit
+const KI_VERWEIS = /\b(?:Abbildung|Abb\.|Bild|Tabelle|Tab\.|Seite|S\.|Kapitel|Kap\.)\s*\d/;
+const kiOhneVerweis = (p) => kiSaetze(p).filter((x) => !KI_VERWEIS.test(x)).join(" ");
+const kiSatzWoerter = (t) => new Set((t.toLowerCase().match(/\p{L}{4,}/gu) || []).map((w) => w.slice(0, 6)));
+const kiAehnlich = (a, b) => { let n = 0; for (const w of b) if (a.has(w)) n++; return n / Math.max(1, Math.min(a.size, b.size)); };
 const kiSauber = (x) => String(x ?? "").replace(/\*\*|__|`/g, "").replace(/^\s*(?:[-•*]|\d+[.)])\s+/, "").replace(/\s+/g, " ").trim();
 // Weitere Lücken setzen, falls das Modell zu wenige markiert hat (nur in Text, nicht in vorhandenen Lücken)
 function kiLueckenErgaenzen(html, kandidaten, fehlend) {
@@ -10399,7 +10591,7 @@ function kiEintraege(a, d, schon = []) {
 // Zu wenig Belegbares: lieber ehrlich abbrechen als Erfundenes einsetzen
 function kiDuennText(a, n) {
   const was = a.typ === "zuordnung" ? (n === 1 ? "Paar" : "Paare") : n === 1 ? "Fachbegriff" : "Fachbegriffe";
-  return `Die Quelle gibt zu wenig her – ${n ? "nur " + n : "keine"} ${was} ${n === 1 ? "ließ" : "ließen"} sich mit ihr belegen. Eine ausführlichere Fachquelle verknüpfen oder einen anderen Bubble-Typ wählen.`;
+  return `Die Quelle gibt zu wenig her – ${n ? "nur " + n : "keine"} ${was} ${n === 1 ? "ließ" : "ließen"} sich mit ihr belegen. Eine ausführlichere Fachquelle verknüpfen oder einen anderen Baustein-Typ wählen.`;
 }
 // JSON → Inhalt der Bubble; null = unbrauchbar (neuer Versuch); { zuWenig } = zu wenig aus der Quelle belegbar
 function kiAuswerten(a, roh) {
@@ -10420,7 +10612,7 @@ function kiAuswerten(a, roh) {
     const l = (Array.isArray(d?.aufgaben) ? d.aufgaben : []).map((x) => kiSauber(x).replace(/\[\[|\]\]/g, "")).filter((x) => x.length > 8);
     return l.length ? { html: "<ol>" + l.map((x) => "<li>" + abEsc(x) + "</li>").join("") + "</ol>" } : null;
   }
-  const abs = (Array.isArray(d?.absaetze) ? d.absaetze : []).map(kiSauber).filter(Boolean);
+  const abs = (Array.isArray(d?.absaetze) ? d.absaetze : []).map((x) => kiOhneVerweis(kiSauber(x))).filter(Boolean);
   if (!abs.length) return null;
   const gesehen = new Set();
   let html = abs.map((p) => "<p>" + kiLueckenHtml(p, a.lt, gesehen) + "</p>").join("");
@@ -10437,6 +10629,7 @@ const kiGemma = {
   w: null,
   lauf: Promise.resolve(),      // Laden/Entladen nacheinander, nie zwei Modelle gleichzeitig im Speicher
   lesetempo: 250,               // Token pro Sekunde beim Lesen, wird nach jeder Anfrage nachgeführt
+  cpu: false,                   // ohne Grafikeinheit (Ampel gelb)
   stand: kiModellStand,
   besorgen(q) { return q.datei ? kiAusDatei(q.datei, q) : kiHerunterladen(q); },
   async loeschen() { await this.lauf.catch(() => {}); await kiDB("readwrite", (s) => s.clear()); },
@@ -10454,7 +10647,9 @@ const kiGemma = {
       if (signal.aborted) throw kiAbbruchFehler();
       const w = new Wllama(pfade, { suppressNativeLog: !/[?&]kilog\b/.test(location.search) });
       const teile = Array.from({ length: KI_TEILE }, (_, i) => st.teile.get(kiTeilName(i)));
-      await kiMitKlassischemWorker(() => w.loadModel([new KiZaehlBlob(teile, (x) => fortschritt(Math.min(0.99, x)))], { n_ctx: 8192, n_gpu_layers: 999, n_parallel: 1 }));
+      // Nur Prozessor (Ampel gelb): keine Schicht auf die Grafikeinheit; N-Gramm-Vorhersage bringt dort gut 10 %
+      const art = this.cpu ? { n_gpu_layers: 0, spec_type: "ngram-simple" } : { n_gpu_layers: 999 };
+      await kiMitKlassischemWorker(() => w.loadModel([new KiZaehlBlob(teile, (x) => fortschritt(Math.min(0.99, x)))], { n_ctx: 8192, n_parallel: 1, ...art, ...kiTestOptionen() }));
       if (signal.aborted) { await w.exit().catch(() => {}); throw kiAbbruchFehler(); }
       this.w = w; fortschritt(1);
     } finally { fertig(); }
@@ -10496,7 +10691,7 @@ const kiGemma = {
     let d; try { d = JSON.parse(r.text); } catch { return; }
     l.push(...kiEintraege(a, d, l));
   },
-  // Text zu kurz für die Bubble: einmal nachschreiben lassen (der Anfang liegt noch im Zwischenspeicher)
+  // Text zu kurz für den Baustein: einmal nachschreiben lassen (der Anfang liegt noch im Zwischenspeicher)
   async ergaenzen(a, erg, n, { signal }) {
     const w = this.w; if (!w || !erg.verlauf) return null;
     const z = [`Der Text ist zu kurz für den Platz auf dem Arbeitsblatt. Schreibe ${n <= 14 ? "einen weiteren Satz" : "2 bis 3 weitere Sätze"} mit zusammen etwa ${n} Wörtern, die den letzten Absatz sinnvoll fortsetzen.`,
@@ -10506,7 +10701,17 @@ const kiGemma = {
     const schema = { type: "object", properties: { saetze: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 3 } }, required: ["saetze"] };
     const r = await this.fragen(w, { messages, schema, max: Math.round(n * 3 + 60), erwartet: Math.round(n * 1.8 + 10), tokenSchaetzung: 100 }, 0.3, signal, () => {});
     erg.info?.versuche.push({ ...r, ergaenzt: n });
-    try { const l = (JSON.parse(r.text).saetze || []).map(kiSauber).filter(Boolean); return l.length ? l : null; } catch { return null; }
+    let l; try { l = (JSON.parse(r.text).saetze || []).map(kiSauber).filter(Boolean); } catch { return null; }
+    // Das Modell packt gern viele Sätze in einen Eintrag und wiederholt sich – nur neue Sätze, höchstens so viele wie verlangt
+    const schon = kiSaetze(erg.verlauf.antwort.replace(/\[\[|\]\]/g, "")).map(kiSatzWoerter);
+    const neu = [];
+    for (const satz of kiSaetze(l.join(" "))) {
+      const w = kiSatzWoerter(satz.replace(/\[\[|\]\]/g, ""));
+      if (w.size < 3 || schon.some((x) => kiAehnlich(x, w) > 0.6)) continue;
+      neu.push(satz); schon.push(w);
+      if (neu.length >= (n <= 14 ? 1 : 3)) break;
+    }
+    return neu.length ? neu : null;
   },
   async fragen(w, p, temperatur, signal, fortschritt) {
     const t0 = performance.now(), dauer = Math.max(400, (p.tokenSchaetzung / this.lesetempo) * 1000);
@@ -10529,6 +10734,7 @@ const kiGemma = {
     return { text, dauer: Math.round(performance.now() - t0), tokenIn: t?.prompt_n, cache: t?.cache_n, tokenOut: t?.predicted_n, lesen: t?.prompt_per_second, schreiben: t?.predicted_per_second };
   },
 };
+let kiAmpelUhr = null;
 let KI_MOTOR = /[?&]ki=probe\b/.test(location.search) ? kiProbe : kiGemma;
 
 /* ---------- Platz messen: wie ulKapazitaet, aber mit Absätzen, Lücken (doppelt breit, höhere Zeilen) und Wortspeicher ---------- */
@@ -10628,17 +10834,41 @@ function kiState() {
     kiJobs: [],           // Warteschlange: { id, phase, anteil }
     kiNeu: {},            // gerade gefüllt (für das Einblenden)
     kiWarnung: null,      // { ids, voll } vor dem Überschreiben
+    kiGeraetArt: "",      // warum ungeeignet: webgpu | gpu | ram
+    kiAmpel: "",          // gruen | gelb | rot (nach der Geräteprüfung)
+    kiAmpelZeigen: false, // Hinweis beim Start
+    webgpuOffen: false,   // Hilfe „KI auf diesem Rechner einschalten“
+    kiQuelleMax: KI_QUELLE_MAX,
 
+    // KI ist an, sobald das Gerät sie kann – außer man hat bewusst „Manuell“ gewählt (ui.kiAus).
+    // Fehlt das Sprachmodell, bleibt sie an; gespeichert wird es erst nach Zustimmung beim ersten Füllen.
     kiInit() {
-      if (!this.ui.ki) this.ui.ki = "manuell";
+      this.ui.ki = "manuell";
       kiGeraet().then(async (g) => {
-        if (!g.ok) { this.kiStatus = "ungeeignet"; this.kiGeraetGrund = g.grund; this.ui.ki = "manuell"; return; }
+        this.kiGeraetMerken(g);
+        // Ampel beim Start kurz zeigen (nicht über der Einführung und nicht, wenn bewusst „Manuell“ gewählt ist)
+        if (!this.tour.offen && !(g.ok && this.ui.kiAus) && !this.kiProbebetrieb) {
+          this.kiAmpelZeigen = true; clearTimeout(kiAmpelUhr); kiAmpelUhr = setTimeout(() => (this.kiAmpelZeigen = false), 12000);
+        }
+        if (!g.ok) return;
         await this.kiStandLesen();
-        if (this.ui.ki !== "ki") return;
-        if (KI_MOTOR.stand && !this.kiModellDa) this.ui.ki = "manuell"; // Download nie ungefragt fortsetzen
-        else this.kiLaden();
+        if (this.ui.kiAus) return;
+        this.ui.ki = "ki";
+        if (!KI_MOTOR.stand || this.kiModellDa) this.kiLaden();
       });
     },
+    kiGeraetMerken(g) {
+      this.kiAmpel = g.stufe; KI_MOTOR.cpu = !!g.cpu;
+      if (g.cpu) KI_MOTOR.lesetempo = Math.min(KI_MOTOR.lesetempo, 66);
+      if (!g.ok) { this.kiStatus = "ungeeignet"; this.kiGeraetGrund = g.grund; this.kiGeraetArt = g.art; }
+    },
+    get kiAmpelText() {
+      if (this.kiAmpel === "gruen") return "Die KI rechnet mit der Grafikeinheit: etwa 5–15 Sekunden je Baustein, große Texte bis 40 Sekunden.";
+      if (this.kiAmpel === "gelb") return "Keine nutzbare Grafikeinheit – die KI rechnet mit dem Prozessor: etwa 20–60 Sekunden je Baustein, auf schwächeren Rechnern länger. Zu langsam? Auf „Manuell“ schalten.";
+      if (this.kiAmpel === "rot") return this.kiGeraetGrund + " Alles andere funktioniert ganz normal von Hand.";
+      return "";
+    },
+    get kiAmpelTitel() { return { gruen: "KI: schnell", gelb: "KI: langsamer", rot: "KI: hier nicht möglich" }[this.kiAmpel] || ""; },
     async kiStandLesen() {
       if (!KI_MOTOR.stand) { this.kiModellDa = true; return; }
       try { const st = await KI_MOTOR.stand(); this.kiGespeichert = st.bytes; this.kiModellDa = st.fertig; } catch { this.kiGespeichert = 0; this.kiModellDa = false; }
@@ -10646,30 +10876,35 @@ function kiState() {
     get kiAn() { return this.ui.ki === "ki"; },
     get kiProbebetrieb() { return KI_MOTOR === kiProbe; },
     get kiSchalterTitel() {
-      if (this.kiStatus === "ungeeignet") return this.kiGeraetGrund;
+      if (this.kiStatus === "ungeeignet") return this.kiGeraetGrund + " Klicken für eine Anleitung.";
+      if (this.kiAmpel === "gelb" && this.kiStatus === "bereit") return "KI bereit, ohne Grafikeinheit – etwa 20–60 Sekunden je Baustein";
       if (this.kiStatus === "pruefen") return "Gerät wird geprüft …";
       if (this.kiStatus === "laden" && this.kiLadePhase === "download") return "Sprachmodell wird gespeichert: " + kiGB(this.kiLadeAnteil * KI_MODELL.groesse) + " von " + kiGB(KI_MODELL.groesse) + " GB";
       if (this.kiStatus === "laden") return "KI startet … " + Math.round(this.kiLadeAnteil * 100) + " %";
       if (this.kiStatus === "bereit") return this.kiProbebetrieb ? "KI bereit – Probebetrieb ohne Sprachmodell" : "KI bereit – " + KI_MOTOR.name + " rechnet nur auf diesem Rechner";
-      if (KI_MOTOR.stand && !this.kiModellDa) return "KI einschalten – beim ersten Mal wird das Sprachmodell gespeichert (" + kiGB(KI_MODELL.groesse) + " GB)";
+      if (KI_MOTOR.stand && !this.kiModellDa) return (this.kiAn ? "KI an" : "KI einschalten") + " – beim ersten Füllen wird das Sprachmodell gespeichert (" + kiGB(KI_MODELL.groesse) + " GB)";
       return "KI einschalten – rechnet nur auf diesem Rechner";
     },
     get kiProzent() { return Math.floor(this.kiLadeAnteil * 100) + " %"; },
     kiGBText(n) { return kiGB(n); },
+    // Nur auf Knopfdruck: Die Wahl wird gemerkt (Manuell bleibt dann auch nach dem Neustart)
     kiModus(m) {
       if (m === "manuell") {
-        this.ui.ki = "manuell"; this.kiAlleAbbrechen(); kiLadeAbbruch?.abort(); KI_MOTOR.entladen();
+        this.ui.ki = "manuell"; this.ui.kiAus = true; this.karte = null;
+        this.kiAlleAbbrechen(); kiLadeAbbruch?.abort(); KI_MOTOR.entladen();
         if (this.kiStatus !== "ungeeignet") this.kiStatus = "aus";
         return;
       }
-      if (this.kiStatus === "ungeeignet") { this.pjMelde(this.kiGeraetGrund, true); return; }
-      this.ui.ki = "ki"; this.kiLaden();
+      if (this.kiStatus === "ungeeignet") { this.webgpuOffen = true; return; }
+      this.ui.ki = "ki"; this.ui.kiAus = false;
+      if (!KI_MOTOR.stand || this.kiModellDa) this.kiLaden();
     },
     async kiLaden() {
       if (["pruefen", "laden", "bereit"].includes(this.kiStatus)) return;
       this.kiStatus = "pruefen";
       const g = await kiGeraet();
-      if (!g.ok) { this.kiStatus = "ungeeignet"; this.kiGeraetGrund = g.grund; this.ui.ki = "manuell"; this.kiAlleAbbrechen(); this.pjMelde(g.grund, true); return; }
+      this.kiGeraetMerken(g);
+      if (!g.ok) { this.ui.ki = "manuell"; this.kiAlleAbbrechen(); this.pjMelde(g.grund, true); return; }
       if (!this.kiAn) { this.kiStatus = "aus"; return; } // inzwischen zurückgeschaltet
       if (KI_MOTOR.stand) {
         await this.kiStandLesen();
@@ -10693,7 +10928,7 @@ function kiState() {
       return `Für die KI wird einmalig das Sprachmodell ${KI_MODELL.name} (${kiGB(KI_MODELL.groesse)} GB) auf diesem Rechner gespeichert. Danach rechnet die KI nur hier – Arbeitsblätter und Quellen verlassen den Rechner nicht.` +
         (e.bytes ? ` Bereits gespeichert: ${kiGB(e.bytes)} von ${kiGB(KI_MODELL.groesse)} GB.` : "");
     },
-    kiEinrichtenAbbrechen() { this.kiEinrichten = null; if (this.kiStatus !== "laden" && this.kiStatus !== "bereit") { this.ui.ki = "manuell"; this.kiAlleAbbrechen(); } },
+    kiEinrichtenAbbrechen() { this.kiEinrichten = null; if (this.kiStatus !== "laden" && this.kiStatus !== "bereit") this.kiAlleAbbrechen(); },
     async kiEinrichtenStart(datei) {
       if (datei === null) return;
       this.kiEinrichten = null; this.ui.ki = "ki";
@@ -10720,20 +10955,27 @@ function kiState() {
 
     /* ---------- Können? Quellen? ---------- */
     kiTyp(b) { return KI_TYPEN.has(b.typ) && (!KI_MOTOR.typen || KI_MOTOR.typen.has(b.typ)); },
-    kiQuellen(b) { return (b.quellen?.length ? this.blockQuellen(b) : this.quellen).filter((q) => q.status === "ok" && (q.text || "").trim()); },
+    kiQuellen(b) { return (b.quellen?.length ? this.blockQuellen(b) : this.quellen).filter((q) => q.status === "ok" && qlNutzText(q).trim()); },
+    // Zusammen länger als das Lesefenster? Dann liest die KI nur passende Abschnitte – Hinweis in der Bubble-Karte
+    kiZuLang(b) {
+      const q = this.kiQuellenDe(b), n = q.reduce((s, x) => s + qlNutzText(x).length, 0);
+      if (n <= KI_QUELLE_MAX) return "";
+      const pdf = q.some((x) => x.typ === "pdf" && x.seiten > 1);
+      return "Zu lang, um alles zu lesen – die KI nimmt nur passende Abschnitte." + (pdf ? " Besser: in der Quelle nur die nötigen PDF-Seiten wählen." : "");
+    },
     // Die KI schreibt deutsch und belegt jedes Wort mit der Quelle – englische Quellen bleiben außen vor
     kiQuellenDe(b) { return this.kiQuellen(b).filter((q) => bsSprache(q.text) !== "en"); },
     // leer = darf füllen, sonst der Grund (steht in der Bubble-Karte und als Meldung beim Klick).
     // warten: Die KI darf noch aus sein oder laden – die Bubble wartet dann in der Schlange
     kiGrund(b, warten = false) {
-      if (!this.kiTyp(b)) return "Diese Bubble kann die KI nicht füllen";
+      if (!this.kiTyp(b)) return "Diesen Baustein kann die KI nicht füllen";
       if (this.kiStatus === "ungeeignet") return this.kiGeraetGrund || "Auf diesem Gerät läuft die KI nicht";
       if (!warten && (this.kiStatus === "laden" || this.kiStatus === "pruefen")) return "Die KI lädt noch (" + Math.round(this.kiLadeAnteil * 100) + " %)";
       if (!warten && this.kiStatus !== "bereit") return "Die KI ist nicht bereit";
-      if (this.kiJobVon(b.id)) return "Die KI arbeitet schon an dieser Bubble";
+      if (this.kiJobVon(b.id)) return "Die KI arbeitet schon an diesem Baustein";
       if (!this.kiQuellen(b).length) {
         if (b.quellen?.length) return "Die verknüpfte Quelle lädt noch oder enthält keinen Text";
-        return this.quellen.length ? "Die Quellen laden noch oder enthalten keinen Text" : "Erst eine Quelle hinzufügen und mit der Bubble verknüpfen";
+        return this.quellen.length ? "Die Quellen laden noch oder enthalten keinen Text" : "Erst eine Quelle hinzufügen und mit dem Baustein verknüpfen";
       }
       if (!this.kiQuellenDe(b).length) return (this.kiQuellen(b).length > 1 ? "Die Quellen sind" : "Die Quelle ist") + " auf Englisch – die KI erstellt deutsche Inhalte nur aus deutschen Quellen";
       return "";
@@ -10752,7 +10994,7 @@ function kiState() {
       const bl = liste.filter((b) => b && this.kiTyp(b));
       const gruende = bl.map((b) => this.kiGrund(b, warten)), ok = bl.filter((b, i) => !gruende[i]);
       if (!ok.length) {
-        const g = gruende.find(Boolean) || "Keine Bubble zum Füllen markiert";
+        const g = gruende.find(Boolean) || "Kein Baustein zum Füllen markiert";
         this.pjMelde(g, true);
         if (/Quelle hinzufügen/.test(g)) this.ui.offen.quellen = true;
         return;
@@ -10761,16 +11003,18 @@ function kiState() {
       if (voll.length) { this.kiWarnung = { ids: ok.map((b) => b.id), voll: voll.map((b) => b.id) }; return; }
       this.kiStarten(ok.map((b) => b.id));
     },
-    // Aus der Bubble-Karte und der Mehrfachauswahl: schaltet die KI bei Bedarf ein; bis sie bereit ist, warten die Bubbles
+    // Aus der Bubble-Karte und der Mehrfachauswahl (nur im KI-Modus): startet das Laden bei Bedarf
+    // (beim ersten Mal mit dem Einrichten-Dialog); bis die KI bereit ist, warten die Bubbles
     kiFuellen(liste) {
+      if (!this.kiAn) return;
       const bl = liste.filter((b) => b && this.kiTyp(b));
-      if (bl.some((b) => !this.kiGrund(b, true)) && !this.kiAn) this.kiModus("ki");
+      if (bl.some((b) => !this.kiGrund(b, true)) && ["aus", "fehler"].includes(this.kiStatus)) this.kiLaden();
       this.kiKnopf(bl, true);
     },
     kiWarnungText() {
       const w = this.kiWarnung; if (!w) return "";
-      if (w.ids.length === 1) return "Diese Bubble ist schon gefüllt. Die KI überschreibt den aktuellen Inhalt.";
-      return (w.voll.length === w.ids.length ? "Alle " + w.ids.length : w.voll.length + " von " + w.ids.length) + " Bubbles sind schon gefüllt. Die KI überschreibt den aktuellen Inhalt.";
+      if (w.ids.length === 1) return "Dieser Baustein ist schon gefüllt. Die KI überschreibt den aktuellen Inhalt.";
+      return (w.voll.length === w.ids.length ? "Alle " + w.ids.length : w.voll.length + " von " + w.ids.length) + " Bausteine sind schon gefüllt. Die KI überschreibt den aktuellen Inhalt.";
     },
     kiWarnungOk(nurLeere) {
       const w = this.kiWarnung; this.kiWarnung = null; if (!w) return;
@@ -10816,9 +11060,10 @@ function kiState() {
         const ersatz = this.kiEinsetzen(b2, erg, auftrag);
         await this.kiEinpassen(b2, ac.signal, auftrag, ersatz);
         const drin = b2.typ === "zuordnung" ? b2.paare.length : b2.typ === "text" ? 3 : this.rtPlatziert(b2);
-        if (drin < 3) this.pjMelde(drin ? `Nur ${drin} ${drin === 1 ? "Begriff passt" : "Begriffe passen"} hinein – für mehr die Bubble vergrößern und noch einmal füllen.` : "Die Bubble ist zu klein – vergrößern und noch einmal füllen.", true);
+        if (drin < 3) this.pjMelde(drin ? `Nur ${drin} ${drin === 1 ? "Begriff passt" : "Begriffe passen"} hinein – für mehr den Baustein vergrößern und noch einmal füllen.` : "Der Baustein ist zu klein – vergrößern und noch einmal füllen.", true);
         setze("pruefen", 0.6);
-        const frei = b2.typ === "text" && auftrag.art !== "aufgabe" && KI_MOTOR.ergaenzen ? this.kiFrei(b2, auftrag) : 0;
+        const frei = b2.typ === "text" && auftrag.art !== "aufgabe" && !auftrag.knapp && KI_MOTOR.ergaenzen ? this.kiFrei(b2, auftrag) : 0;
+        if (auftrag.knapp && b2.typ === "text" && this.kiFrei(b2, auftrag) > auftrag.woerter * 0.25) this.pjMelde("Die Quelle gibt nicht mehr Text her – den Baustein kleiner ziehen oder eine weitere Quelle verknüpfen.");
         if (frei >= Math.max(8, auftrag.woerter * 0.12)) {
           const plus = await KI_MOTOR.ergaenzen(auftrag, erg, Math.round(frei * 1.1), { signal: ac.signal });
           if (plus && this.blockVon(job.id)) { b2.html = kiAnhaengen(b2.html, plus, b2.lt); await this.kiEinpassen(b2, ac.signal, auftrag); }
@@ -10835,11 +11080,14 @@ function kiState() {
       const s = this.dok.seiten.find((x) => x.bloecke.includes(b));
       const a = { typ: b.typ, art: b.art || "", lt: !!b.lt, anrede: this.profil.anrede === "du" ? "du" : "sie",
         oberthema: this.dok.oberthema || "", unterthema: s?.unterthema || "", wunsch: (b.kiWunsch || "").trim(),
-        quellen: this.kiQuellenDe(b).map((q) => ({ titel: q.titel || "", text: q.text })) };
+        quellen: this.kiQuellenDe(b).map((q) => ({ titel: q.titel || "", text: qlNutzText(q) })) };
       if (b.typ === "text") {
         const el = ulEl(b), grob = el ? ulKapazitaet(el) : 60, lz = (n) => Math.max(3, Math.min(25, Math.round(n / 12)));
         a.absaetze = kiAbsaetze(a.art, grob);
         a.woerter = el ? kiKapazitaet(el, { absaetze: a.absaetze, luecken: b.lt ? lz(grob) : 0, speicher: b.lt && b.ltSpeicher !== false }) : grob;
+        // kurze Quelle: nicht mehr Wörter verlangen, als sie hergibt – sonst erfindet die KI Füllsätze (dann auch nicht auffüllen)
+        const hergibt = Math.max(40, Math.round(a.quellen.reduce((n, q) => n + (q.text.match(/\p{L}{2,}/gu) || []).length, 0)));
+        if (a.woerter > hergibt) { a.woerter = hergibt; a.absaetze = Math.max(1, Math.min(a.absaetze, Math.round(hergibt / 45))); a.knapp = true; }
         if (b.lt) a.luecken = lz(a.woerter);
         if (a.art === "aufgabe") a.anzahl = Math.max(2, Math.min(6, Math.round(grob / 20)));
       } else {
@@ -10939,6 +11187,21 @@ function kiState() {
    Bei jeder neuen Version (Datei VERSION) hier einen Eintrag ergänzen – build.sh bricht sonst ab.
    ============================================================ */
 const KAUZ_AENDERUNGEN = [
+  {
+    version: "1.1.0",
+    datum: "2026-12-15",
+    titel: "KAUZ 1.1 – aufgeräumt und verlässlicher",
+    punkte: [
+      { gross: true, text: "Die KI ist von Anfang an da, wenn dein Rechner sie kann. Ein farbiger Punkt am KI-Schalter zeigt, wie schnell sie bei dir ist – grün, gelb oder rot – und wie lange ein Baustein ungefähr dauert." },
+      { gross: true, text: "Große PDFs und ganze Bücher: Du wählst die Seiten aus, die KAUZ lesen soll. Eingescannte Bücher werden Seite für Seite erkannt." },
+      { text: "In der Web-Version läuft die KI jetzt auch ohne Grafikkarte, nur mit dem Prozessor – langsamer, aber es geht." },
+      { text: "Bessere KI-Texte: Zahlen in Ziffern, keine Füllsätze bei kurzen Quellen, dein Wunsch an die KI hat Vorrang, Lücken sind Fachbegriffe, und es gibt keine Verweise mehr auf Abbildungen aus dem Buch." },
+      { text: "„Manuell“ heißt jetzt wirklich ohne KI: keine KI-Knöpfe, und es wird nichts heruntergeladen." },
+      { text: "Neue Hilfe „KI auf diesem Rechner einschalten“ für Chrome, Edge, Firefox und Safari." },
+      { text: "Viele kleine Korrekturen, z. B. bei kopierten Seiten und offenen Dialogen. Überall heißt es jetzt einheitlich „Baustein“." },
+      { text: "KAUZ steht unter einer offenen Lizenz (CC BY-NC-SA 4.0): frei für Schule und Unterricht." },
+    ],
+  },
   {
     version: "1.0.0",
     datum: "2026-12-15",
@@ -11154,7 +11417,7 @@ const TOUR_SCHRITTE = [
   { ziel: ["#acc-quellen .acc-kopf"], titel: "3. Quellen", text: "Deine Unterlagen: PDF, Word, PowerPoint, Bilder, Webseiten oder YouTube-Videos. Einfach hierher ziehen." },
   { ziel: ["#acc-bausteine .acc-kopf"], titel: "4. Bausteine", text: "Ein Klick setzt einen Baustein ins nächste freie Feld: Text, Bild, Rätsel, Zuordnung, QR-Code …" },
   { ziel: [".ab-page .ab-zelle"], titel: "5. Das Blatt", text: "Jedes Kästchen ist ein Feld. Klick hinein – oder zieh mit der Maus mehrere auf. Dann wählst du, was hinein soll. Bausteine lassen sich später verschieben und vergrößern." },
-  { ziel: [".ki-schalter"], titel: "6. Selbst schreiben oder KI", text: "„Manuell“: Du schreibst alles selbst. „KI“: Die KI liest deine Quellen und füllt die Bausteine – auf deinem Rechner, ohne Cloud." },
+  { ziel: [".ki-schalter"], titel: "6. KI oder selbst schreiben", text: "Kann dein Rechner es, ist die KI schon an – der Punkt am Schalter zeigt, wie schnell (grün schnell, gelb langsamer): Sie liest deine Quellen und füllt die Bausteine – nur auf deinem Rechner, ohne Cloud. Zu langsam? Mit „Manuell“ schaltest du sie ab. Ist „KI“ grau, zeigt ein Klick darauf, wie du sie einschaltest." },
   { ziel: [".tb-loesung"], titel: "7. Lösung", text: "Zeigt alle Lösungen in Rot – Lücken, Rätsel, Musterlösungen. So druckst du das Lösungsblatt gleich mit." },
   { ziel: [".druck-btn"], titel: "8. Drucken oder PDF", text: "Fertig? Drucken oder als PDF speichern. Passt ein Text nicht in sein Feld, sagt KAUZ vorher Bescheid." },
   { ziel: [".pj-btn"], titel: "9. Projekt speichern", text: "Neu, öffnen, speichern (Strg+S): Die .kauz-Datei enthält dein ganzes Blatt mit Bildern und Quellen. Zwischendurch merkt sich KAUZ alles von selbst." },
@@ -11315,6 +11578,7 @@ document.addEventListener("alpine:init", () => {
 });
     </script>
     <script type="module">
+/*! Alpine.js 3.14.1 | MIT License | (c) Caleb Porzio and contributors | https://github.com/alpinejs/alpine */
 (()=>{var rt=!1,nt=!1,U=[],it=-1;function qt(e){Cn(e)}function Cn(e){U.includes(e)||U.push(e),Tn()}function Ee(e){let t=U.indexOf(e);t!==-1&&t>it&&U.splice(t,1)}function Tn(){!nt&&!rt&&(rt=!0,queueMicrotask(Rn))}function Rn(){rt=!1,nt=!0;for(let e=0;e<U.length;e++)U[e](),it=e;U.length=0,it=-1,nt=!1}var R,D,L,st,ot=!0;function Ut(e){ot=!1,e(),ot=!0}function Wt(e){R=e.reactive,L=e.release,D=t=>e.effect(t,{scheduler:r=>{ot?qt(r):r()}}),st=e.raw}function at(e){D=e}function Gt(e){let t=()=>{};return[n=>{let i=D(n);return e._x_effects||(e._x_effects=new Set,e._x_runEffects=()=>{e._x_effects.forEach(o=>o())}),e._x_effects.add(i),t=()=>{i!==void 0&&(e._x_effects.delete(i),L(i))},i},()=>{t()}]}function ve(e,t){let r=!0,n,i=D(()=>{let o=e();JSON.stringify(o),r?n=o:queueMicrotask(()=>{t(o,n),n=o}),r=!1});return()=>L(i)}var Jt=[],Yt=[],Xt=[];function Zt(e){Xt.push(e)}function ee(e,t){typeof t=="function"?(e._x_cleanups||(e._x_cleanups=[]),e._x_cleanups.push(t)):(t=e,Yt.push(t))}function Ae(e){Jt.push(e)}function Oe(e,t,r){e._x_attributeCleanups||(e._x_attributeCleanups={}),e._x_attributeCleanups[t]||(e._x_attributeCleanups[t]=[]),e._x_attributeCleanups[t].push(r)}function ct(e,t){e._x_attributeCleanups&&Object.entries(e._x_attributeCleanups).forEach(([r,n])=>{(t===void 0||t.includes(r))&&(n.forEach(i=>i()),delete e._x_attributeCleanups[r])})}function Qt(e){if(e._x_cleanups)for(;e._x_cleanups.length;)e._x_cleanups.pop()()}var lt=new MutationObserver(pt),ut=!1;function le(){lt.observe(document,{subtree:!0,childList:!0,attributes:!0,attributeOldValue:!0}),ut=!0}function ft(){Mn(),lt.disconnect(),ut=!1}var ce=[];function Mn(){let e=lt.takeRecords();ce.push(()=>e.length>0&&pt(e));let t=ce.length;queueMicrotask(()=>{if(ce.length===t)for(;ce.length>0;)ce.shift()()})}function _(e){if(!ut)return e();ft();let t=e();return le(),t}var dt=!1,Se=[];function er(){dt=!0}function tr(){dt=!1,pt(Se),Se=[]}function pt(e){if(dt){Se=Se.concat(e);return}let t=new Set,r=new Set,n=new Map,i=new Map;for(let o=0;o<e.length;o++)if(!e[o].target._x_ignoreMutationObserver&&(e[o].type==="childList"&&(e[o].addedNodes.forEach(s=>s.nodeType===1&&t.add(s)),e[o].removedNodes.forEach(s=>s.nodeType===1&&r.add(s))),e[o].type==="attributes")){let s=e[o].target,a=e[o].attributeName,c=e[o].oldValue,l=()=>{n.has(s)||n.set(s,[]),n.get(s).push({name:a,value:s.getAttribute(a)})},u=()=>{i.has(s)||i.set(s,[]),i.get(s).push(a)};s.hasAttribute(a)&&c===null?l():s.hasAttribute(a)?(u(),l()):u()}i.forEach((o,s)=>{ct(s,o)}),n.forEach((o,s)=>{Jt.forEach(a=>a(s,o))});for(let o of r)t.has(o)||Yt.forEach(s=>s(o));t.forEach(o=>{o._x_ignoreSelf=!0,o._x_ignore=!0});for(let o of t)r.has(o)||o.isConnected&&(delete o._x_ignoreSelf,delete o._x_ignore,Xt.forEach(s=>s(o)),o._x_ignore=!0,o._x_ignoreSelf=!0);t.forEach(o=>{delete o._x_ignoreSelf,delete o._x_ignore}),t=null,r=null,n=null,i=null}function Ce(e){return F(j(e))}function P(e,t,r){return e._x_dataStack=[t,...j(r||e)],()=>{e._x_dataStack=e._x_dataStack.filter(n=>n!==t)}}function j(e){return e._x_dataStack?e._x_dataStack:typeof ShadowRoot=="function"&&e instanceof ShadowRoot?j(e.host):e.parentNode?j(e.parentNode):[]}function F(e){return new Proxy({objects:e},Nn)}var Nn={ownKeys({objects:e}){return Array.from(new Set(e.flatMap(t=>Object.keys(t))))},has({objects:e},t){return t==Symbol.unscopables?!1:e.some(r=>Object.prototype.hasOwnProperty.call(r,t)||Reflect.has(r,t))},get({objects:e},t,r){return t=="toJSON"?Dn:Reflect.get(e.find(n=>Reflect.has(n,t))||{},t,r)},set({objects:e},t,r,n){let i=e.find(s=>Object.prototype.hasOwnProperty.call(s,t))||e[e.length-1],o=Object.getOwnPropertyDescriptor(i,t);return o?.set&&o?.get?o.set.call(n,r)||!0:Reflect.set(i,t,r)}};function Dn(){return Reflect.ownKeys(this).reduce((t,r)=>(t[r]=Reflect.get(this,r),t),{})}function Te(e){let t=n=>typeof n=="object"&&!Array.isArray(n)&&n!==null,r=(n,i="")=>{Object.entries(Object.getOwnPropertyDescriptors(n)).forEach(([o,{value:s,enumerable:a}])=>{if(a===!1||s===void 0||typeof s=="object"&&s!==null&&s.__v_skip)return;let c=i===""?o:`${i}.${o}`;typeof s=="object"&&s!==null&&s._x_interceptor?n[o]=s.initialize(e,c,o):t(s)&&s!==n&&!(s instanceof Element)&&r(s,c)})};return r(e)}function Re(e,t=()=>{}){let r={initialValue:void 0,_x_interceptor:!0,initialize(n,i,o){return e(this.initialValue,()=>Pn(n,i),s=>mt(n,i,s),i,o)}};return t(r),n=>{if(typeof n=="object"&&n!==null&&n._x_interceptor){let i=r.initialize.bind(r);r.initialize=(o,s,a)=>{let c=n.initialize(o,s,a);return r.initialValue=c,i(o,s,a)}}else r.initialValue=n;return r}}function Pn(e,t){return t.split(".").reduce((r,n)=>r[n],e)}function mt(e,t,r){if(typeof t=="string"&&(t=t.split(".")),t.length===1)e[t[0]]=r;else{if(t.length===0)throw error;return e[t[0]]||(e[t[0]]={}),mt(e[t[0]],t.slice(1),r)}}var rr={};function y(e,t){rr[e]=t}function ue(e,t){return Object.entries(rr).forEach(([r,n])=>{let i=null;function o(){if(i)return i;{let[s,a]=_t(t);return i={interceptor:Re,...s},ee(t,a),i}}Object.defineProperty(e,`$${r}`,{get(){return n(t,o())},enumerable:!1})}),e}function nr(e,t,r,...n){try{return r(...n)}catch(i){te(i,e,t)}}function te(e,t,r=void 0){e=Object.assign(e??{message:"No error message given."},{el:t,expression:r}),console.warn(`Alpine Expression Error: ${e.message}
 
 ${r?'Expression: "'+r+`"

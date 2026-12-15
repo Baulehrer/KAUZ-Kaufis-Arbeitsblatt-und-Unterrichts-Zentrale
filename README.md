@@ -26,6 +26,28 @@ Beim ersten Start zeigt Ihnen der Kauz in einer kurzen Einführung, wo alles ist
   <img src="screenshots/einfuehrung.png" width="49%" alt="Die Einführung beim ersten Start" />
 </p>
 
+## So geht's – kurz gezeigt
+
+Feld aufziehen, Baustein wählen, ausfüllen. Jede Animation zeigt echte Bedienung in Originalgeschwindigkeit.
+
+**Mit KI:** Buchseite als Quelle hinzufügen, Feld aufziehen, „Mit KI füllen“. Hier schreibt Gemma 4 auf einem Laptop mit eingebauter Grafikeinheit – nichts geschnitten, nichts beschleunigt.
+
+<p align="center"><img src="screenshots/anim-ki.webp" width="80%" alt="Buchseite als Quelle hinzufügen, Feld aufziehen, Mit KI füllen: erst ein Infotext, dann ein Kreuzworträtsel aus derselben Seite" /></p>
+
+Und ohne KI:
+
+| Text, Merke-Kasten, Aufgabe mit Schreiblinien | Lückentext mit Wortspeicher und Lösung |
+|:---:|:---:|
+| <img src="screenshots/anim-text.webp" alt="Text eingeben, als Merke-Kasten markieren, Aufgabe mit Schreiblinien" /> | <img src="screenshots/anim-lueckentext.webp" alt="Lückentext: Doppelklick macht ein Wort zur Lücke, KAUZ schlägt weitere vor" /> |
+| **Bild beschriften** | **Kreuzworträtsel** |
+| <img src="screenshots/anim-bild.webp" alt="Bild einfügen und mit Balken beschriften" /> | <img src="screenshots/anim-kreuzwort.webp" alt="Wörter und Hinweise eintippen – KAUZ baut das Gitter" /> |
+| **Suchsel** | **Zuordnung** |
+| <img src="screenshots/anim-suchsel.webp" alt="Wörter eintippen – KAUZ versteckt sie im Buchstabengitter" /> | <img src="screenshots/anim-zuordnung.webp" alt="Begriffspaare eintippen – KAUZ mischt die rechte Seite" /> |
+| **QR-Code** | **Aussehen: Farbe und Stil** |
+| <img src="screenshots/anim-qr.webp" alt="Link eingeben – QR-Code mit Titel" /> | <img src="screenshots/anim-layout.webp" alt="Akzentfarbe und Stil von Kopf- und Fußzeile wechseln" /> |
+| **Lösung auf Knopfdruck** | |
+| <img src="screenshots/anim-loesung.webp" alt="Ein Klick auf Lösung zeigt alle Lösungen in Rot" /> | |
+
 ## Beispiele
 
 Drei Arbeitsblätter, komplett mit KAUZ gebaut: jeweils Vorder- und Rückseite, drei Schulen, drei Designs.
@@ -80,14 +102,15 @@ Ein Klick auf **„Lösung“** zeigt alle Lösungen in Rot: Lücken, Beschriftu
 - **Eine Quelle auf ein leeres Feld ziehen** legt dort einen neuen Baustein an, der mit dieser Quelle verknüpft ist.
 - **KI auf Knopfdruck:** Die KI füllt Texte, Lückentexte, Aufgaben, Kreuzworträtsel, Suchsel und Zuordnungen – **nur aus Ihren Quellen** und auf Deutsch. Ein kurzer Wunsch genügt, etwa „nur Begriffe zur Bewehrung“. Steht schon etwas im Feld, fragt KAUZ vorher nach.
 - **Die KI läuft auf Ihrem Rechner.** Ihre Unterlagen gehen nicht ins Internet. Das Sprachmodell (Gemma, etwa 4,2 GB) wird einmal heruntergeladen und bleibt dann auf dem Gerät.
-- **Ohne KI geht alles genauso** – von Hand, mit dem Schalter „Manuell“.
+- **Lange PDFs?** Wählen Sie einfach die Seiten, mit denen die KI arbeiten soll – KAUZ zeigt, ob sie die Auswahl ganz lesen kann.
+- **Kann Ihr Rechner die KI, ist sie von selbst an.** Ohne KI geht alles genauso: Ein Klick auf „Manuell“ schaltet sie ab, und alle KI-Knöpfe verschwinden.
 
-![Bubble-Karte: Quelle wählen, Wunsch an die KI eingeben, füllen](screenshots/ki.png)
+![KI-Karte am Baustein: Quelle wählen, Wunsch an die KI eingeben, füllen](screenshots/ki.png)
 
 ### Bequem arbeiten
 
 - **Alles wird laufend gespeichert.** Rückgängig und Wiederherstellen mit Strg+Z und Strg+Y.
-- **Projekte als .kauz-Datei** speichern (Strg+S) und öffnen (Strg+O) – mit allen Bildern und Quellen. Ideal zum Weitergeben: Öffnet eine Kollegin Ihr Projekt, erscheint es im Design ihrer eigenen Schule.
+- **Projekte als .kauz-Datei** speichern (Strg+S) und öffnen (Strg+O) – mit allen Bildern und Quellen (auch den Original-PDFs). Ideal zum Weitergeben: Öffnet eine Kollegin Ihr Projekt, erscheint es im Design ihrer eigenen Schule.
 - **Updates kommen automatisch.** KAUZ sagt Bescheid, sobald eine neue Version da ist. Was neu ist, steht hinter der Versionsnummer oben links.
 - **Als App installierbar** und **ohne Internet** nutzbar.
 - **Vier Designs** für die Oberfläche, hell und dunkel.
@@ -102,8 +125,23 @@ Ein Klick auf **„Lösung“** zeigt alle Lösungen in Rot: Lücken, Beschriftu
 
 ## Was Sie brauchen
 
-Einen aktuellen Browser, am besten Chrome oder Edge. Für die KI: Chrome oder Edge mit einer Grafikeinheit,
-die WebGPU kann, und mindestens 16 GB Arbeitsspeicher. Ohne diese Voraussetzungen funktioniert alles andere wie gewohnt.
+Einen aktuellen Browser, am besten Chrome oder Edge. Ohne KI läuft KAUZ auf jedem Rechner.
+
+Für die KI braucht es am besten 16 GB Arbeitsspeicher und gut 4 GB freien Platz. Beim Start zeigt eine Ampel am
+Schalter „KI“, wie schnell sie auf Ihrem Rechner ist:
+
+- 🟢 **schnell** – der Browser rechnet per **WebGPU** auf der Grafikeinheit: etwa 5–15 Sekunden je Baustein.
+- 🟡 **langsamer** – keine nutzbare Grafikeinheit, aber mindestens 8 Rechenkerne: Die Web-Version rechnet dann mit dem
+  Prozessor, etwa 20–60 Sekunden je Baustein. (Die Datei-Version kann das nicht.)
+- 🔴 **nicht möglich** – KAUZ arbeitet ganz normal von Hand, der Schalter „KI“ bleibt grau.
+
+Bei Grün und Gelb ist die KI von selbst an; „Manuell“ schaltet sie ab. Ein Klick auf den grauen Schalter zeigt, wie Sie
+WebGPU einschalten:
+
+- **Chrome / Edge** (Windows, Mac, Chromebook): eingebaut. Browser und Grafiktreiber aktualisieren und
+  „Grafikbeschleunigung verwenden“ einschalten. Prüfen unter `chrome://gpu`.
+- **Firefox**: unter Windows ab Version 141, auf Macs mit Apple-Chip ab 145. Unter Linux noch nicht – dort Chrome nehmen.
+- **Safari**: ab Safari 26 (macOS 26, iPadOS 26).
 
 ## Hinweis
 
@@ -111,3 +149,9 @@ KAUZ ist ein privat entwickeltes, kostenloses Hilfsmittel für Lehrkräfte – k
 oder des Landes Hessen. Was die KI schreibt, bitte immer prüfen. Die Schulen auf den Beispielblättern sind erfunden.
 
 Fragen, Kritik, Ideen: [stephan.kaufmann@schule.hessen.de](mailto:stephan.kaufmann@schule.hessen.de)
+
+## Lizenz
+
+KAUZ darf jeder kostenlos nutzen, weitergeben und verändern – mit Namensnennung und unter denselben Bedingungen.
+Eine **kommerzielle Nutzung** braucht meine Zustimmung. Lizenz: [CC BY-NC-SA 4.0](LICENSE.md).
+Die Arbeitsblätter, die Sie mit KAUZ erstellen, gehören Ihnen.
