@@ -2414,6 +2414,7 @@ kbd {
 .tb-tab-tipp { margin: 6px 2px 0; max-width: 200px; }
 .set-ki-wahl { display: flex; width: 100%; margin-bottom: 8px; }
 .set-ki-wahl button { flex: 1; white-space: nowrap; }
+.set-ki-genau { margin-top: 2px; }
 .set-ki .set-ki-zeile + .set-ki-zeile { margin-top: 4px; }
 .ki-modellwahl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 14px; }
 .ki-modell { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; text-align: left; padding: 10px 12px; border-radius: 10px;
@@ -2721,6 +2722,8 @@ kbd {
 .ab-qchip.ab-pruefen { gap: 4px; padding-right: 3px; cursor: pointer; background: #fff7e6; border-color: #f5c26b; color: #8a4b00; }
 .ab-pruefen-ok { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 1px solid #f5c26b; font-size: 9px; }
 .ab-qchips:hover .ab-qchip.ab-pruefen { border-color: #f5c26b; }
+.ab-qchip.ab-pruefen.hat-zweifel { background: #fde8e8; border-color: #e08a8a; color: #8f1d1d; }
+.ab-qchip.ab-pruefen.hat-zweifel .ab-pruefen-ok { border-color: #e08a8a; }
 .ab-qchip.ab-pruefen:hover { background: #ecfdf3; border-color: #4ade80; color: #166534; }
 .ab-qchip.ab-pruefen:hover .ab-pruefen-ok { border-color: #16a34a; background: #16a34a; color: #fff; }
 .ul-druck-p { margin: 0 0 10px; }
@@ -3067,6 +3070,9 @@ kbd {
                     <button type="button" role="radio" :aria-checked="ui.kiModell === 'e4b'" @click="kiModellSetzen('e4b')" title="Gemma 4 E4B – genauer, braucht eine gute Grafikeinheit (4,2 GB)">E4B</button>
                     <button type="button" role="radio" :aria-checked="ui.kiModell === 'e2b'" @click="kiModellSetzen('e2b')" title="Gemma 4 E2B – etwa 1,5-mal so schnell, für schwächere Rechner (2,6 GB)">E2B</button>
                   </div>
+                  <button type="button" class="toggle set-ki-genau" role="switch" :aria-checked="!!ui.kiGenau" @click="ui.kiGenau = !ui.kiGenau"
+                    title="Nach dem Füllen prüft die KI ihr Ergebnis noch einmal an der Quelle: Falschantworten, die auch stimmen, werden ersetzt, falsche Aussagen fliegen raus, Zweifel stehen am Schild „Bitte prüfen“. Gilt für Multiple Choice, Richtig/Falsch, Reihenfolge, Begriffe erklären, Zuordnung und Kreuzworträtsel."><span class="toggle-track"></span><span class="toggle-text">Genau prüfen</span></button>
+                  <p class="muted small set-hint">Dauert etwas länger (je Aufgabe etwa 5–25 Sekunden), ist dafür genauer.</p>
                   <template x-for="m in kiModellListe" :key="m.id">
                     <div class="set-ki-zeile" x-show="m.gespeichert > 0 || m.id === kiModellId">
                       <span><svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg>
@@ -3857,8 +3863,9 @@ kbd {
                         </template>
                         <div class="ab-qchips" x-show="kiAn && (b.quellen?.length || (b.kiPruefen && !istLeer(b) && !kiJobVon(b.id)) || (kiTyp(b) && istMarkiert(b) && !istLeer(b) && !kiJobVon(b.id)))"
                           @pointerdown.stop @click.stop="karteAuf(s, b)" title="Quelle, Wunsch an die KI, neu füllen">
-                          <button type="button" class="ab-qchip ab-pruefen" x-show="b.kiPruefen && !kiJobVon(b.id) && !istLeer(b)" x-cloak @pointerdown.stop @click.stop="delete b.kiPruefen"
-                            title="Von der KI gefüllt – bitte auf Fachfehler prüfen. Klick: als geprüft abhaken. Verschwindet auch, sobald du den Baustein bearbeitest. Nicht im Ausdruck."><svg aria-hidden="true"><use href="#i-wand" /></svg> Bitte prüfen <span class="ab-pruefen-ok">✓</span></button>
+                          <button type="button" class="ab-qchip ab-pruefen" x-show="b.kiPruefen && !kiJobVon(b.id) && !istLeer(b)" x-cloak @pointerdown.stop @click.stop="delete b.kiPruefen; delete b.kiZweifel"
+                            :class="b.kiZweifel?.length && 'hat-zweifel'"
+                            :title="(b.kiZweifel?.length ? 'Die Nachprüfung der KI hat Zweifel:\n• ' + b.kiZweifel.join('\n• ') + '\n\n' : b.kiGeprueft ? 'Von der KI gefüllt und genau nachgeprüft – bitte trotzdem auf Fachfehler prüfen.\n' : 'Von der KI gefüllt – bitte auf Fachfehler prüfen.\n') + 'Klick: als geprüft abhaken. Verschwindet auch, sobald du den Baustein bearbeitest. Nicht im Ausdruck.'"><svg aria-hidden="true"><use href="#i-wand" /></svg> Bitte prüfen<span x-show="b.kiZweifel?.length" x-text="' · ' + (b.kiZweifel?.length || 0) + ' Zweifel'"></span> <span class="ab-pruefen-ok">✓</span></button>
                           <span class="ab-qchip is-ki" x-show="kiAn && kiTyp(b) && !istLeer(b) && !kiJobVon(b.id)"><svg aria-hidden="true"><use href="#i-wand" /></svg><span>KI</span></span>
                           <template x-for="q in blockQuellen(b)" :key="q.id">
                             <span class="ab-qchip" :title="'Quelle: ' + (q.titel || q.url)"><svg aria-hidden="true"><use :href="quelleIcon(q)" /></svg><span x-text="q.titel || q.url"></span></span>
@@ -6853,7 +6860,7 @@ var qrcode = function() {
 }));
     </script>
     <script type="module">
-const KAUZ_VERSION = "1.3.0", KAUZ_STAND = "2026-12-16T13:20:45Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
+const KAUZ_VERSION = "1.4.0", KAUZ_STAND = "2026-12-16T17:54:51Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
 const BS_BRIDGE_SKRIPT = "// ==UserScript==\n// @name         KAUZ-Bridge (YouTube-Transkripte)\n// @namespace    kauz-arbeitsblatt\n// @version      1.0.1\n// @description  Holt f\u00fcr KAUZ Titel und Transkript von YouTube-Videos \u2013 direkt aus deinem Browser, ohne fremde Dienste. Nur lesend.\n// @author       KAUZ \u2013 Kaufis Arbeitsblatt- & Unterrichts-Zentrale\n// @match        file:///*arbeitsblattassistent*\n// @match        file:///*KAUZ*\n// @match        file:///*kauz*\n// @match        http://localhost/*\n// @match        http://127.0.0.1/*\n// @connect      www.youtube.com\n// @connect      youtube.com\n// @grant        GM_xmlhttpRequest\n// @grant        GM.xmlHttpRequest\n// @sandbox      JavaScript\n// @run-at       document-start\n// @noframes\n// ==/UserScript==\n\n/*\n * Protokoll (postMessage im selben Fenster):\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-hallo\" }                 Bridge \u2192 KAUZ  { kauz: \"bridge-da\", version }\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-yt\", id, video }         Bridge \u2192 KAUZ  { kauz: \"bridge-yt-daten\", id, titel, kanal, text, sprache, auto }\n *                                                                          | { kauz: \"bridge-yt-fehler\", id, text }\n * Weg: Video-Seite (Titel, API-Schl\u00fcssel, Untertitelspuren) \u2192 Innertube-Player als Android-App (liefert\n * Untertitel-Links ohne PO-Token) \u2192 Untertitel-XML. F\u00e4llt einer aus, wird der n\u00e4chste versucht.\n */\n(function () {\n  const VERSION = \"1.0.1\";\n  // Ohne @grant (z. B. wenn oben noch \u201e@grant none\u201c aus der Tampermonkey-Vorlage steht) gibt es keine GM-Funktionen\n  const gm = typeof GM_xmlhttpRequest === \"function\" ? GM_xmlhttpRequest : typeof GM !== \"undefined\" && typeof GM.xmlHttpRequest === \"function\" ? GM.xmlHttpRequest : null;\n  const OHNE_RECHTE = \"Tampermonkey gibt der Bridge keine Rechte (GM_xmlhttpRequest fehlt). Meist steht im Skriptkopf noch \u201e@grant none\u201c aus der Vorlage. L\u00f6sung: Bridge in Tampermonkey l\u00f6schen und \u00fcber \u201eBridge installieren\u201c in KAUZ neu installieren\";\n  const holen = (url, o = {}) =>\n    new Promise((ok, nein) => {\n      if (!gm) return nein(new Error(OHNE_RECHTE));\n      gm({\n        url, method: o.method || \"GET\", headers: o.headers, data: o.body, anonymous: !!o.anonym, timeout: 30000,\n        onload: (r) => ok({ status: r.status, text: r.responseText }),\n        onerror: () => nein(new Error(\"YouTube nicht erreichbar \u2013 Internet oder Tampermonkey-Freigabe pr\u00fcfen\")),\n        ontimeout: () => nein(new Error(\"YouTube antwortet nicht (Zeit\u00fcberschreitung)\")),\n      });\n    });\n  const lokal = location.protocol === \"file:\" || location.origin === \"null\";\n  const senden = (m) => window.postMessage(m, lokal ? \"*\" : location.origin);\n\n  // JSON-Array/Objekt ab Position i herausschneiden (Klammern z\u00e4hlen, Strings beachten)\n  function jsonAb(t, i) {\n    let tiefe = 0, inStr = false;\n    for (let k = i; k < t.length; k++) {\n      const c = t[k];\n      if (inStr) { if (c === \"\\\\\") k++; else if (c === '\"') inStr = false; continue; }\n      if (c === '\"') inStr = true;\n      else if (c === \"[\" || c === \"{\") tiefe++;\n      else if ((c === \"]\" || c === \"}\") && --tiefe === 0) return t.slice(i, k + 1);\n    }\n    return null;\n  }\n  const entities = (s) => { const d = new DOMParser().parseFromString(\"<!doctype html><body>\" + s, \"text/html\"); return d.body.textContent || \"\"; };\n  function spurenAus(json) { return json?.captions?.playerCaptionsTracklistRenderer?.captionTracks || []; }\n  function besteSpur(spuren) {\n    const rang = (s) => (s.languageCode?.startsWith(\"de\") ? 0 : s.languageCode?.startsWith(\"en\") ? 2 : 4) + (s.kind === \"asr\" ? 1 : 0);\n    return [...spuren].sort((a, b) => rang(a) - rang(b))[0];\n  }\n  function xmlZuText(xml) {\n    // srv1: <text start dur>\u2026</text>   srv3: <p t d><s>\u2026</s></p>\n    let teile = [...xml.matchAll(/<text\\b[^>]*>([\\s\\S]*?)<\\/text>/g)].map((m) => m[1]);\n    if (!teile.length) teile = [...xml.matchAll(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, \"\"));\n    // YouTube kodiert doppelt (&amp;#39;) \u2192 zweimal entschl\u00fcsseln\n    return entities(entities(teile.join(\" \").replace(/<[^>]+>/g, \"\"))).replace(/\\[(Musik|Music|Applaus|Applause)\\]/gi, \" \").replace(/\\s+/g, \" \").trim();\n  }\n\n  async function transkript(video) {\n    const fehler = [];\n    let titel = \"\", kanal = \"\", key = \"\", webSpuren = [];\n    // 1) Video-Seite (mit deinen YouTube-Cookies \u2192 keine Zustimmungsseite)\n    try {\n      const r = await holen(\"https://www.youtube.com/watch?v=\" + video + \"&hl=de\");\n      const t = r.text;\n      key = t.match(/\"INNERTUBE_API_KEY\":\"([^\"]+)\"/)?.[1] || \"\";\n      const i = t.indexOf(\"ytInitialPlayerResponse\");\n      const j = i >= 0 ? t.indexOf(\"{\", i) : -1;\n      const pr = j >= 0 ? JSON.parse(jsonAb(t, j) || \"{}\") : {};\n      titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\";\n      webSpuren = spurenAus(pr);\n      if (pr.playabilityStatus?.status && pr.playabilityStatus.status !== \"OK\" && !titel) fehler.push(\"Video nicht verf\u00fcgbar (\" + (pr.playabilityStatus.reason || pr.playabilityStatus.status) + \")\");\n    } catch (e) { fehler.push(e.message); }\n    // 2) Innertube-Player als Android-App \u2192 Untertitel-Links ohne PO-Token\n    const versuche = [];\n    try {\n      const r = await holen(\"https://www.youtube.com/youtubei/v1/player?prettyPrint=false\" + (key ? \"&key=\" + key : \"\"), {\n        method: \"POST\", anonym: true, headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ context: { client: { clientName: \"ANDROID\", clientVersion: \"20.10.38\", hl: \"de\" } }, videoId: video }),\n      });\n      const pr = JSON.parse(r.text || \"{}\");\n      if (!titel) { titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\"; }\n      const s = besteSpur(spurenAus(pr)); if (s) versuche.push(s);\n    } catch (e) { fehler.push(\"Player: \" + e.message); }\n    const w = besteSpur(webSpuren); if (w) versuche.push(w);\n    const fehlerMit = (text) => Object.assign(new Error(text), { titel, kanal });\n    if (!versuche.length) {\n      if (!webSpuren.length && !fehler.length) throw fehlerMit(\"Zu diesem Video gibt es keine Untertitel \u2013 auch keine automatischen\");\n      throw fehlerMit(fehler.join(\" \u00b7 \") || \"Keine Untertitel gefunden\");\n    }\n    // 3) Untertitel laden\n    for (const spur of versuche) {\n      try {\n        const r = await holen(spur.baseUrl.replace(/&fmt=[^&]*/, \"\"), { anonym: true });\n        const text = xmlZuText(r.text || \"\");\n        if (text) return { titel, kanal, text, sprache: spur.languageCode || \"\", auto: spur.kind === \"asr\" };\n        fehler.push(\"leere Antwort\");\n      } catch (e) { fehler.push(e.message); }\n    }\n    throw fehlerMit(\"YouTube hat das Transkript nicht herausgegeben (\" + fehler.join(\" \u00b7 \") + \")\");\n  }\n\n  window.addEventListener(\"message\", async (e) => {\n    if (e.source !== window) return;\n    const d = e.data;\n    if (d?.kauz === \"bridge-hallo\") senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n    else if (d?.kauz === \"bridge-yt\" && /^[\\w-]{11}$/.test(d.video || \"\")) {\n      if (!gm) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: OHNE_RECHTE }); return; }\n      try { senden({ kauz: \"bridge-yt-daten\", id: d.id, ...(await transkript(d.video)) }); }\n      catch (err) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: err.message, titel: err.titel || \"\", kanal: err.kanal || \"\" }); }\n    }\n  });\n  senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n})();\n";
 /* ============================================================
    KAUZ – Arbeitsblatt-Editor: Seitenlayout, Kopf/Fuß, Schul-Design
@@ -10993,6 +11000,8 @@ const KI_PHASEN = { lesen: [0, 0.3], schreiben: [0.3, 0.95], pruefen: [0.95, 1] 
 // So viel Quelltext (Zeichen, alle verknüpften Quellen zusammen) liest die KI ganz – längere Quellen werden auf
 // die zum Thema passenden Abschnitte gekürzt. Grenze: Lesefenster des Modells (n_ctx 8192 Token, s. kiGemma).
 const KI_QUELLE_MAX = 16000;
+const KI_PRUEF_QUELLE = 5000; // Nachprüfung: nur passende Abschnitte (schnell; die ganze Quelle müsste neu gelesen werden)
+const KI_PRUEF_SYSTEM = "Du bist eine erfahrene Fachlehrkraft an einer berufsbildenden Schule und prüfst Arbeitsblätter, die jemand anderes geschrieben hat, streng auf Fachfehler. Du antwortest nur mit JSON.";
 // Kunstwörter aus dem Lehreralltag, solange die KI arbeitet (wechseln alle KI_WORT_MS, zufällig, ohne baldige Wiederholung)
 const KI_WORTE = ["Kreidestauben", "Tafelwischen", "Spickzetteln", "Hausaufgabeln", "Rotstifteln", "Klassenbuchen", "Kopiererflüstern", "Zirkelschlagen",
   "Merksatzschmieden", "Overheadprojizieren", "Radiergummieren", "Vertretungsplanen", "Elternsprechtagen", "Kaffeeküchenphilosophieren",
@@ -11407,21 +11416,23 @@ function kiPrompt(a) {
   } else if (a.typ === "reihe") {
     const n = a.anzahl;
     z.push(`Wähle aus den QUELLEN einen Arbeitsablauf oder Vorgang, dessen Schritte in einer festen Reihenfolge ablaufen müssen, und zerlege ihn in ${n} Schritte für eine Reihenfolge-Aufgabe in einer Klassenarbeit (gibt der Ablauf weniger her, dann weniger, aber mindestens 3).`,
+      `- "ablauf_vorhanden": true nur, wenn die QUELLEN wirklich Tätigkeiten beschreiben, die nacheinander ausgeführt werden (Herstellen, Einbauen, Prüfen …). Beschreiben die QUELLEN nur Begriffe, Eigenschaften oder Regeln, dann false – erfinde keinen Ablauf.`,
       a.vorgang ? `- Der Ablauf ist vorgegeben: „${a.vorgang}“. Gib ihn als "vorgang" zurück.` : `- "vorgang": der Name des Ablaufs mit höchstens 5 Wörtern, zum Beispiel „Herstellung von Zement“.`,
-      `- "schritte": die Schritte in der richtigen Reihenfolge, jeder als kurze Wortgruppe mit höchstens ${a.zeichen} Zeichen, zum Beispiel „Rohmehl im Drehrohrofen brennen“.`,
+      `- "schritte": die Schritte in der richtigen Reihenfolge, jeder als Tätigkeit mit dem Verb am Ende (Grundform) und höchstens ${a.zeichen} Zeichen, zum Beispiel „Rohmehl im Drehrohrofen brennen“. Keine Beschreibungen wie „Alle Schichten sind Läuferschichten“.`,
+      "- Prüfe zum Schluss jeden Schritt: Muss er wirklich nach dem vorherigen kommen? Vorbereitende Arbeiten (Untergrund, Dämmung, Randstreifen, Schalung, Bewehrung) stehen vor dem Einbau, Prüfen und Nachbehandeln danach.",
       "- Die Reihenfolge muss sich fachlich zwingend ergeben: Kein Schritt darf mit einem anderen vertauschbar sein.",
       "- Anspruchsvoll: Nimm Schritte auf, deren Reihenfolge man leicht verwechselt – etwa was vor und was nach dem Mischen, Prüfen, Verdichten, Nachbehandeln oder Aushärten kommt. Der Platz eines Schritts darf sich nicht schon aus dem Wortlaut ergeben.",
       "- Keine Nummern und keine Wörter, die die Reihenfolge verraten, wie „zuerst“, „danach“, „anschließend“, „dann“, „zum Schluss“, „abschließend“.",
       "- Die Schritte stehen so in den QUELLEN oder folgen eindeutig aus ihnen. Alles auf Deutsch.",
       `- Beispiel nur für das Format (fachfremd): {"vorgang": "Fahrradschlauch flicken", "schritte": ["Rad ausbauen", "Mantel abhebeln", "Loch im Schlauch suchen", "Stelle aufrauen", "Flicken aufkleben", "Schlauch einlegen und aufpumpen"]}`);
-    schema = { type: "object", properties: { vorgang: { type: "string" }, schritte: { type: "array", items: { type: "string" }, minItems: 3, maxItems: n } }, required: ["vorgang", "schritte"] };
+    schema = { type: "object", properties: { ablauf_vorhanden: { type: "boolean" }, vorgang: { type: "string" }, schritte: { type: "array", items: { type: "string" }, minItems: 3, maxItems: n } }, required: ["ablauf_vorhanden", "vorgang", "schritte"] };
     erwartet = Math.round(n * (a.zeichen / 3.2 + 4) + 20); max = erwartet * 2 + 60;
   } else if (a.typ === "erklaeren") {
     const m = a.kandidaten;
     z.push(`Wähle ${m} wichtige Fachbegriffe aus den QUELLEN für die Aufgabe „Erklären Sie die folgenden Begriffe“ in einer Klassenarbeit an der Berufsschule und schreibe zu jedem eine Musterlösung. Die wichtigsten kommen zuerst.`,
       `- "begriff": der Fachbegriff, wie er in den QUELLEN steht, mit höchstens 3 Wörtern. Nur Begriffe, die man wirklich erklären muss (Bedeutung, Aufgabe, Wirkung oder Ablauf) – keine Allerweltswörter und keine Begriffe, die sich von selbst erklären.`,
       "- Mische leichtere und schwierigere Begriffe; mindestens einer verlangt, einen Zusammenhang zu verstehen (Ursache und Wirkung, Zweck).",
-      `- "loesung": die Musterlösung in 1 bis 2 Sätzen mit höchstens ${a.zeichen} Zeichen: was der Begriff bedeutet und wozu er dient bzw. wie er wirkt – mit den Fachwörtern der QUELLEN. Sie beginnt nicht mit dem Begriff selbst.`,
+      `- "loesung": die Musterlösung in 1 bis 2 Sätzen mit höchstens ${a.zeichen} Zeichen: was der Begriff bedeutet und wozu er dient bzw. wie er wirkt – mit den Fachwörtern der QUELLEN. Sie beginnt nicht mit dem Begriff selbst und nicht mit einem Verb (nicht „Erzeugt ein …“, sondern „Anordnung der Steine, die …“). Der Begriff selbst kommt in der Lösung nicht vor – sonst erklärt sie ihn im Kreis.`,
       "- Alles auf Deutsch.",
       `- Beispiel nur für das Format (fachfremd): {"begriff": "Photosynthese", "loesung": "Vorgang, bei dem Pflanzen mit Hilfe von Licht aus Wasser und Kohlendioxid Traubenzucker und Sauerstoff bilden."}`);
     schema = { type: "object", properties: { begriffe: liste({ begriff: { type: "string" }, loesung: { type: "string" } }, m) }, required: ["begriffe"] };
@@ -11430,22 +11441,27 @@ function kiPrompt(a) {
     // Falschantworten (Distraktoren) sind der schwierige Teil: Erst nennt das Modell den Denkfehler, dann die Antwort,
     // die daraus folgt – so entstehen Verwechslungen und typische Rechenfehler statt zufälliger Zahlen oder Scherzantworten.
     // Beispiel bewusst fachfremd, sonst schreibt das Modell es ab.
-    const f = a.anzahl - 1;
+    // Zwei Falschantworten mehr als nötig: KAUZ wählt die ersten, die die Prüfung bestehen (doppelte Zahl, andere Einheit …)
+    const f = a.anzahl - 1, fk = f + 2;
     z.push(`Erstelle eine Multiple-Choice-Frage für eine Klassenarbeit an der Berufsschule zu einem wichtigen Inhalt der QUELLEN. Genau eine Antwort ist richtig, ${f} sind falsch. Die Frage soll anspruchsvoll sein: Wer das Thema nur ungefähr kennt, soll in die Falle tappen.`,
       `- "frage": eine klare, eindeutige Frage mit höchstens ${a.frageZeichen} Zeichen. Gut sind Fragen nach einem Fachbegriff, einem Zahlenwert mit Einheit, einem Zusammenhang (Warum? Wozu? Was passiert, wenn …?) oder eine kleine Rechnung bzw. Umrechnung mit Werten aus den QUELLEN. Möglichst ohne Verneinung.`,
       `- "begruendung": ein kurzer Satz, warum die richtige Antwort stimmt; bei einer Rechnung der Rechenweg mit Zahlen und Einheiten.`,
+      `- "rechnung": nur bei einer Rechenaufgabe der vollständige Rechenausdruck, aus dem die richtige Zahl folgt – nur Zahlen und + − · : ( ), ohne Einheiten, zum Beispiel "2,5 · 0,4 · 300 : 25". Sonst "".`,
       `- "richtig": die richtige Antwort mit höchstens ${a.antwortZeichen} Zeichen – ein Begriff, ein Wert mit Einheit oder eine kurze Wortgruppe, kein ganzer Satz, kein Punkt am Ende. Sie muss sich mit den QUELLEN belegen lassen.`,
-      `- "falsch": ${f} falsche Antworten. Schreibe zuerst "denkfehler": welcher typische Fehler oder welche Verwechslung zu dieser falschen Antwort führt; danach "antwort" mit höchstens ${a.antwortZeichen} Zeichen.`,
+      `- "falsch": ${fk} falsche Antworten, die besten zuerst (es werden ${f} davon gedruckt). Schreibe zuerst "denkfehler": welcher typische Fehler oder welche Verwechslung zu dieser falschen Antwort führt; danach "antwort" mit höchstens ${a.antwortZeichen} Zeichen.`,
       "- Die falschen Antworten müssen plausibel klingen und dürfen nicht offensichtlich falsch sein: ähnlich klingende oder leicht verwechselbare Fachbegriffe aus demselben Thema, Werte, die in den QUELLEN für etwas anderes stehen, oder typische Missverständnisse.",
       "- Bei Zahlen und Rechnungen entsteht jede falsche Zahl aus einem typischen Rechenfehler, nie zufällig: mal statt geteilt oder umgekehrt, Einheit falsch umgerechnet, Komma verschoben (Faktor 10, 100 oder 1000), falsche Formel, Zwischenergebnis statt Endergebnis.",
       "- Alle Antworten haben dieselbe Form wie die richtige: gleiche Wortart, gleiche Einheit, ungefähr gleich lang. Die richtige Antwort ist nicht die längste und nicht die genaueste.",
       "- Keine Scherzantworten, kein „alle Antworten“, kein „keine der Antworten“. Jede falsche Antwort ist eindeutig falsch.",
+      "- Prüfe jede falsche Antwort an den QUELLEN: Trifft sie dort ebenfalls zu oder ist sie ein Teil der richtigen Antwort, ersetze sie. Besteht eine Regel aus mehreren Bedingungen (z. B. „mindestens 0,4 h und mindestens 4,5 cm“), gehören alle in die richtige Antwort, und keine falsche Antwort nennt eine davon allein.",
+      "- Jede Zahl kommt nur einmal vor. Ist die richtige Antwort ein Wert mit Einheit, haben alle falschen Antworten genau dieselbe Einheit.",
       "- Alles auf Deutsch.",
-      `- Beispiel nur für das Format: {"frage": "Wie viele Sekunden hat eine Stunde?", "begruendung": "1 h = 60 min = 60 · 60 s = 3600 s", "richtig": "3600 s", "falsch": [{"denkfehler": "nur einmal mit 60 malgenommen", "antwort": "60 s"}, {"denkfehler": "Komma um eine Stelle verschoben", "antwort": "360 s"}, {"denkfehler": "dreimal statt zweimal mit 60 malgenommen", "antwort": "216.000 s"}]}`);
-    if (a.schon?.length) z.push("- Diese Fragen stehen schon auf dem Arbeitsblatt – frage nach etwas anderem: " + a.schon.map((x) => "„" + x + "“").join("; "));
-    schema = { type: "object", properties: { frage: { type: "string" }, begruendung: { type: "string" }, richtig: { type: "string" },
-      falsch: liste({ denkfehler: { type: "string" }, antwort: { type: "string" } }, f) }, required: ["frage", "begruendung", "richtig", "falsch"] };
-    erwartet = Math.round((a.frageZeichen + 60 + a.anzahl * (a.antwortZeichen + 40)) / 3.2); max = erwartet * 2 + 80;
+      `- Beispiel nur für das Format: {"frage": "Wie viele Sekunden hat eine Stunde?", "begruendung": "1 h = 60 min = 60 · 60 s = 3600 s", "rechnung": "60 · 60", "richtig": "3600 s", "falsch": [{"denkfehler": "nur einmal mit 60 malgenommen", "antwort": "60 s"}, {"denkfehler": "Komma um eine Stelle verschoben", "antwort": "360 s"}, {"denkfehler": "dreimal statt zweimal mit 60 malgenommen", "antwort": "216.000 s"}]}`);
+    if (kiMcRechenWunsch(a)) z.push("- Der Wunsch verlangt eine Rechnung: Die richtige Antwort muss mit Werten aus den QUELLEN ausgerechnet werden (mindestens ein Rechenschritt, in \"begruendung\" mit Zahlen und Einheiten) und steht nicht wörtlich in den QUELLEN. Verknüpfe dafür mindestens zwei Angaben der QUELLEN (zum Beispiel erst ein Volumen, dann daraus eine Menge); rechne Zwischenergebnisse mit aus.");
+    if (a.schon?.length) z.push("- Diese Fragen stehen schon auf dem Arbeitsblatt. Frage nach einem ANDEREN Inhalt – nicht dieselbe Sache mit anderen Worten und nicht dieselbe richtige Antwort: " + a.schon.map((x) => "„" + x.frage + "“" + (x.richtig ? " (Antwort: " + x.richtig + ")" : "")).join("; "));
+    schema = { type: "object", properties: { frage: { type: "string" }, begruendung: { type: "string" }, rechnung: { type: "string" }, richtig: { type: "string" },
+      falsch: liste({ denkfehler: { type: "string" }, antwort: { type: "string" } }, fk) }, required: ["frage", "begruendung", "rechnung", "richtig", "falsch"] };
+    erwartet = Math.round((a.frageZeichen + 60 + (fk + 1) * (a.antwortZeichen + 40)) / 3.2); max = erwartet * 2 + 80;
   } else if (a.art === "aufgabe") {
     const n = a.anzahl;
     z.push(`Schreibe ${n} Arbeitsaufträge für Schülerinnen und Schüler, die sich mit den QUELLEN beantworten lassen.`,
@@ -11478,6 +11494,9 @@ function kiGrammatik(schema) {
   const regeln = [["str", String.raw`"\"" [^"\\\x7F\x00-\x1F ] ( [^"\\\x7F\x00-\x1F] | "\\" ["\\/bfnrt] )* "\""`]], lit = (t) => JSON.stringify(t);
   let n = 0;
   const regel = (s) => {
+    if (s.enum) { const name = "r" + n++; regeln.push([name, s.enum.map((x) => lit(JSON.stringify(x))).join(" | ")]); return name; }
+    if (s.type === "boolean") { const name = "r" + n++; regeln.push([name, `${lit("true")} | ${lit("false")}`]); return name; }
+    if (s.type === "integer") { const name = "r" + n++; regeln.push([name, `[0-9] [0-9]?`]); return name; }
     if (s.type !== "array" && s.type !== "object") return "str";
     const name = "r" + n++;
     if (s.type === "array") {
@@ -11498,7 +11517,7 @@ const KI_VERWEIS = /\b(?:Abbildung|Abb\.|Bild|Tabelle|Tab\.|Seite|S\.|Kapitel|Ka
 const kiOhneVerweis = (p) => kiSaetze(p).filter((x) => !KI_VERWEIS.test(x)).join(" ");
 const kiSatzWoerter = (t) => new Set((t.toLowerCase().match(/\p{L}{4,}/gu) || []).map((w) => w.slice(0, 6)));
 const kiAehnlich = (a, b) => { let n = 0; for (const w of b) if (a.has(w)) n++; return n / Math.max(1, Math.min(a.size, b.size)); };
-const kiSauber = (x) => String(x ?? "").replace(/\*\*|__|`/g, "").replace(/^\s*(?:[-•*]|\d+[.)])\s+/, "").replace(/\s+/g, " ").trim();
+const kiSauber = (x) => String(x ?? "").replace(/\$?\\(ge|geq)\$?/g, "≥").replace(/\$?\\(le|leq)\$?/g, "≤").replace(/\$?\\cdot\$?/g, "·").replace(/\$/g, "").replace(/\*\*|__|`/g, "").replace(/^\s*(?:[-•*]|\d+[.)])\s+/, "").replace(/\s+/g, " ").trim();
 // Weitere Lücken setzen, falls das Modell zu wenige markiert hat (nur in Text, nicht in vorhandenen Lücken)
 function kiLueckenErgaenzen(html, kandidaten, fehlend) {
   const t = document.createElement("template"); t.innerHTML = html;
@@ -11648,9 +11667,79 @@ function kiAuswerten(a, roh) {
   return { html };
 }
 
+/* ---------- Nachprüfung: welche Aussagen die KI über ihr eigenes Ergebnis beurteilen soll ---------- */
+// aussagen: [{ t: Aussage, soll: true/false (was stimmen muss) }]; anwenden(urteile) wertet aus und ändert erg.
+// Grundsatz: Was eindeutig durchfällt, fliegt raus, solange genug übrig bleibt – sonst bleibt es stehen und wird als Zweifel genannt.
+const kiDaneben = (x, u) => u && (x.wahl ? ["A", "B"].includes(u.urteil) && u.urteil !== x.wahl : x.soll ? u.urteil === "stimmt nicht" : u.urteil === "stimmt");
+function kiPruefListe(a, erg) {
+  const zweifel = (erg.zweifel = []), kurz = (t, n = 70) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
+  // Liste filtern: Einträge mit Fehlurteil raus, solange mindestens „min“ bleiben
+  const filtern = (l, aus, min, text) => (urteile) => {
+    const schlecht = new Set(), daneben = []; aus.forEach((x, i) => { if (kiDaneben(x, urteile[i])) { schlecht.add(x.i); daneben.push([x, urteile[i]]); } });
+    const gut = l.filter((_, i) => !schlecht.has(i));
+    if (gut.length >= Math.min(min, l.length)) { l.splice(0, l.length, ...gut); return; }
+    for (const [x, u] of daneben) zweifel.push(text(l[x.i]) + (u.grund ? " – " + u.grund : ""));
+  };
+  if (a.typ === "mc" && erg.mcRoh) {
+    const m = erg.mcRoh, aus = m.falsch.map((x) => ({ t: `Auf die Frage „${m.frage}“ ist „${x}“ eine richtige Antwort.`, soll: false, x }));
+    if (!m.gerechnet) aus.push({ t: `Auf die Frage „${m.frage}“ ist „${m.richtig}“ die richtige Antwort.`, soll: true, richtig: true });
+    return { aussagen: aus, anwenden(urteile) {
+      const gut = [], zweifelhaft = [];
+      aus.forEach((x, i) => { if (x.richtig) { if (kiDaneben(x, urteile[i])) zweifel.push(`Richtige Antwort „${m.richtig}“ zweifelhaft` + (urteile[i].grund ? " – " + urteile[i].grund : "")); }
+        else (kiDaneben(x, urteile[i]) ? zweifelhaft : gut).push([x.x, urteile[i]]); });
+      const n = a.anzahl - 1, falsch = gut.map(([x]) => x);
+      // reicht es nicht, bleiben die zweifelhaften stehen – mit Hinweis
+      for (const [x, u] of zweifelhaft) if (falsch.length < n) { falsch.push(x); zweifel.push(`„${x}“ könnte auch richtig sein` + (u?.grund ? " – " + u.grund : "")); }
+      Object.assign(erg, kiMcAnordnen({ frage: m.frage, richtig: m.richtig, falsch: falsch.slice(0, n) }));
+    } };
+  }
+  if (a.typ === "rf" && erg.rf) {
+    const aus = erg.rf.flatMap((x, i) => [{ t: x.fakt, soll: true, i }, { t: x.verf, soll: false, i }]);
+    return { aussagen: aus, anwenden: filtern(erg.rf, aus, 3, (x) => `„${kurz(x.fakt)}“`) };
+  }
+  if (a.typ === "erklaeren" && erg.begriffe) {
+    const aus = erg.begriffe.map((x, i) => ({ t: `${x.w}: ${x.l}`, soll: true, i }));
+    return { aussagen: aus, anwenden: filtern(erg.begriffe, aus, 1, (x) => `Erklärung zu „${x.w}“`) };
+  }
+  if (a.typ === "zuordnung" && erg.paare) {
+    const aus = erg.paare.map((x, i) => ({ t: `„${x.r}“ gehört zu „${x.l}“.`, soll: true, i }));
+    return { aussagen: aus, anwenden: filtern(erg.paare, aus, 3, (x) => `Paar „${x.l}“ – „${kurz(x.r, 40)}“`) };
+  }
+  if (a.typ === "kreuzwort" && erg.woerter) {
+    const aus = erg.woerter.map((x, i) => ({ t: `Die Lösung zum Rätselhinweis „${x.h}“ ist „${x.w}“.`, soll: true, i }));
+    return { aussagen: aus, anwenden: filtern(erg.woerter, aus, 3, (x) => `Hinweis zu „${x.w}“`) };
+  }
+  if (a.typ === "reihe" && erg.reihe) {
+    // als Auswahl wie bei einem Decision-Modell: „Was zuerst – A oder B?“ (bei „stimmt / stimmt nicht“ widersprach sich
+    // Gemma: Urteil „stimmt nicht“, Begründung „A kommt vor B“). A/B zufällig vertauscht, damit kein Muster entsteht.
+    const s = erg.reihe.schritte, aus = s.slice(1).map((x, i) => { const tausch = Math.random() < 0.5, [A, B] = tausch ? [x, s[i]] : [s[i], x];
+      return { t: `Was wird zuerst ausgeführt? A: „${A}“ – B: „${B}“`, wahl: tausch ? "B" : "A", i }; });
+    return { wahl: true, aussagen: aus, anwenden(urteile) {
+      aus.forEach((x, i) => { if (kiDaneben(x, urteile[i])) zweifel.push(`Reihenfolge „${kurz(s[x.i], 35)}“ → „${kurz(s[x.i + 1], 35)}“` + (urteile[i].grund ? " – " + urteile[i].grund : "")); });
+    } };
+  }
+  return null;
+}
+
 /* ---------- Multiple Choice: Antwort der KI prüfen und anordnen ---------- */
 const kiMcZahl = (t) => { const m = String(t).trim().replace(/^(?:ca\.?|[~≈])\s*/i, "").match(/^[-−]?\d[\d.]*(?:,\d+)?/); return m ? Number(m[0].replace(/−/, "-").replace(/\.(?=\d{3}(?!\d))/g, "").replace(",", ".")) : NaN; };
 const kiMcSchluessel = (t) => kiNorm(String(t)).replace(/[\s~≈]/g, "").replace(/,/g, ".");
+const kiMcEinheit = (t) => String(t).trim().replace(/^(?:ca\.?|[~≈])\s*/i, "").replace(/^[-−]?\d[\d.]*(?:,\d+)?\s*/, "").toLowerCase();
+// Rechenausdruck der KI selbst ausrechnen (die KI verrechnet sich oft): Zahlen mit Komma, + − · × * : / ( ); sonst null
+function kiRechne(t) {
+  const s = String(t || "").replace(/\s+/g, "").replace(/[·×]/g, "*").replace(/[:÷]/g, "/").replace(/−/g, "-").replace(/\.(?=\d{3}(?!\d))/g, "").replace(/,/g, ".");
+  if (!s || !/[*\/+-]/.test(s) || /[^\d.*\/+\-()]/.test(s)) return null;
+  let i = 0;
+  const zahl = () => { if (s[i] === "(") { i++; const v = summe(); if (s[i++] !== ")") throw 0; return v; } if (s[i] === "-") { i++; return -zahl(); }
+    const m = s.slice(i).match(/^\d+(?:\.\d+)?/); if (!m) throw 0; i += m[0].length; return Number(m[0]); };
+  const produkt = () => { let v = zahl(); while (s[i] === "*" || s[i] === "/") { const o = s[i++], w = zahl(); v = o === "*" ? v * w : v / w; } return v; };
+  const summe = () => { let v = produkt(); while (s[i] === "+" || s[i] === "-") { const o = s[i++], w = produkt(); v = o === "+" ? v + w : v - w; } return v; };
+  try { const v = summe(); return i === s.length && Number.isFinite(v) ? v : null; } catch { return null; }
+}
+const kiMcFormat = (z) => z.toLocaleString("de-DE", { maximumFractionDigits: Math.abs(z) < 0.1 ? 4 : Math.abs(z) < 10 ? 2 : 1 });
+const kiMcRechenWunsch = (a) => /rechen|rechn|wie viele|wie viel\b/i.test(a.wunsch || "");
+const KI_FRAGEWORT = new Set(["welche", "welcher", "welches", "warum", "wozu", "wieso", "weshalb", "wodurch", "womit", "wieviel", "viele", "gilt", "beträgt", "versteht", "nennt", "bezeichnet"]);
+const kiFrageWoerter = (t) => new Set([...kiSatzWoerter(t)].filter((w) => !KI_FRAGEWORT.has(w)));
 // Reine Zahlenwerte aufsteigend wie in einer Klassenarbeit, sonst steht die richtige Antwort an zufälliger Stelle
 function kiMcAnordnen({ frage, richtig, falsch }) {
   let l = [richtig, ...falsch];
@@ -11663,29 +11752,66 @@ function kiMcAnordnen({ frage, richtig, falsch }) {
 function kiMcAuswerten(a, d) {
   const quelleNorm = kiNorm(a.quellen.map((q) => q.text).join("\n"));
   const ohne = (x) => kiSauber(x).replace(/\[\[|\]\]/g, "").replace(/^(?:[a-f][.)]|[o○•])\s+/i, "").replace(/[.;]$/, "");
-  const frage = kiSauber(d?.frage).replace(/\[\[|\]\]/g, ""), richtig = ohne(d?.richtig), begr = kiSauber(d?.begruendung);
+  const frage = kiSauber(d?.frage).replace(/\[\[|\]\]/g, "");
+  let richtig = ohne(d?.richtig), begr = kiSauber(d?.begruendung);
+  // Rechnung: KAUZ rechnet den Ausdruck selbst nach und setzt bei einem Rechenfehler das richtige Ergebnis ein
+  // (aufgerundet ist auch richtig, z. B. 8,64 → 9 Säcke)
+  const rw = kiRechne(d?.rechnung), zr0 = kiMcZahl(richtig);
+  // Stückzahlen (Säcke, Steine …) gibt es nur ganz: aufrunden – 8,64 Säcke kauft man nicht
+  const stueck = /^(?:säcke?|sack|stück|stk\.?|steine?|paletten?|eimer|platten?|rollen?|dosen?|kartons?|bunde?)\b/i.test(kiMcEinheit(richtig));
+  if (rw !== null && !Number.isNaN(zr0)) {
+    const soll = stueck && !Number.isInteger(Number(rw.toFixed(6))) ? Math.ceil(rw) : rw;
+    // Ausdruck und Antwort passen nicht zusammen: Ob sich die KI verrechnet hat oder der Ausdruck nicht zur Frage gehört,
+    // ist nicht zu entscheiden (beides beobachtet) → neuer Versuch statt eines womöglich falschen Ergebnisses
+    const nah = (x) => Math.abs(x - zr0) <= Math.abs(x) * 0.01;
+    if (nah(rw) && soll !== rw) richtig = richtig.replace(/[-−]?\d[\d.]*(?:,\d+)?/, kiMcFormat(soll)); // 8,64 Säcke → 9 Säcke
+    else if (!nah(soll)) return { zuWenig: 0,
+      nochmal: `Dein Rechenausdruck „${kiSauber(d.rechnung)}“ ergibt ${kiMcFormat(rw)}, deine richtige Antwort ist aber „${richtig}“. Frage, Rechenausdruck und richtige Antwort müssen genau zusammenpassen: Der Ausdruck rechnet genau das aus, wonach die Frage fragt. Schreibe die Aufgabe neu.`,
+      grund: "Die KI hat sich bei der Rechenaufgabe widersprochen. Bitte noch einmal füllen oder im Wunsch genauer sagen, was berechnet werden soll." };
+    if (soll !== rw) begr = kiSauber(d.rechnung) + " = " + kiMcFormat(rw) + " → aufgerundet " + richtig;
+  }
   if (frage.length < 10 || !richtig || frage.length > a.frageZeichen * 1.6) return null;
   // Rechnung/Umrechnung: Das Ergebnis (und bei Rechenaufgaben auch die Ausgangswerte) steht nicht in der Quelle –
   // dann muss wenigstens die Frage zum Thema der Quelle gehören
-  const rechnung = /\d/.test(begr) && /=|·|×|\*|\bmal\b|geteilt|\d\s*[:\/+−-]\s*\d/.test(begr) && !Number.isNaN(kiMcZahl(richtig));
+  const rechnung = !Number.isNaN(kiMcZahl(richtig)) && (rw !== null ||
+    (!kiMcRechenWunsch(a) && /\d/.test(begr) && /=|·|×|\*|\bmal\b|geteilt|\d\s*[:\/+−-]\s*\d/.test(begr)));
   const thema = (kiNorm(frage).match(/\p{L}{5,}/gu) || []).some((w) => !KI_LEERWORT.has(w) && quelleNorm.includes(w.slice(0, Math.max(5, w.length - 2))));
   if (rechnung ? !thema : !kiRechtsBelegt(richtig, quelleNorm)) return null;
-  const gesehen = new Set([kiMcSchluessel(richtig)]), falsch = [];
+  // Rechnung gewünscht, aber das Ergebnis steht schon in der Quelle (Ausdruck „1 · 1 · 300“): nur abgefragt, nicht gerechnet
+  const zahlTxt = (richtig.match(/[-−]?\d[\d.]*(?:,\d+)?/) || [""])[0];
+  const steht = zahlTxt && new RegExp("(?<![\\d,.])" + zahlTxt.replace(/[.]/g, "\\.") + "(?![\\d]|,\\d)").test(a.quellen.map((q) => q.text).join("\n"));
+  if (kiMcRechenWunsch(a) && (!rechnung || steht))                                       // Rechnung gewünscht, aber nur abgefragt
+    return { zuWenig: 0, nochmal: `Das ist keine Rechenaufgabe: Die Antwort steht schon in den QUELLEN. Stelle eine Frage, deren Antwort man erst mit Werten aus den QUELLEN ausrechnen muss (Wunsch: „${a.wunsch}“), und gib den Rechenausdruck in "rechnung" an.`, grund: "Die KI hat keine Rechenaufgabe gefunden. Im Wunsch genauer sagen, was berechnet werden soll (zum Beispiel „Wie viele Säcke Zement braucht man für das Fundament?“), oder Werte in der Quelle ergänzen." };
+  // Zahlenwerte: jede Zahl nur einmal („3,50 m³“ und „3,50 m“), alle mit derselben Einheit wie die richtige Antwort
+  const zahlR = kiMcZahl(richtig), eR = kiMcEinheit(richtig);
+  const einheit = Number.isNaN(zahlR) || /\d/.test(eR) || eR.split(/\s+/).length > 2 ? null : eR; // nur „Wert Einheit“, nicht „0,4 h oder 4,5 cm“
+  const gesehen = new Set([kiMcSchluessel(richtig), ...(einheit !== null ? ["#" + zahlR] : [])]), falsch = [];
   for (const e of Array.isArray(d?.falsch) ? d.falsch : []) {
-    const x = ohne(typeof e === "string" ? e : e?.antwort), k = kiMcSchluessel(x);
+    const x = ohne(typeof e === "string" ? e : e?.antwort), k = kiMcSchluessel(x), z = kiMcZahl(x);
     if (!x || gesehen.has(k) || x.length > a.antwortZeichen * 1.8 || /^(?:alle|keine)\b.*(?:antwort|genannt)/i.test(x)) continue;
-    gesehen.add(k); falsch.push(x);
+    if (einheit !== null && (Number.isNaN(z) || gesehen.has("#" + z) || kiMcEinheit(x) !== einheit)) continue;
+    // Teil der richtigen Antwort („4,5 cm“ bei „0,4 h oder 4,5 cm“) ist nicht falsch
+    if (x.length >= 3 && richtig.length > x.length && kiMcSchluessel(richtig).includes(k)) continue;
+    gesehen.add(k); if (!Number.isNaN(z)) gesehen.add("#" + z); falsch.push(x);
   }
-  if (falsch.length < Math.min(2, a.anzahl - 1)) return null;
-  // dieselbe Frage gibt es schon auf dem Blatt
-  const w = kiSatzWoerter(frage);
-  if ((a.schon || []).some((x) => kiAehnlich(kiSatzWoerter(x), w) > 0.75)) return null;
-  return { ...kiMcAnordnen({ frage, richtig, falsch: falsch.slice(0, a.anzahl - 1) }), begruendung: begr };
+  // Zu wenige Werte mit passender Einheit: mit dem typischen Kommafehler auffüllen (Faktor 10 und 1/10)
+  if (einheit !== null) for (const f of [10, 0.1, 100]) {
+    if (falsch.length >= a.anzahl - 1) break;
+    const z = Number((zahlR * f).toPrecision(4)), x = richtig.replace(/[-−]?\d[\d.]*(?:,\d+)?/, kiMcFormat(z));
+    if (z && !gesehen.has("#" + z)) { gesehen.add("#" + z); falsch.push(x); }
+  }
+  if (falsch.length < a.anzahl - 1) return null;                              // immer volle Antwortzahl (sonst neuer Versuch)
+  // dieselbe Frage oder dieselbe Sache gibt es schon auf dem Blatt
+  const w = kiFrageWoerter(frage);
+  if ((a.schon || []).some((x) => kiAehnlich(kiFrageWoerter(x.frage), w) >= 0.5 || (x.richtig && kiMcSchluessel(x.richtig) === kiMcSchluessel(richtig)))) return null;
+  return { ...kiMcAnordnen({ frage, richtig, falsch: falsch.slice(0, a.anzahl - 1) }), begruendung: begr, mcRoh: { frage, richtig, falsch, gerechnet: rw !== null } };
 }
 
 /* ---------- Richtig/Falsch, Reihenfolge, Begriffe erklären: Antwort der KI prüfen ---------- */
 // Fallen, die man ohne Fachwissen erkennt: eingefügte Verneinung oder Signalwörter
 const KI_RF_SIGNAL = new Set("nicht kein keine keinen keinem keiner keines nie niemals immer stets alle allen aller jede jeder jedes jeden nur ausschließlich grundsätzlich".split(" "));
+const KI_RF_WEICH = new Set(("mindest mindestens höchstens maximal minimal regelmäßig regel meist meistens etwa ca ungefähr rund oft häufig " +
+  "gewöhnlich üblicherweise normalerweise beträgt betragen ist sind liegt liegen der die das den dem des ein eine einen einem einer bei im in").split(" "));
 const kiWortSet = (t) => new Set((String(t).toLowerCase().match(/[\p{L}\d]+(?:[.,]\d+)?/gu) || []));
 const kiSatzEnde = (t) => /[.!?]$/.test(t) ? t : t + ".";
 function kiRfAuswerten(a, d) {
@@ -11695,7 +11821,9 @@ function kiRfAuswerten(a, d) {
     if (fakt.length < 20 || verf.length < 20 || fakt.length > a.zeichen * 1.6 || verf.length > a.zeichen * 1.7) continue;
     if (kiMcSchluessel(fakt) === kiMcSchluessel(verf)) continue;
     const F = kiWortSet(fakt), V = kiWortSet(verf), neu = [...V].filter((w) => !F.has(w)), weg = [...F].filter((w) => !V.has(w));
-    if (neu.some((w) => KI_RF_SIGNAL.has(w))) continue;                       // „nicht“, „immer“ … eingefügt: zu leicht
+    if ([...neu, ...weg].some((w) => KI_RF_SIGNAL.has(w))) continue;          // „nicht“, „immer“ … eingefügt oder gestrichen
+    // Unterschied nur in Füll- und Abschwächwörtern („regelmäßig“ statt „Mindest-“, „ist“ statt „beträgt“): Wortfalle, kein Fachfehler
+    if ([...neu, ...weg].every((w) => w.length < 2 || KI_RF_WEICH.has(w))) continue;                       // „nicht“, „immer“ … eingefügt: zu leicht
     if (neu.length + weg.length > 8 || kiAehnlich(kiSatzWoerter(fakt), kiSatzWoerter(verf)) < 0.5) continue; // kein feiner Unterschied, sondern ein anderer Satz
     if (!kiRechtsBelegt(fakt, quelleNorm)) continue;                          // Fakt muss in der Quelle stehen
     const w = kiSatzWoerter(fakt); if (aus.some((x) => kiAehnlich(kiSatzWoerter(x.fakt), w) > 0.6)) continue;
@@ -11705,16 +11833,28 @@ function kiRfAuswerten(a, d) {
   return roh.filter((e) => /\p{L}{3}/u.test(e?.fakt || "")).length >= 3 ? { zuWenig: aus.length } : null;
 }
 const KI_REIHE_WORT = /^(?:\d+[.)]\s*|(?:zuerst|zunächst|als erstes|als nächstes|danach|dann|anschließend|daraufhin|nun|jetzt|zum schluss|abschließend|schließlich|zuletzt|am ende|erst)\b[,:]?\s*)/i;
+// Schritt als Tätigkeit: endet auf ein Verb in der Grundform („… brennen“, „… verlegen“, „… hochführen lassen“)
+const kiTaetigkeit = (s) => /\s\p{Ll}+(?:en|ern|eln)$/u.test(s) && !/\b(?:sind|werden|haben|liegen|bestehen|stehen)$/u.test(s);
+// Beschreibt die Quelle überhaupt einen Ablauf? Wörter der Abfolge oder eine Liste von Tätigkeiten
+function kiHatAblauf(t) {
+  const signal = (t.match(/\b(?:danach|anschließend|zunächst|zuerst|daraufhin|abschließend|schließlich|erst dann|nachdem|bevor|nach dem|vor dem|im nächsten schritt|arbeitsschritte?|arbeitsablauf)\b/giu) || []).length;
+  const liste = (t.match(/^\s*(?:\d+[.)]|[-•–])\s+.*\p{Ll}(?:en|ern|eln)\.?\s*$/gmu) || []).length;
+  return signal >= 2 || liste >= 3;
+}
+const KI_KEIN_ABLAUF = "Die Quelle beschreibt keinen Arbeitsablauf. Im Wunsch einen Ablauf nennen (zum Beispiel „Einbau eines Zementestrichs“) oder eine andere Quelle verknüpfen.";
 function kiReiheAuswerten(a, d) {
   const quelleNorm = kiNorm(a.quellen.map((q) => q.text).join("\n")), schritte = [];
+  if (!a.wunsch && !a.vorgang && (d?.ablauf_vorhanden === false || !kiHatAblauf(a.quellen.map((q) => q.text).join("\n")))) return { zuWenig: 0, grund: KI_KEIN_ABLAUF };
   for (const e of Array.isArray(d?.schritte) ? d.schritte : []) {
-    let s = kiSauber(e).replace(/[.;]$/, "");
+    let s = kiSauber(e).replace(/\u00ad/g, "").replace(/[.;]$/, "");
     for (let i = 0; i < 3 && KI_REIHE_WORT.test(s); i++) s = s.replace(KI_REIHE_WORT, "");
     s = s.charAt(0).toUpperCase() + s.slice(1);
     if (s.length < 4 || s.length > a.zeichen * 1.5 || schritte.some((x) => kiMcSchluessel(x) === kiMcSchluessel(s))) continue;
     schritte.push(s);
   }
   if (schritte.length < 3) return null;
+  // Beschreibungen statt Tätigkeiten („Stoßfugen versetzt um halbe Steinlänge“): kein echter Ablauf
+  if (schritte.filter((x) => !kiTaetigkeit(x)).length > Math.floor(schritte.length / 4)) return { zuWenig: 0, grund: KI_KEIN_ABLAUF };
   // mindestens die Hälfte der Schritte stützt sich auf die Quelle
   if (schritte.filter((s) => kiRechtsBelegt(s, quelleNorm)).length < Math.ceil(schritte.length / 2)) return { zuWenig: 0 };
   const vorgang = a.vorgang || kiSauber(d?.vorgang).replace(/[.:]$/, "");
@@ -11723,10 +11863,15 @@ function kiReiheAuswerten(a, d) {
 function kiErkAuswerten(a, d) {
   const quelleNorm = kiNorm(a.quellen.map((q) => q.text).join("\n")), roh = Array.isArray(d?.begriffe) ? d.begriffe : [], aus = [];
   const inQuelle = (w) => quelleNorm.includes(kiNorm(kiStamm(w)));
+  const quelleRoh = a.quellen.map((q) => q.text).join("\n");
+  // Satz beginnt mit einem Verb („Erzeugt ein Mauerverband …“): Das erste Wort steht in der Quelle klein geschrieben
+  const verbVorn = (l) => { const m = l.match(/^(\p{Lu}\p{Ll}+t)\s+(?:ein|eine|einen|einem|der|die|das|den|dem|es|er|sie|man|sich)\b/u);
+    return !!m && new RegExp("(?<![\\p{L}])" + m[1].toLowerCase() + "(?![\\p{L}])", "u").test(quelleRoh); };
   for (const e of roh) {
-    const w = kiSauber(e?.begriff).replace(/[.:;,]$/, ""), l = kiSatzEnde(kiSauber(e?.loesung).replace(/\[\[|\]\]/g, ""));
+    const w = kiSauber(e?.begriff).replace(/[.:;,]$/, "").replace(/^\p{Ll}/u, (c) => c.toUpperCase()), l = kiSatzEnde(kiSauber(e?.loesung).replace(/\[\[|\]\]/g, ""));
     const teile = w.match(/\p{L}{4,}/gu) || [];
     if (!w || bsWoerter(w) > 4 || l.length < 15 || l.length > a.zeichen * 1.7 || kiAllerwelt(w) || !teile.length || !teile.every(inQuelle)) continue;
+    if (verbVorn(l) || kiNorm(l).includes(kiNorm(w))) continue;            // Verb vorn oder im Kreis erklärt
     if (!kiRechtsBelegt(l, quelleNorm) || aus.some((x) => kiMcSchluessel(x.w) === kiMcSchluessel(w))) continue;
     aus.push({ w, l });
   }
@@ -11794,24 +11939,65 @@ const kiGemma = {
     await this.lauf.catch(() => {});
     const w = this.w; if (!w) throw new Error("Die KI ist nicht geladen.");
     const p = kiPrompt(a), versuche = [];
-    let duenn = -1;
+    let pv = p; // zweiter Versuch: mit Rückmeldung, was am ersten nicht passte (falls die Prüfung eine nennt)
+    let duenn = -1, grund = "";
     for (let v = 0; v < 2; v++) {
-      const r = await this.fragen(w, p, v ? 0.7 : 0.3, signal, fortschritt);
+      const r = await this.fragen(w, pv, v ? 0.7 : 0.3, signal, fortschritt);
       versuche.push(r);
       fortschritt("pruefen", 0.5);
       const erg = kiAuswerten(a, r.text);
-      if (erg?.zuWenig !== undefined) { duenn = Math.max(duenn, erg.zuWenig); continue; }
+      if (erg?.zuWenig !== undefined) {
+        duenn = Math.max(duenn, erg.zuWenig); grund = erg.grund || grund;
+        if (erg.nochmal) pv = { ...p, messages: [...p.messages, { role: "assistant", content: r.text }, { role: "user", content: erg.nochmal }] };
+        continue;
+      }
       if (erg) {
         erg.info = { versuche, prompt: p.messages[1].content }; erg.verlauf = { messages: p.messages, antwort: r.text };
         if (["zuordnung", "kreuzwort", "suchsel"].includes(a.typ)) await this.nachfordern(w, a, erg, signal);
+        await this.nachpruefen(w, a, erg, p, signal, fortschritt).catch((e) => { if (signal.aborted) throw e; });
         fortschritt("pruefen", 0.3); return erg;
       }
     }
     const info = { versuche, prompt: p.messages[1].content }; // Rohdaten auch bei Misserfolg (Fehlersuche)
-    if (duenn >= 0) throw Object.assign(new Error(kiDuennText(a, duenn)), { info });
+    if (duenn >= 0) throw Object.assign(new Error(grund || kiDuennText(a, duenn)), { info });
     throw Object.assign(new Error("Die Antwort der KI war unbrauchbar. Bitte noch einmal versuchen."), { info });
   },
   // Rätsel/Zuordnung: Nach dem Prüfen blieben zu wenige Einträge übrig → einmal weitere anfordern (Anfang liegt im Zwischenspeicher)
+  // Nachprüfung wie ein Decision-Modell: Das Modell urteilt über einzelne Aussagen (stimmt / stimmt nicht / unklar), jeweils
+  // mit kurzem Grund vorweg. Die QUELLEN stehen am Anfang wie beim Erzeugen – dieser Teil kommt aus dem Zwischenspeicher.
+  // Was durchfällt, fliegt raus (Ersatz aus der Reserve) oder wird unter „Bitte prüfen“ als Zweifel genannt.
+  async nachpruefen(w, a, erg, p, signal, fortschritt) {
+    const liste = kiPruefListe(a, erg);
+    if (!a.genau || !liste?.aussagen.length) return;  // nur mit „Genau prüfen“ (Einstellungen) – kostet 5–25 s je Baustein
+    const reihe = [...liste.aussagen.keys()].sort(() => Math.random() - 0.5); // gemischt: kein Muster richtig/falsch
+    const z = liste.wahl ? ["Beantworte jede der folgenden Fragen zu einem Arbeitsablauf anhand der QUELLEN und deines Fachwissens.",
+      `- "grund": höchstens 10 Wörter – worauf du dich stützt.`,
+      `- "urteil": "A" oder "B" – der Schritt, der zuerst ausgeführt wird; "unklar", wenn sich das nicht entscheiden lässt.`,
+      "", "FRAGEN:", ...reihe.map((i, k) => `${k + 1}. ${liste.aussagen[i].t}`)]
+      : ["Prüfe jede der folgenden Aussagen streng an den QUELLEN. Wo die QUELLEN nichts sagen, gilt gesichertes Fachwissen.",
+      `- "grund": höchstens 10 Wörter – worauf du dich stützt. Kein Rechenweg.`,
+      `- "urteil": "stimmt", wenn die Aussage fachlich richtig ist und zu den QUELLEN passt; "stimmt nicht", wenn sie falsch ist oder den QUELLEN widerspricht; "unklar", wenn sich das nicht entscheiden lässt.`,
+      "- Achte auf Kleinigkeiten: Zahlen, Einheiten, vertauschte Fachbegriffe, fehlende Bedingungen, umgekehrte Zusammenhänge.",
+      "", "AUSSAGEN:", ...reihe.map((i, k) => `${k + 1}. ${liste.aussagen[i].t}`)];
+    const n = reihe.length, schema = { type: "object", properties: { urteile: { type: "array", minItems: n, maxItems: n,
+      items: { type: "object", properties: { nr: { type: "integer" }, grund: { type: "string" }, urteil: { enum: liste.wahl ? ["A", "B", "unklar"] : ["stimmt", "stimmt nicht", "unklar"] } }, required: ["nr", "grund", "urteil"] } } }, required: ["urteile"] };
+    // Eigene Anfrage, nicht als Fortsetzung des Gesprächs: Als Fortsetzung bestätigte Gemma in der Prüfreihe fast immer das
+    // eigene Ergebnis. Damit das schnell bleibt, bekommt die Prüfung nur die Quellabschnitte, die zu den Aussagen passen.
+    const quellen = kiQuellenAuszug(a.quellen, liste.aussagen.map((x) => x.t).join(" "), KI_PRUEF_QUELLE, a.wunsch);
+    const messages = [{ role: "system", content: KI_PRUEF_SYSTEM }, { role: "user", content: `QUELLEN:\n${quellen}\n\nPRÜFAUFTRAG:\n${z.join("\n")}` }];
+    fortschritt("pruefen", 0.1);
+    const r = await this.fragen(w, { ...p, messages, schema, kompakt: true, erwartet: n * 20 + 10, max: n * 60 + 60, tokenSchaetzung: Math.round((quellen.length + 900) / 3.3) }, 0, signal, () => {});
+    erg.info?.versuche.push({ ...r, geprueft: n });
+    // abgeschnittene Antwort (zu langer „grund“): die vollständigen Urteile trotzdem nehmen
+    let d; try { d = JSON.parse(r.text); } catch {
+      d = { urteile: [...r.text.matchAll(/"grund":\s*"((?:[^"\\]|\\.)*)",\s*"urteil":\s*"(stimmt nicht|stimmt|unklar|A|B)"/g)].map((m) => ({ grund: m[1], urteil: m[2] })) };
+    }
+    const urteile = new Array(liste.aussagen.length);
+    (Array.isArray(d?.urteile) ? d.urteile : []).forEach((u, k) => { if (k < n) urteile[reihe[k]] = { urteil: u?.urteil, grund: kiSauber(u?.grund) }; });
+    liste.anwenden(urteile);
+    erg.pruefung = liste.aussagen.map((x, i) => ({ ...x, ...urteile[i] }));
+    fortschritt("pruefen", 0.4);
+  },
   async nachfordern(w, a, erg, signal) {
     const l = erg.woerter || erg.paare, k = Math.min(a.kandidaten, a.anzahl - l.length + 3);
     if (l.length >= a.anzahl) return;
@@ -12307,6 +12493,8 @@ function kiState() {
         const b2 = this.blockVon(job.id); if (!b2) return;
         // Einsetzen und Einpassen, solange der Kreis die Bubble noch verdeckt; erst dann erscheint der Inhalt
         const ersatz = this.kiEinsetzen(b2, erg, auftrag);
+        if (erg.zweifel?.length) b2.kiZweifel = erg.zweifel.slice(0, 6); else delete b2.kiZweifel;
+        if (erg.pruefung) b2.kiGeprueft = true; else delete b2.kiGeprueft;
         await this.kiEinpassen(b2, ac.signal, auftrag, ersatz);
         const drin = b2.typ === "zuordnung" ? b2.paare.length : b2.typ === "text" || b2.typ === "mc" || AF_TYPEN.has(b2.typ) ? 3 : this.rtPlatziert(b2);
         if (AF_TYPEN.has(b2.typ) && this.afVoll[b2.id]) this.pjMelde("Der Inhalt passt nicht ganz in den Baustein – bitte vergrößern oder kürzen.", true);
@@ -12331,7 +12519,7 @@ function kiState() {
     kiAuftrag(b) {
       const s = this.dok.seiten.find((x) => x.bloecke.includes(b));
       const a = { typ: b.typ, art: b.art || "", lt: !!b.lt, anrede: this.profil.anrede === "du" ? "du" : "sie",
-        oberthema: this.dok.oberthema || "", unterthema: s?.unterthema || "", wunsch: (b.kiWunsch || "").trim(),
+        oberthema: this.dok.oberthema || "", unterthema: s?.unterthema || "", wunsch: (b.kiWunsch || "").trim(), genau: !!this.ui.kiGenau,
         quellen: this.kiQuellenDe(b).map((q) => ({ titel: q.titel || "", text: qlNutzText(q) })) };
       a.quellen = kiWunschAuszug(a.quellen, a.wunsch);
       if (b.typ === "text") {
@@ -12349,7 +12537,7 @@ function kiState() {
       } else if (b.typ === "mc") {
         Object.assign(a, kiMcPlatz(b));
         // schon gestellte Fragen (andere MC-Bausteine) – die KI soll nach etwas anderem fragen
-        a.schon = this.dok.seiten.flatMap((x) => x.bloecke).filter((x) => x.typ === "mc" && x.id !== b.id && x.frage).map((x) => x.frage).slice(0, 20);
+        a.schon = this.dok.seiten.flatMap((x) => x.bloecke).filter((x) => x.typ === "mc" && x.id !== b.id && x.frage).map((x) => ({ frage: x.frage, richtig: (x.antworten || [])[x.richtig] || "" })).slice(0, 20);
       } else {
         Object.assign(a, kiRaetselPlatz(b, b.typ === "zuordnung" ? this.zuLeer(b) : this.rtLeer(b)));
         // kurze Quelle: nicht mehr Begriffe verlangen, als sie hergibt – sonst kommen Füllwörter
@@ -12463,6 +12651,19 @@ function kiState() {
    Bei jeder neuen Version (Datei VERSION) hier einen Eintrag ergänzen – build.sh bricht sonst ab.
    ============================================================ */
 const KAUZ_AENDERUNGEN = [
+  {
+    version: "1.4.0",
+    datum: "2026-12-16",
+    titel: "KAUZ 1.4 – Genau prüfen",
+    punkte: [
+      { gross: true, text: "„Genau prüfen“ (Einstellungen, unter KI-Sprachmodell): Nach dem Füllen schaut die KI ihr Ergebnis noch einmal mit den Augen einer anderen Fachlehrkraft an der Quelle nach. Falsche Antworten, die eigentlich auch stimmen, tauscht sie aus, falsche Aussagen fliegen raus. Dauert je Aufgabe etwa 5–25 Sekunden länger." },
+      { gross: true, text: "Hat die Prüfung Zweifel, wird das Schild „Bitte prüfen“ rot und zeigt, was du dir genauer anschauen solltest – zum Beispiel zwei Schritte, deren Reihenfolge nicht stimmt." },
+      { text: "Rechenaufgaben bei Multiple Choice: KAUZ rechnet selbst nach. Stückzahlen wie Zementsäcke werden aufgerundet. Wünschst du dir eine Rechnung, fragt die KI nicht mehr nur einen Wert aus der Quelle ab." },
+      { text: "Multiple Choice: immer vier Antworten, keine Zahl doppelt, alle mit derselben Einheit. Antworten, die nur ein Teil der richtigen sind, sortiert KAUZ aus." },
+      { text: "Reihenfolge: Beschreibt die Quelle gar keinen Arbeitsablauf, sagt KAUZ das, statt Schritte zu erfinden." },
+      { text: "Richtig oder falsch und Begriffe erklären: Fallen, die nur an einem Wort wie „regelmäßig“ hängen, und Erklärungen, die sich im Kreis drehen, sortiert KAUZ aus." },
+    ],
+  },
   {
     version: "1.3.0",
     datum: "2026-12-16",
