@@ -3072,7 +3072,7 @@ kbd {
                   </div>
                   <button type="button" class="toggle set-ki-genau" role="switch" :aria-checked="!!ui.kiGenau" @click="ui.kiGenau = !ui.kiGenau"
                     title="Nach dem Füllen prüft die KI ihr Ergebnis noch einmal an der Quelle: Falschantworten, die auch stimmen, werden ersetzt, falsche Aussagen fliegen raus, Zweifel stehen am Schild „Bitte prüfen“. Gilt für Multiple Choice, Richtig/Falsch, Reihenfolge, Begriffe erklären, Zuordnung und Kreuzworträtsel."><span class="toggle-track"></span><span class="toggle-text">Genau prüfen</span></button>
-                  <p class="muted small set-hint">Dauert etwas länger (je Aufgabe etwa 5–25 Sekunden), ist dafür genauer.</p>
+                  <p class="muted small set-hint">Dauert etwas länger (je Aufgabe meist 3–20 Sekunden), ist dafür genauer.</p>
                   <template x-for="m in kiModellListe" :key="m.id">
                     <div class="set-ki-zeile" x-show="m.gespeichert > 0 || m.id === kiModellId">
                       <span><svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg>
@@ -6860,7 +6860,7 @@ var qrcode = function() {
 }));
     </script>
     <script type="module">
-const KAUZ_VERSION = "1.4.0", KAUZ_STAND = "2026-12-16T17:54:51Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
+const KAUZ_VERSION = "1.4.1", KAUZ_STAND = "2026-12-16T19:24:53Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
 const BS_BRIDGE_SKRIPT = "// ==UserScript==\n// @name         KAUZ-Bridge (YouTube-Transkripte)\n// @namespace    kauz-arbeitsblatt\n// @version      1.0.1\n// @description  Holt f\u00fcr KAUZ Titel und Transkript von YouTube-Videos \u2013 direkt aus deinem Browser, ohne fremde Dienste. Nur lesend.\n// @author       KAUZ \u2013 Kaufis Arbeitsblatt- & Unterrichts-Zentrale\n// @match        file:///*arbeitsblattassistent*\n// @match        file:///*KAUZ*\n// @match        file:///*kauz*\n// @match        http://localhost/*\n// @match        http://127.0.0.1/*\n// @connect      www.youtube.com\n// @connect      youtube.com\n// @grant        GM_xmlhttpRequest\n// @grant        GM.xmlHttpRequest\n// @sandbox      JavaScript\n// @run-at       document-start\n// @noframes\n// ==/UserScript==\n\n/*\n * Protokoll (postMessage im selben Fenster):\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-hallo\" }                 Bridge \u2192 KAUZ  { kauz: \"bridge-da\", version }\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-yt\", id, video }         Bridge \u2192 KAUZ  { kauz: \"bridge-yt-daten\", id, titel, kanal, text, sprache, auto }\n *                                                                          | { kauz: \"bridge-yt-fehler\", id, text }\n * Weg: Video-Seite (Titel, API-Schl\u00fcssel, Untertitelspuren) \u2192 Innertube-Player als Android-App (liefert\n * Untertitel-Links ohne PO-Token) \u2192 Untertitel-XML. F\u00e4llt einer aus, wird der n\u00e4chste versucht.\n */\n(function () {\n  const VERSION = \"1.0.1\";\n  // Ohne @grant (z. B. wenn oben noch \u201e@grant none\u201c aus der Tampermonkey-Vorlage steht) gibt es keine GM-Funktionen\n  const gm = typeof GM_xmlhttpRequest === \"function\" ? GM_xmlhttpRequest : typeof GM !== \"undefined\" && typeof GM.xmlHttpRequest === \"function\" ? GM.xmlHttpRequest : null;\n  const OHNE_RECHTE = \"Tampermonkey gibt der Bridge keine Rechte (GM_xmlhttpRequest fehlt). Meist steht im Skriptkopf noch \u201e@grant none\u201c aus der Vorlage. L\u00f6sung: Bridge in Tampermonkey l\u00f6schen und \u00fcber \u201eBridge installieren\u201c in KAUZ neu installieren\";\n  const holen = (url, o = {}) =>\n    new Promise((ok, nein) => {\n      if (!gm) return nein(new Error(OHNE_RECHTE));\n      gm({\n        url, method: o.method || \"GET\", headers: o.headers, data: o.body, anonymous: !!o.anonym, timeout: 30000,\n        onload: (r) => ok({ status: r.status, text: r.responseText }),\n        onerror: () => nein(new Error(\"YouTube nicht erreichbar \u2013 Internet oder Tampermonkey-Freigabe pr\u00fcfen\")),\n        ontimeout: () => nein(new Error(\"YouTube antwortet nicht (Zeit\u00fcberschreitung)\")),\n      });\n    });\n  const lokal = location.protocol === \"file:\" || location.origin === \"null\";\n  const senden = (m) => window.postMessage(m, lokal ? \"*\" : location.origin);\n\n  // JSON-Array/Objekt ab Position i herausschneiden (Klammern z\u00e4hlen, Strings beachten)\n  function jsonAb(t, i) {\n    let tiefe = 0, inStr = false;\n    for (let k = i; k < t.length; k++) {\n      const c = t[k];\n      if (inStr) { if (c === \"\\\\\") k++; else if (c === '\"') inStr = false; continue; }\n      if (c === '\"') inStr = true;\n      else if (c === \"[\" || c === \"{\") tiefe++;\n      else if ((c === \"]\" || c === \"}\") && --tiefe === 0) return t.slice(i, k + 1);\n    }\n    return null;\n  }\n  const entities = (s) => { const d = new DOMParser().parseFromString(\"<!doctype html><body>\" + s, \"text/html\"); return d.body.textContent || \"\"; };\n  function spurenAus(json) { return json?.captions?.playerCaptionsTracklistRenderer?.captionTracks || []; }\n  function besteSpur(spuren) {\n    const rang = (s) => (s.languageCode?.startsWith(\"de\") ? 0 : s.languageCode?.startsWith(\"en\") ? 2 : 4) + (s.kind === \"asr\" ? 1 : 0);\n    return [...spuren].sort((a, b) => rang(a) - rang(b))[0];\n  }\n  function xmlZuText(xml) {\n    // srv1: <text start dur>\u2026</text>   srv3: <p t d><s>\u2026</s></p>\n    let teile = [...xml.matchAll(/<text\\b[^>]*>([\\s\\S]*?)<\\/text>/g)].map((m) => m[1]);\n    if (!teile.length) teile = [...xml.matchAll(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, \"\"));\n    // YouTube kodiert doppelt (&amp;#39;) \u2192 zweimal entschl\u00fcsseln\n    return entities(entities(teile.join(\" \").replace(/<[^>]+>/g, \"\"))).replace(/\\[(Musik|Music|Applaus|Applause)\\]/gi, \" \").replace(/\\s+/g, \" \").trim();\n  }\n\n  async function transkript(video) {\n    const fehler = [];\n    let titel = \"\", kanal = \"\", key = \"\", webSpuren = [];\n    // 1) Video-Seite (mit deinen YouTube-Cookies \u2192 keine Zustimmungsseite)\n    try {\n      const r = await holen(\"https://www.youtube.com/watch?v=\" + video + \"&hl=de\");\n      const t = r.text;\n      key = t.match(/\"INNERTUBE_API_KEY\":\"([^\"]+)\"/)?.[1] || \"\";\n      const i = t.indexOf(\"ytInitialPlayerResponse\");\n      const j = i >= 0 ? t.indexOf(\"{\", i) : -1;\n      const pr = j >= 0 ? JSON.parse(jsonAb(t, j) || \"{}\") : {};\n      titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\";\n      webSpuren = spurenAus(pr);\n      if (pr.playabilityStatus?.status && pr.playabilityStatus.status !== \"OK\" && !titel) fehler.push(\"Video nicht verf\u00fcgbar (\" + (pr.playabilityStatus.reason || pr.playabilityStatus.status) + \")\");\n    } catch (e) { fehler.push(e.message); }\n    // 2) Innertube-Player als Android-App \u2192 Untertitel-Links ohne PO-Token\n    const versuche = [];\n    try {\n      const r = await holen(\"https://www.youtube.com/youtubei/v1/player?prettyPrint=false\" + (key ? \"&key=\" + key : \"\"), {\n        method: \"POST\", anonym: true, headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ context: { client: { clientName: \"ANDROID\", clientVersion: \"20.10.38\", hl: \"de\" } }, videoId: video }),\n      });\n      const pr = JSON.parse(r.text || \"{}\");\n      if (!titel) { titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\"; }\n      const s = besteSpur(spurenAus(pr)); if (s) versuche.push(s);\n    } catch (e) { fehler.push(\"Player: \" + e.message); }\n    const w = besteSpur(webSpuren); if (w) versuche.push(w);\n    const fehlerMit = (text) => Object.assign(new Error(text), { titel, kanal });\n    if (!versuche.length) {\n      if (!webSpuren.length && !fehler.length) throw fehlerMit(\"Zu diesem Video gibt es keine Untertitel \u2013 auch keine automatischen\");\n      throw fehlerMit(fehler.join(\" \u00b7 \") || \"Keine Untertitel gefunden\");\n    }\n    // 3) Untertitel laden\n    for (const spur of versuche) {\n      try {\n        const r = await holen(spur.baseUrl.replace(/&fmt=[^&]*/, \"\"), { anonym: true });\n        const text = xmlZuText(r.text || \"\");\n        if (text) return { titel, kanal, text, sprache: spur.languageCode || \"\", auto: spur.kind === \"asr\" };\n        fehler.push(\"leere Antwort\");\n      } catch (e) { fehler.push(e.message); }\n    }\n    throw fehlerMit(\"YouTube hat das Transkript nicht herausgegeben (\" + fehler.join(\" \u00b7 \") + \")\");\n  }\n\n  window.addEventListener(\"message\", async (e) => {\n    if (e.source !== window) return;\n    const d = e.data;\n    if (d?.kauz === \"bridge-hallo\") senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n    else if (d?.kauz === \"bridge-yt\" && /^[\\w-]{11}$/.test(d.video || \"\")) {\n      if (!gm) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: OHNE_RECHTE }); return; }\n      try { senden({ kauz: \"bridge-yt-daten\", id: d.id, ...(await transkript(d.video)) }); }\n      catch (err) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: err.message, titel: err.titel || \"\", kanal: err.kanal || \"\" }); }\n    }\n  });\n  senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n})();\n";
 /* ============================================================
    KAUZ – Arbeitsblatt-Editor: Seitenlayout, Kopf/Fuß, Schul-Design
@@ -8905,16 +8905,44 @@ function qlZeichen(t) {
     .replace(/(^|[\s(])(?<!\d\s)%(?=-?\p{L})/gu, "$1½");
 }
 
+// Kopf- und Fußzeilen, Seitenzahlen und Zeichenreste aus der Textebene entfernen, bevor die Zeilen zu Absätzen werden –
+// sonst landet „© Verlag (2016) BAUEN UND BAUSTOFFE“ mitten in einem Satz, und die KI liest es bei jeder Seite mit.
+// Wiederkehrend = dieselbe Zeile (Ziffern gleichgesetzt, z. B. „Seite 12“) auf mindestens 3 Seiten und 30 % aller Seiten.
+function qlSeitenSaeubern(roh) {
+  const schluessel = (z) => z.trim().replace(/\s+/g, " ").replace(/\d+/g, "#").toLowerCase();
+  const zeilen = roh.map((t) => t.split("\n")), zahl = new Map();
+  if (roh.length >= 3) for (const seite of zeilen) for (const k of new Set(seite.map(schluessel))) if (k && k.length <= 90) zahl.set(k, (zahl.get(k) || 0) + 1);
+  const grenze = Math.max(3, Math.ceil(roh.length * 0.3));
+  return zeilen.map((seite) => seite.filter((z) => {
+    const t = z.trim(); if (!t) return true;
+    if ((zahl.get(schluessel(z)) || 0) >= grenze) return false;          // Kopf-/Fußzeile, Verlagshinweis
+    if (/^(?:seite\s*)?\d{1,4}$/i.test(t)) return false;                // Seitenzahl
+    if (t.replace(/\s/g, "").length <= 2 && !/\p{L}{2}/u.test(t)) return false; // „—“, „|“, „S“, „]“: Reste aus Bildern und Linien
+    return !qlZeichensalat(t);
+  }).join("\n"));
+}
+
+// Zeichensalat aus Zeichnungen in der Textebene („F —- E ! Essen ä T kzz © NSI <—“): mehr als 40 % Bruchstücke, die weder
+// Wort noch Zahl noch Formelzeichen sind. Formeln („ü ≥ 0,4 h ≥ 4,5 cm“) und Zahlentabellen bleiben.
+function qlZeichensalat(t) {
+  const teile = t.split(/\s+/).filter(Boolean);
+  if (teile.length < 5) return false;
+  const gut = (x) => /^[„"(]?\p{L}{2,}[-.,:;!?)“"]*$/u.test(x) || /^[(]?[-−±]?\d+(?:[.,]\d+)*(?:[%°²³]|cm|mm|m|kg|kN)?[.,;)]*$/u.test(x)
+    || /^(?:[≥≤=+−\-·×/:%°<>±≈]|\p{Ll})$/u.test(x);
+  return teile.filter((x) => !gut(x)).length > teile.length * 0.4;
+}
+
 // nur: Seiten, die (falls eingescannt) erkannt werden sollen; alt: schon erkannte Seiten (Map) – werden übernommen
 async function qlPdfText(blob, melde, { nur, alt } = {}) {
   const lib = await qlPdfjs();
   const pdf = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }).promise, n = pdf.numPages;
-  const seiten = [];
+  const roh = [];
   for (let i = 1; i <= n; i++) {
     melde("Seite " + i + " / " + n);
     const inhalt = await (await pdf.getPage(i)).getTextContent();
-    seiten.push(qlZeichen(qlZeilen(inhalt.items.map((it) => (it.str || "") + (it.hasEOL ? "\n" : "")).join(""))));
+    roh.push(inhalt.items.map((it) => (it.str || "") + (it.hasEOL ? "\n" : "")).join(""));
   }
+  const seiten = qlSeitenSaeubern(roh).map((t) => qlZeichen(qlZeilen(t)));
   let scan = false, auswahl;
   if (seiten.join("").replace(/\s/g, "").length < 40 * n) { // kaum Text → eingescannt → Texterkennung
     scan = true;
@@ -11000,8 +11028,6 @@ const KI_PHASEN = { lesen: [0, 0.3], schreiben: [0.3, 0.95], pruefen: [0.95, 1] 
 // So viel Quelltext (Zeichen, alle verknüpften Quellen zusammen) liest die KI ganz – längere Quellen werden auf
 // die zum Thema passenden Abschnitte gekürzt. Grenze: Lesefenster des Modells (n_ctx 8192 Token, s. kiGemma).
 const KI_QUELLE_MAX = 16000;
-const KI_PRUEF_QUELLE = 5000; // Nachprüfung: nur passende Abschnitte (schnell; die ganze Quelle müsste neu gelesen werden)
-const KI_PRUEF_SYSTEM = "Du bist eine erfahrene Fachlehrkraft an einer berufsbildenden Schule und prüfst Arbeitsblätter, die jemand anderes geschrieben hat, streng auf Fachfehler. Du antwortest nur mit JSON.";
 // Kunstwörter aus dem Lehreralltag, solange die KI arbeitet (wechseln alle KI_WORT_MS, zufällig, ohne baldige Wiederholung)
 const KI_WORTE = ["Kreidestauben", "Tafelwischen", "Spickzetteln", "Hausaufgabeln", "Rotstifteln", "Klassenbuchen", "Kopiererflüstern", "Zirkelschlagen",
   "Merksatzschmieden", "Overheadprojizieren", "Radiergummieren", "Vertretungsplanen", "Elternsprechtagen", "Kaffeeküchenphilosophieren",
@@ -11678,7 +11704,7 @@ function kiPruefListe(a, erg) {
     const schlecht = new Set(), daneben = []; aus.forEach((x, i) => { if (kiDaneben(x, urteile[i])) { schlecht.add(x.i); daneben.push([x, urteile[i]]); } });
     const gut = l.filter((_, i) => !schlecht.has(i));
     if (gut.length >= Math.min(min, l.length)) { l.splice(0, l.length, ...gut); return; }
-    for (const [x, u] of daneben) zweifel.push(text(l[x.i]) + (u.grund ? " – " + u.grund : ""));
+    for (const [x, u] of daneben) zweifel.push(text(l[x.i], x) + (u.grund ? " – " + u.grund : ""));
   };
   if (a.typ === "mc" && erg.mcRoh) {
     const m = erg.mcRoh, aus = m.falsch.map((x) => ({ t: `Auf die Frage „${m.frage}“ ist „${x}“ eine richtige Antwort.`, soll: false, x }));
@@ -11695,7 +11721,7 @@ function kiPruefListe(a, erg) {
   }
   if (a.typ === "rf" && erg.rf) {
     const aus = erg.rf.flatMap((x, i) => [{ t: x.fakt, soll: true, i }, { t: x.verf, soll: false, i }]);
-    return { aussagen: aus, anwenden: filtern(erg.rf, aus, 3, (x) => `„${kurz(x.fakt)}“`) };
+    return { aussagen: aus, anwenden: filtern(erg.rf, aus, 3, (x, a) => a.soll ? `„${kurz(x.fakt)}“ stimmt vielleicht nicht` : `Falle „${kurz(x.verf)}“ stimmt vielleicht auch`) };
   }
   if (a.typ === "erklaeren" && erg.begriffe) {
     const aus = erg.begriffe.map((x, i) => ({ t: `${x.w}: ${x.l}`, soll: true, i }));
@@ -11982,18 +12008,25 @@ const kiGemma = {
     const n = reihe.length, schema = { type: "object", properties: { urteile: { type: "array", minItems: n, maxItems: n,
       items: { type: "object", properties: { nr: { type: "integer" }, grund: { type: "string" }, urteil: { enum: liste.wahl ? ["A", "B", "unklar"] : ["stimmt", "stimmt nicht", "unklar"] } }, required: ["nr", "grund", "urteil"] } } }, required: ["urteile"] };
     // Eigene Anfrage, nicht als Fortsetzung des Gesprächs: Als Fortsetzung bestätigte Gemma in der Prüfreihe fast immer das
-    // eigene Ergebnis. Damit das schnell bleibt, bekommt die Prüfung nur die Quellabschnitte, die zu den Aussagen passen.
-    const quellen = kiQuellenAuszug(a.quellen, liste.aussagen.map((x) => x.t).join(" "), KI_PRUEF_QUELLE, a.wunsch);
-    const messages = [{ role: "system", content: KI_PRUEF_SYSTEM }, { role: "user", content: `QUELLEN:\n${quellen}\n\nPRÜFAUFTRAG:\n${z.join("\n")}` }];
+    // eigene Ergebnis. Aber mit demselben Anfang wie beim Erzeugen (System + QUELLEN): Dann liest Gemma die Quelle nicht neu
+    // (gemessen 16.12.: MC-Prüfung 8,8 statt 10,6 s, R/F 14,5 statt 21,6 s) und prüft gegen die ganze Quelle, nicht nur Auszüge.
+    // Den ursprünglichen Auftrag mit lesen (nur nicht die Antwort): Gemma 4 nutzt Sliding-Window-Attention, llama.cpp kann
+    // den Zwischenspeicher dann nur bis zu einem gespeicherten Zwischenstand am Ende eines Auftrags wiederverwenden.
+    // Endete die Prüfung schon nach den QUELLEN, las Gemma beim ersten Baustein einer Quelle alles neu (Wikipedia 22 s).
+    const quellen = kiTestOptionen().pruefNurQuellen ? p.messages[1].content.split("\n\nAUFTRAG:\n")[0] : p.messages[1].content;
+    const messages = [p.messages[0], { role: "user", content: `${quellen}\n\nPRÜFAUFTRAG (statt des Auftrags oben – nichts schreiben, nur prüfen):\nDu bist jetzt eine andere, erfahrene Fachlehrkraft und prüfst ein Arbeitsblatt, das jemand anderes geschrieben hat, streng auf Fachfehler.\n${z.join("\n")}` }];
     fortschritt("pruefen", 0.1);
-    const r = await this.fragen(w, { ...p, messages, schema, kompakt: true, erwartet: n * 20 + 10, max: n * 60 + 60, tokenSchaetzung: Math.round((quellen.length + 900) / 3.3) }, 0, signal, () => {});
+    const r = await this.fragen(w, { ...p, messages, schema, kompakt: true, erwartet: n * 20 + 10, max: n * 60 + 60, tokenSchaetzung: 120 }, 0, signal, () => {});
     erg.info?.versuche.push({ ...r, geprueft: n });
     // abgeschnittene Antwort (zu langer „grund“): die vollständigen Urteile trotzdem nehmen
     let d; try { d = JSON.parse(r.text); } catch {
       d = { urteile: [...r.text.matchAll(/"grund":\s*"((?:[^"\\]|\\.)*)",\s*"urteil":\s*"(stimmt nicht|stimmt|unklar|A|B)"/g)].map((m) => ({ grund: m[1], urteil: m[2] })) };
     }
     const urteile = new Array(liste.aussagen.length);
-    (Array.isArray(d?.urteile) ? d.urteile : []).forEach((u, k) => { if (k < n) urteile[reihe[k]] = { urteil: u?.urteil, grund: kiSauber(u?.grund) }; });
+    // Zuordnung über "nr", wenn die Nummern stimmen (jede genau einmal) – sonst nach Reihenfolge
+    const l = Array.isArray(d?.urteile) ? d.urteile : [], nrs = l.map((u) => Number(u?.nr));
+    const perNr = nrs.every((x) => Number.isInteger(x) && x >= 1 && x <= n) && new Set(nrs).size === nrs.length;
+    l.forEach((u, k) => { const pos = perNr ? nrs[k] - 1 : k; if (pos < n) urteile[reihe[pos]] = { urteil: u?.urteil, grund: kiSauber(u?.grund) }; });
     liste.anwenden(urteile);
     erg.pruefung = liste.aussagen.map((x, i) => ({ ...x, ...urteile[i] }));
     fortschritt("pruefen", 0.4);
@@ -12651,6 +12684,16 @@ function kiState() {
    Bei jeder neuen Version (Datei VERSION) hier einen Eintrag ergänzen – build.sh bricht sonst ab.
    ============================================================ */
 const KAUZ_AENDERUNGEN = [
+  {
+    version: "1.4.1",
+    datum: "2026-12-16",
+    titel: "KAUZ 1.4.1 – Schneller genau prüfen, sauberere PDFs",
+    punkte: [
+      { gross: true, text: "„Genau prüfen“ ist schneller: Die KI muss die Quelle für die Prüfung nicht noch einmal lesen. Bei langen Quellen wie einer Webseite dauert die Prüfung oft nur noch 5 statt über 20 Sekunden." },
+      { gross: true, text: "PDFs werden sauberer eingelesen: Kopf- und Fußzeilen, Verlagshinweise, Seitenzahlen und Zeichenreste aus Abbildungen fliegen raus. Die KI liest so weniger Unsinn mit und arbeitet schneller. Gilt für PDFs, die du neu hinzufügst." },
+      { text: "Richtig oder falsch: Hat die Prüfung Zweifel, siehst du jetzt, ob die richtige Aussage oder die Falle verdächtig ist." },
+    ],
+  },
   {
     version: "1.4.0",
     datum: "2026-12-16",
