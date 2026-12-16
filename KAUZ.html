@@ -2180,10 +2180,10 @@ kbd {
   background: var(--k); color: var(--k-on, #fff); font-size: 9.5pt; font-weight: 700; line-height: 1.2; letter-spacing: 0.02em;
 }
 .ab-kasten-kopf svg { flex: none; width: 4.2mm; height: 4.2mm; }
-.ab-block[class*="art-"] .ab-text { padding-top: 1.5mm; }
+.ab-block[class*="art-"] .ab-text { padding: 1.5mm 2.2mm 1mm; } /* Innenrand links/rechts wie Kasten-Kopf und Arbeitsauftrag */
 /* Fortsetzung eines Kastens (Text läuft ins nächste Feld): gleiche Farbe, statt Kopf nur ein schmaler Balken */
 .ab-block[class*="art-"].ohne-kopf { box-shadow: inset 0 1.2mm 0 var(--k), inset 0 0 0 0.35mm color-mix(in srgb, var(--k-ink, var(--k)) 50%, #fff) !important; }
-.ab-block[class*="art-"].ohne-kopf .ab-text { padding-top: 2.2mm; }
+.ab-block[class*="art-"].ohne-kopf .ab-text { padding: 2.2mm 2.2mm 1mm; }
 .art-merke .ab-text { font-weight: 600; }
 /* Rätsel als Aufgabe: Kopf „Aufgabe n“, darunter der Arbeitsauftrag, dann das Rätsel – Akzente in der Kastenfarbe */
 .ab-aufgabe { position: relative; height: 100%; display: flex; flex-direction: column; border-radius: inherit; }
@@ -2216,7 +2216,7 @@ kbd {
 
 /* ---------- Kreuzworträtsel & Suchsel ---------- */
 .typ-kreuzwort, .typ-suchsel { box-shadow: inset 0 0 0 0.3mm #ececf0; }
-.ab-raetsel { height: 100%; display: flex; flex-direction: column; gap: 2mm; padding: 1.5mm; container-type: inline-size; }
+.ab-raetsel { height: 100%; display: flex; flex-direction: column; gap: 2mm; padding: 1.5mm 2.2mm; container-type: inline-size; }
 .ab-raetsel > .ab-qr-leer { flex: 1; }
 .rt-flaeche { flex: 1 1 0; min-height: 0; container-type: size; display: grid; place-items: center; }
 .rt-gitter {
@@ -2235,7 +2235,7 @@ kbd {
 .rt-liste { flex: none; }
 .rt-liste.is-kreuzwort { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4mm; font-size: 9pt; line-height: 1.3; }
 @container (max-width: 85mm) { .rt-liste.is-kreuzwort { grid-template-columns: 1fr; } }
-.kw-gruppe h4 { margin: 0 0 0.6mm; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ab-ink); }
+.kw-gruppe h4 { margin: 0 0 0.6mm; font-size: 8pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ab-ink); }
 .kw-gruppe + .kw-gruppe h4 { margin-top: 0; }
 @container (max-width: 85mm) { .kw-gruppe + .kw-gruppe { margin-top: 1.2mm; } }
 .kw-gruppe p { margin: 0 0 0.4mm; padding-left: 5mm; text-indent: -5mm; }
@@ -2326,7 +2326,7 @@ kbd {
    Links und rechts Kästchen mit Punkt zum Verbinden, Platz in der Mitte. Jede Spalte verteilt ihre Kästchen gleichmäßig
    über die Höhe (auch bei ungleicher Anzahl). Lösung: rote Linien von Punkt zu Punkt (SVG, Koordinaten in %). */
 .typ-zuordnung { box-shadow: inset 0 0 0 0.3mm #ececf0; }
-.ab-zu { height: 100%; display: flex; flex-direction: column; gap: 1.5mm; padding: 2mm 2.5mm; container-type: size; --zu-fs: clamp(7.5pt, min(calc(100cqh / var(--n) / 2.5), 4.2cqw), 11.5pt); }
+.ab-zu { height: 100%; display: flex; flex-direction: column; gap: 1.5mm; padding: 2mm 2.2mm; container-type: size; --zu-fs: clamp(7.5pt, min(calc(100cqh / var(--n) / 2.5), 4.2cqw), 11.5pt); }
 .ab-zu > .ab-qr-leer { flex: 1; }
 .zu-titel { flex: none; display: grid; grid-template-columns: 38% 1fr 38%; font-size: var(--zu-fs); font-weight: 800; color: var(--ab-tief); text-align: center; }
 .zu-titel > :last-child { grid-column: 3; }
@@ -2349,6 +2349,45 @@ kbd {
 /* Dialog: zwei gleich breite Spalten */
 .rt-zeilen.is-zuordnung { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
 .rt-ueberschrift .input { font-weight: 700; }
+
+/* ---------- Multiple Choice (mc.js) ----------
+   Gleiches Bild bei jeder Frage: Frage immer --mc-zeilen Zeilen hoch, darunter die Antworten gleichmäßig verteilt,
+   jede in einem eigenen Balken mit Kreis zum Ankreuzen, genau eine Zeile (zu lang → --s verkleinert, s. mcMessen).
+   Ab 2 Feldern Breite zwei Spalten wie in der Klassenarbeit. Lösung: rotes Kreuz im richtigen Kreis. */
+.typ-mc { box-shadow: inset 0 0 0 0.3mm #ececf0; }
+.ab-aufgabe > .ab-mc { flex: 1 1 0; min-height: 0; height: auto; }
+.ab-mc { height: 100%; display: flex; flex-direction: column; gap: 1.6mm; padding: 1.6mm 2.2mm 2mm; --mc-fs: 10pt; }
+.ab-mc > .ab-qr-leer { flex: 1; }
+.mc-kopf { margin-left: auto; font-size: 7.5pt; font-weight: 600; letter-spacing: 0; opacity: 0.85; white-space: nowrap; }
+.mc-frage {
+  flex: none; margin: 0; height: calc(var(--mc-zeilen) * 1.3 * 10.5pt); overflow: hidden;
+  font-size: calc(var(--s, 1) * 10.5pt); font-weight: 600; line-height: 1.3; color: #1d1d1f; overflow-wrap: break-word; hyphens: auto;
+}
+.mc-antworten {
+  flex: 1 1 0; min-height: 0; margin: 0; padding: 0; list-style: none; display: grid; gap: 0 2.5mm;
+  grid-template-columns: repeat(var(--mc-sp), minmax(0, 1fr)); grid-template-rows: repeat(var(--mc-n), minmax(0, 8.6mm)); grid-auto-flow: column; align-content: start;
+}
+.mc-antwort {
+  align-self: center; display: flex; align-items: center; gap: 1.8mm; min-width: 0; height: min(6.4mm, calc(100% - 1mm)); padding: 0 2mm 0 1.4mm;
+  border: 0.35mm solid var(--ab-mid); border-radius: 1.6mm; background: var(--ab-tint);
+}
+.ab-aufgabe .mc-antwort { background: #fff; border-color: color-mix(in srgb, var(--k-ink, var(--k)) 45%, #fff); }
+.mc-kreis { position: relative; flex: none; width: 3.4mm; height: 3.4mm; border-radius: 50%; background: #fff; border: 0.35mm solid #1d1d1f; }
+.mc-text { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: calc(var(--s, 1) * var(--mc-fs)); line-height: 1.2; color: #1d1d1f; }
+.mit-loesung .is-richtig .mc-kreis::before, .mit-loesung .is-richtig .mc-kreis::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 0.6mm; height: 4.8mm; border-radius: 0.3mm; background: var(--ab-loesung); transform: translate(-50%, -50%) rotate(45deg);
+}
+.mit-loesung .is-richtig .mc-kreis::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.mit-loesung .is-richtig .mc-text { color: var(--ab-loesung); font-weight: 600; }
+/* Dialog */
+.mc-sheet .label { display: block; margin: 0 0 4px; }
+.mc-feld { display: block; margin-bottom: 12px; }
+.mc-feld textarea { width: 100%; resize: vertical; }
+.mc-zeilen { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 8px; align-items: center; }
+.mc-zeile { display: contents; }
+.mc-zeile input[type="radio"] { width: 18px; height: 18px; margin: 0 2px; accent-color: #2b7a3d; cursor: pointer; }
+.mc-zeile.is-richtig .input { border-color: #2b7a3d; box-shadow: 0 0 0 1px #2b7a3d; }
+.mc-unten { gap: 14px; margin-top: 8px; align-items: center; }
 
 /* ---------- KI-Modus ----------
    Umschalter im Kopf, Magic-Knopf (Werkzeugleiste und in leeren Bubbles), Kreis, der sich beim Füllen ringsum schließt */
@@ -2410,21 +2449,80 @@ kbd {
   position: absolute; left: 50%; bottom: 3mm; z-index: 4; padding: 7px 14px; border-radius: 999px;
   transform: translateX(-50%) scale(calc(1 / var(--z, 1))); transform-origin: 50% 100%;
 }
-/* Während die KI arbeitet: Inhalt verdeckt, Kreis füllt sich */
+/* Während die KI arbeitet: Inhalt verdeckt, Kunstwort + Ladebalken */
 .ki-arbeit {
   position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 2mm; border-radius: inherit;
   background: color-mix(in srgb, #fff 96%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); cursor: progress;
 }
-.ki-kreis { position: relative; width: clamp(12mm, 30%, 22mm); aspect-ratio: 1; }
-.ki-kreis svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
-.ki-kreis circle { fill: none; stroke-width: 3.4; }
-.ki-bahn { stroke: color-mix(in srgb, #7c3aed 14%, #fff); }
-.ki-fuell { stroke: #7c3aed; stroke-linecap: round; stroke-dasharray: 100 100; transition: stroke-dashoffset 0.3s linear; }
-.is-schreiben .ki-fuell { stroke: #a21caf; }
-.is-pruefen .ki-fuell { stroke: #db2777; }
-.ki-zahl { position: absolute; inset: 0; display: grid; place-items: center; font: 700 3.6mm/1 system-ui, sans-serif; color: #4c1d95; }
-.ki-phase { font: 600 3mm/1.2 system-ui, sans-serif; color: #6b21a8; }
-.is-wartet .ki-kreis { animation: ki-puls 1.6s ease-in-out infinite; }
+/* Wortbühne: altes Kunstwort verweht nach oben, das neue springt Buchstabe für Buchstabe herein */
+.ki-wortbuehne { position: relative; display: grid; place-items: center; width: 92cqw; height: 9mm; overflow: visible; }
+.ki-wort { grid-area: 1 / 1; display: inline-flex; align-items: baseline; white-space: nowrap; font: 800 min(6.2mm, calc(140cqw / var(--n, 12)))/1 system-ui, sans-serif; letter-spacing: -0.01em; }
+.ki-arbeit { container-type: inline-size; }
+.ki-wort > span:not(.ki-punkte) {
+  display: inline-block; color: color-mix(in oklch, #7c3aed calc(100% - var(--p)), #db2777);
+  animation: ki-buchstabe 0.7s cubic-bezier(0.2, 1.4, 0.35, 1) both; animation-delay: calc(0.22s + var(--i) * 32ms);
+}
+.ki-wort.is-geht { animation: ki-wort-weg 0.32s cubic-bezier(0.3, 0, 0.8, 0.4) forwards; }
+.ki-wort.is-geht > span { animation: none; }
+.ki-wort.is-warten { font-size: 3.6mm; font-weight: 700; color: #a1a1aa; animation: ki-puls 1.6s ease-in-out infinite; }
+@keyframes ki-buchstabe {
+  0% { opacity: 0; transform: translateY(0.9em) rotate(14deg) scale(0.4); filter: blur(3px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes ki-wort-weg { 40% { opacity: 0.6; } to { opacity: 0; transform: translateY(-1.1em) scale(1.06); filter: blur(6px); letter-spacing: 0.14em; } }
+.ki-punkte { display: inline-flex; margin-left: 0.05em; }
+.is-kommt .ki-punkte { animation: ki-punkte-ein 0.3s ease-out both; animation-delay: calc(0.22s + (var(--n, 12) - 2) * 32ms + 0.25s); }
+@keyframes ki-punkte-ein { from { opacity: 0; transform: translateX(-0.3em); } }
+.ki-punkte i { font-style: normal; color: #f97316; animation: ki-punkt 1.2s ease-in-out infinite; }
+.ki-punkte i:nth-child(2) { animation-delay: 0.15s; }
+.ki-punkte i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ki-punkt { 0%, 60%, 100% { transform: none; opacity: 0.35; } 30% { transform: translateY(-0.35em); opacity: 1; } }
+/* Ladebalken: fließender Verlauf, wandernde Streifen, ein Glanz läuft durch die ganze Bahn (auch wenn es mal hängt), Glühkopf mit Funken */
+.ki-balken {
+  position: relative; width: min(80cqw, 90mm); height: 3mm; border-radius: 999px;
+  background: color-mix(in srgb, #7c3aed 11%, #fff); box-shadow: inset 0 0.3mm 0.6mm rgb(76 29 149 / 0.15);
+}
+.ki-balken::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%) -150% 0 / 60% 100% no-repeat;
+  animation: ki-glanz 2.2s ease-in-out infinite; mix-blend-mode: soft-light; z-index: 2;
+}
+.ki-balken-fuell {
+  position: absolute; inset: 0 auto 0 0; width: max(3mm, calc(var(--a) * 100%)); border-radius: inherit; overflow: hidden;
+  background: linear-gradient(90deg, #7c3aed, #c026d3, #db2777, #f97316, #db2777, #7c3aed) 0 0 / 300% 100%;
+  animation: ki-fluss 3s linear infinite; transition: width 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+  box-shadow: 0 0 2.5mm rgb(219 39 119 / 0.45), 0 0 0.8mm rgb(124 58 237 / 0.5);
+}
+.ki-balken-fuell::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.28) 0 1mm, transparent 1mm 2.2mm);
+  animation: ki-streifen 0.8s linear infinite;
+}
+.ki-balken-kopf { position: absolute; top: 50%; left: max(3mm, calc(var(--a) * 100%)); width: 0; height: 0; transition: left 0.6s cubic-bezier(0.25, 1, 0.5, 1); z-index: 3; }
+.ki-balken-kopf::before {
+  content: ""; position: absolute; left: -2.6mm; top: -2.6mm; width: 5.2mm; height: 5.2mm; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 18%, rgb(251 146 60 / 0.9) 30%, rgb(219 39 119 / 0.35) 55%, transparent 70%);
+  animation: ki-gluehen 1.1s ease-in-out infinite;
+}
+.ki-balken-kopf i {
+  position: absolute; left: -0.4mm; top: -0.4mm; width: 0.8mm; height: 0.8mm; border-radius: 50%; background: #fb923c; opacity: 0;
+  animation: ki-funke 1.3s ease-out infinite;
+}
+.ki-balken-kopf i:nth-child(1) { --fx: -3.5mm; --fy: -3mm; animation-delay: 0s; }
+.ki-balken-kopf i:nth-child(2) { --fx: -5mm; --fy: 2.5mm; animation-delay: 0.25s; background: #f472b6; }
+.ki-balken-kopf i:nth-child(3) { --fx: -2.5mm; --fy: 3.5mm; animation-delay: 0.5s; }
+.ki-balken-kopf i:nth-child(4) { --fx: -6mm; --fy: -1.5mm; animation-delay: 0.75s; background: #a78bfa; }
+.ki-balken-kopf i:nth-child(5) { --fx: -4mm; --fy: -4mm; animation-delay: 1s; background: #f472b6; }
+@keyframes ki-fluss { to { background-position: 300% 0; } }
+@keyframes ki-streifen { to { background-position: 3.11mm 0; } }
+@keyframes ki-glanz { 0% { background-position: -150% 0; } 70%, 100% { background-position: 250% 0; } }
+@keyframes ki-gluehen { 50% { transform: scale(1.35); opacity: 0.75; } }
+@keyframes ki-funke { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(0.3); } }
+.is-wartet .ki-balken-fuell, .is-wartet .ki-balken-kopf { opacity: 0; }
+.is-wartet .ki-balken { animation: ki-puls 1.6s ease-in-out infinite; }
+.ki-phase { display: inline-flex; gap: 1.5mm; align-items: baseline; font: 600 3mm/1.2 system-ui, sans-serif; color: #6b21a8; }
+.ki-phase b { font-weight: 800; color: #db2777; }
 .is-wartet .ki-phase { color: #71717a; }
 @keyframes ki-puls { 50% { opacity: 0.45; } }
 .ki-x {
@@ -2436,7 +2534,10 @@ kbd {
 /* Bei 100 %: Inhalt erscheint */
 .ki-erschienen > :not(.ki-arbeit, .ki-magic, .ab-zieher, .ab-griff) { animation: ki-erscheinen 0.9s ease-out; }
 @keyframes ki-erscheinen { from { opacity: 0; filter: blur(4px); transform: scale(0.985); } }
-@media (prefers-reduced-motion: reduce) { .ki-erschienen > *, .is-wartet .ki-kreis { animation: none !important; } .ki-fuell { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ki-erschienen > *, .ki-arbeit *, .ki-arbeit *::before, .ki-arbeit *::after { animation: none !important; transition: none !important; }
+  .ki-wort.is-geht { display: none; }
+}
 @media print { .ki-arbeit, .ki-magic { display: none !important; } }
 
 /* ============================================================
@@ -2553,7 +2654,7 @@ kbd {
    Lösung: am Bildschirm blass, gedruckt nur mit „Lösung“ (rot) */
 .ab-textblock.has-sf > .ab-text { flex: 0 1 auto; }
 .ab-schreibfeld { position: relative; flex: 1 1 0; min-height: calc(var(--sf-z, 8.5mm) + 1.5mm); overflow: hidden; }
-.ab-block[class*="art-"] .ab-schreibfeld { margin: 0.3mm 1.2mm 1.2mm; border-radius: 1.2mm; background: #fff; }
+.ab-block[class*="art-"] .ab-schreibfeld { margin: 0.3mm 2.2mm 1.6mm; border-radius: 1.2mm; background: #fff; }
 .sf-papier, .sf-papier svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
 .sf-papier path { fill: none; stroke: #a9a9b0; stroke-width: 0.25; }
 .sf-kaestchen .sf-papier path { stroke: #c4c4ca; stroke-width: 0.15; }
@@ -2631,6 +2732,61 @@ kbd {
 .app-hinweis-text { display: grid; gap: 4px; font-size: .92em; }
 .app-hinweis-knoepfe { display: flex; gap: 8px; margin-top: 4px; }
 @media print { .app-hinweis { display: none !important; } }
+
+/* ---------- Richtig/Falsch, Reihenfolge, Begriffe erklären (aufgaben.js) ---------- */
+.typ-rf, .typ-reihe, .typ-erklaeren { box-shadow: inset 0 0 0 0.3mm #ececf0; }
+.ab-aufgabe > .ab-af { flex: 1 1 0; min-height: 0; height: auto; }
+.ab-af { height: 100%; display: flex; flex-direction: column; padding: 1.6mm 2.2mm 2mm; overflow: hidden; --af-fs: 10pt; font-size: var(--af-fs); line-height: 1.3; color: #1d1d1f; }
+.ab-af > .ab-qr-leer { flex: 1; }
+.af-inhalt { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+/* Richtig/Falsch: Tabelle Nr | Aussage | richtig | falsch */
+.rf-kopf, .rf-zeile { display: grid; grid-template-columns: 5mm minmax(0, 1fr) 13mm 13mm; column-gap: 1.5mm; align-items: center; }
+.rf-kopf { flex: none; padding-bottom: 0.6mm; font-size: 8pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; text-align: center; color: color-mix(in srgb, var(--k, var(--ab-tief)) 80%, #000); }
+.rf-liste { flex: 1 1 0; min-height: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-rows: repeat(var(--n), minmax(min-content, 11mm)); align-content: start; }
+.rf-zeile { align-content: center; padding: 0.8mm 0; border-top: 0.25mm solid color-mix(in srgb, var(--k-ink, var(--ab-mid)) 25%, #fff); }
+.rf-nr { align-self: start; font-weight: 700; color: color-mix(in srgb, var(--k, var(--ab-tief)) 80%, #000); }
+.rf-text { overflow-wrap: break-word; hyphens: auto; }
+.rf-box { position: relative; justify-self: center; width: 4mm; height: 4mm; border: 0.35mm solid #1d1d1f; border-radius: 0.6mm; background: #fff; }
+.rf-ber { grid-column: 2 / -1; height: 6.2mm; border-bottom: 0.3mm solid #b8b8be; font-size: 9.5pt; line-height: 1.2; display: flex; align-items: flex-end; padding-bottom: 0.6mm; color: transparent; }
+.mit-loesung .rf-ber { color: var(--ab-loesung); }
+:is(.mit-loesung .rf-zeile.is-r .rf-box.is-r, .mit-loesung .rf-zeile.is-f .rf-box.is-f)::before,
+:is(.mit-loesung .rf-zeile.is-r .rf-box.is-r, .mit-loesung .rf-zeile.is-f .rf-box.is-f)::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 0.6mm; height: 5mm; border-radius: 0.3mm; background: var(--ab-loesung); transform: translate(-50%, -50%) rotate(45deg);
+}
+:is(.mit-loesung .rf-zeile.is-r .rf-box.is-r, .mit-loesung .rf-zeile.is-f .rf-box.is-f)::after { transform: translate(-50%, -50%) rotate(-45deg); }
+/* Reihenfolge: Kästchen für die Ziffer + Schritt im Balken */
+.rh-liste { flex: 1 1 0; min-height: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-template-rows: repeat(var(--n), minmax(0, 8.6mm)); align-content: start; }
+.rh-zeile { align-self: center; display: flex; align-items: center; gap: 2mm; min-width: 0; height: min(6.4mm, calc(100% - 1mm)); padding: 0 2mm 0 0; border: 0.35mm solid var(--ab-mid); border-radius: 1.6mm; background: #fff; }
+.ab-aufgabe .rh-zeile { border-color: color-mix(in srgb, var(--k-ink, var(--k)) 45%, #fff); }
+.rh-box { flex: none; display: grid; place-items: center; width: 6.4mm; align-self: stretch; border-right: 0.3mm solid inherit; border-right-color: inherit; background: color-mix(in srgb, var(--k, var(--ab-accent)) 7%, #fff); border-radius: 1.4mm 0 0 1.4mm; }
+.rh-box b { font-size: 11pt; font-weight: 700; color: transparent; }
+.mit-loesung .rh-box b { color: var(--ab-loesung); }
+.rh-text { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Begriffe erklären: Begriff, darunter Linien (Abstand wie im Schreibfeld); Musterlösung rot auf den Linien */
+.is-erklaeren .af-inhalt { gap: 1.5mm; }
+.erk-item { flex: var(--zn) 1 0; min-height: calc(4.6mm + 2 * 8.5mm); display: flex; flex-direction: column; overflow: hidden; }
+.erk-begriff { flex: none; line-height: 1.3; }
+.erk-begriff b { font-weight: 700; }
+.erk-linien {
+  flex: 1 1 0; min-height: 0; margin-top: 0.5mm; padding: 0 1.2mm; line-height: 8.5mm; border-radius: 1.2mm;
+  background: linear-gradient(to bottom, transparent calc(8.5mm - 0.3mm), #c4c4ca calc(8.5mm - 0.3mm)) 0 0 / 100% 8.5mm repeat-y, #fff;
+}
+.erk-loes { display: block; padding-top: 1.6mm; line-height: 8.5mm; font-size: 10.5pt; color: var(--ab-loesung); opacity: 0.35; }
+.mit-loesung .erk-loes { opacity: 1; }
+@media print { .ab-seiten:not(.mit-loesung) :is(.erk-loes, .rf-ber) { visibility: hidden; } }
+/* Dialog Richtig/Falsch: Aussage | falsch? | Berichtigung | × */
+.rt-zeilen.is-rf { grid-template-columns: minmax(0, 1.6fr) auto minmax(0, 1fr) auto; }
+.rt-falsch { width: 18px; height: 18px; justify-self: center; accent-color: #c3262e; cursor: pointer; }
+.rt-tipp { margin: 0 0 8px; }
+
+/* ---------- Klassenarbeit: Punkte ---------- */
+.ab-punkte { margin-left: auto; display: inline-flex; align-items: baseline; gap: 1mm; white-space: nowrap; font-weight: 700; }
+.ab-punkte i { display: inline-block; width: 7mm; border-bottom: 0.3mm solid currentColor; }
+.ab-linie.is-kurz { width: 14mm; }
+.tb-punkte { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--color-text-muted, #666); }
+.tb-punkte .input { width: 46px; height: 26px; padding: 0 6px; text-align: right; }
+.tb-punkte-an { white-space: nowrap; }
+.tb-punkte-an[aria-pressed="true"] { background: #e8f0fb; border-color: #b4c8ea; color: #1f5fae; }
 /* ============================================================
    KAUZ – Einführung mit dem Kauz (src/tour.js), Update-Hinweis, „Was ist neu?“
    ============================================================ */
@@ -2770,6 +2926,10 @@ kbd {
         <symbol id="i-zuordnung" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="6" height="5" rx="1.2"/><rect x="2" y="15.5" width="6" height="5" rx="1.2"/><rect x="16" y="3.5" width="6" height="5" rx="1.2"/><rect x="16" y="15.5" width="6" height="5" rx="1.2"/><path d="M8 6l8 12M8 18 16 6"/></symbol>
         <symbol id="i-kreuz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 3h6v6H3zM9 3h6v6H9zM9 9h6v6H9zM9 15h6v6H9zM15 9h6v6h-6z"/></symbol>
         <symbol id="i-suchsel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 9h5M8 12h3"/></symbol>
+        <symbol id="i-mc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><path d="M3.4 10.4l3.2 3.2M6.6 10.4l-3.2 3.2M11 6h10M11 12h8M11 18h10"/></symbol>
+        <symbol id="i-rf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h9M2 12h9M2 18h9"/><rect x="14" y="3.5" width="4" height="5" rx="1"/><rect x="14" y="15.5" width="4" height="5" rx="1"/><path d="M20 5l1.5 1.5M21.5 5 20 6.5" stroke-width="1.6"/><path d="M14.6 9.8 16 11.5l2.4-3"/></symbol>
+        <symbol id="i-reihe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="5" height="5" rx="1"/><rect x="2" y="16" width="5" height="5" rx="1"/><path d="M10 5.5h11M10 18.5h11M4.5 10v4m-1.5-1.5 1.5 1.5 1.5-1.5"/></symbol>
+        <symbol id="i-erklaeren" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7M3 9h18M3 13h18M3 17h18M3 21h12"/></symbol>
         <symbol id="i-mischen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
         <symbol id="i-auge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
         <symbol id="i-datei" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17.5h5"/></symbol>
@@ -3426,6 +3586,22 @@ kbd {
                     <span class="tb-zahl tabular" x-text="zuInfo(m.b)"></span>
                   </span>
                 </template>
+                <template x-if="istAf(m.b)">
+                  <span class="tb-gruppe">
+                    <button type="button" class="tb-btn" @click="woerterOeffnen(m.s, m.b)" title="Bearbeiten"><svg class="icon-sm"><use href="#i-edit" /></svg></button>
+                    <button type="button" class="tb-btn" x-show="m.b.typ === 'reihe'" @click="m.b.seed = (m.b.seed || 0) + 1" title="Neu mischen"><svg class="icon-sm"><use href="#i-mischen" /></svg></button>
+                    <button type="button" class="tb-btn tb-text-btn" x-show="m.b.typ === 'rf'" :aria-pressed="!!m.b.berichtigen" @click="m.b.berichtigen = !m.b.berichtigen" title="Unter jeder Aussage eine Linie: falsche Aussagen berichtigen">Berichtigen</button>
+                    <span class="tb-zahl tabular" x-show="!afLeer(m.b)" :class="{ 'is-warn': !!afVoll[m.b.id] }" x-text="afInfo(m.b)"></span>
+                  </span>
+                </template>
+                <template x-if="m.b.typ === 'mc'">
+                  <span class="tb-gruppe">
+                    <button type="button" class="tb-btn" @click="mcOeffnen(m.s, m.b)" title="Frage und Antworten bearbeiten"><svg class="icon-sm"><use href="#i-edit" /></svg></button>
+                    <button type="button" class="tb-btn tb-text-btn" :aria-pressed="!!m.b.mischen" @click="mcMischen(m.b)" title="Zufallsmodus: Antworten in gemischter Reihenfolge">Zufall</button>
+                    <button type="button" class="tb-btn" x-show="m.b.mischen" @click="m.b.seed = (m.b.seed || 0) + 1" title="Neu mischen"><svg class="icon-sm"><use href="#i-mischen" /></svg></button>
+                    <span class="tb-zahl tabular" x-show="!mcLeer(m.b)" :class="{ 'is-warn': mcWarn(m.b) }" :title="mcInfoTitel(m.b)" x-text="mcInfo(m.b)"></span>
+                  </span>
+                </template>
                 <template x-if="m.b.typ === 'kreuzwort' || m.b.typ === 'suchsel'">
                   <span class="tb-gruppe">
                     <button type="button" class="tb-btn" @click="woerterOeffnen(m.s, m.b)" title="Wörter bearbeiten"><svg class="icon-sm"><use href="#i-edit" /></svg></button>
@@ -3448,9 +3624,15 @@ kbd {
                       x-text="rtPlatziert(m.b) + ' / ' + rtGesamt(m.b) + ' Wörter'"></span>
                   </span>
                 </template>
-                <button type="button" class="tb-btn tb-text-btn" :aria-pressed="m.b.w === 1 && m.b.h === 1" @click="groesseSetzen(m.s, m.b, 1, 1)" title="Baustein-Größe 1 × 1">1×1</button>
-                <button type="button" class="tb-btn tb-text-btn" :aria-pressed="m.b.w === 2 && m.b.h === 2" :disabled="!frei(m.s, { x: m.b.x, y: m.b.y, w: 2, h: 2 }, m.b.id)" @click="groesseSetzen(m.s, m.b, 2, 2)" title="Baustein-Größe 2 × 2">2×2</button>
+                <template x-for="g in schnellGroessen(m.s, m.b)" :key="g.w + 'x' + g.h">
+                  <button type="button" class="tb-btn tb-text-btn" :aria-pressed="m.b.w === g.w && m.b.h === g.h" :disabled="!frei(m.s, { x: m.b.x, y: m.b.y, w: g.w, h: g.h }, m.b.id, true)" @click="groesseSetzen(m.s, m.b, g.w, g.h)" :title="'Baustein-Größe ' + g.w + ' × ' + g.h" x-text="g.w + '×' + g.h"></button>
+                </template>
                 <button type="button" class="tb-btn tb-text-btn" x-show="m.b.fit" @click="ulFitWeg(m.b)" :title="'Schrift wurde auf ' + Math.round((m.b.fit || 1) * 100) + ' % verkleinert, damit der Text passt. Klicken: wieder 100 %'" x-text="'A ' + Math.round((m.b.fit || 1) * 100) + ' %'"></button>
+                <template x-if="dok.punkte && istAufgabe(m.b)">
+                  <label class="tb-punkte" title="Punkte für diese Aufgabe (leer = Vorschlag von KAUZ)"><span>Punkte</span>
+                    <input class="input tabular" inputmode="decimal" :value="typeof m.b.punkte === 'number' ? punkteZahl(m.b.punkte) : ''" :placeholder="punkteZahl(afPunkteAuto(m.b))" @change="punkteSetzen(m.b, $event.target.value)" @keydown.enter="$el.blur()" />
+                  </label>
+                </template>
                 <button type="button" class="tb-btn" x-show="kannZerlegen(m.b)" @click="zerlegen(m.s, m.b)" title="Wieder in einzelne Felder zerlegen"><svg class="icon-sm"><use href="#i-split" /></svg></button>
                 <button type="button" class="tb-btn is-weg" @click="loescheBlock(m.s, m.b)" title="Baustein löschen (Entf)"><svg class="icon-sm"><use href="#i-trash" /></svg></button>
               </div>
@@ -3467,6 +3649,7 @@ kbd {
 
             <!-- Zoom (rechts, wie die Zoom-Steuerung in Word) -->
             <div class="tb-zoom">
+              <button type="button" class="tb-btn tb-text-btn tb-punkte-an" :aria-pressed="!!dok.punkte" @click="punkteUmschalten()" :title="dok.punkte ? 'Klassenarbeit: Punkte an jeder Aufgabe, Summe ' + punkteZahl(punkteGesamt()) + ' P – ausschalten' : 'Klassenarbeit: Punkte an jeder Aufgabe und „Punkte: ___ / n“ im Fuß'">Punkte<span class="tabular" x-show="dok.punkte" x-text="' · ' + punkteZahl(punkteGesamt())"></span></button>
               <button type="button" class="tb-btn tb-text-btn tb-loesung" :aria-pressed="!!ui.loesung" @click="ui.loesung = !ui.loesung" title="Lösungen zeigen (auch im Druck)"><svg class="icon-sm"><use href="#i-auge" /></svg> Lösung</button>
               <span class="tb-trenner"></span>
               <button type="button" class="tb-btn" @click="zoomSchritt(-0.1)" title="Verkleinern" aria-label="Verkleinern"><svg class="icon-sm"><use href="#i-minus" /></svg></button>
@@ -3514,7 +3697,7 @@ kbd {
                         @dragover="quelleUeberBlock($event, b)" @dragleave="if (quelleZiel === b.id && !$el.contains($event.relatedTarget)) quelleZiel = null" @drop="quelleAufBlock($event, b)">
                         <template x-if="b.typ === 'text'">
                           <div class="ab-textblock" :class="{ 'is-lt': !!b.lt, 'zeige-anfang': !!b.lt && !!b.ltAnfang, 'has-sf': !!b.sf }">
-                            <div class="ab-kasten-kopf" x-show="b.art && !b.ohneKopf"><svg aria-hidden="true"><use :href="artIcon(b)" /></svg><span x-text="artLabel(b)"></span></div>
+                            <div class="ab-kasten-kopf" x-show="b.art && !b.ohneKopf"><svg aria-hidden="true"><use :href="artIcon(b)" /></svg><span x-text="artLabel(b)"></span><span class="ab-punkte" x-show="dok.punkte && istAufgabe(b)" x-html="punkteHtml(b)"></span></div>
                             <div class="ab-text" :contenteditable="kiJobVon(b.id) ? 'false' : 'true'" :data-ph="textPh(b)" :style="{ '--fit': b.fit || 1 }" x-effect="textSync($el, b); ulPlanen($el, b, b.w, b.h, b.fit, profil.schrift, dok.seiten.length, b.art, b.ohneKopf, b.lt, b.ltSpeicher, b.lt && b.ltSpeicher && ltSpeicher(b).join(), b.sf, b.sfAbstand, b.sfGeruest)" @input="fmEingabe($el, b)" @blur="$el.scrollTop = 0; textSpeichern($el, b)" @keydown="fmTaste($event)" @paste.stop="fmEinfuegen($event, b)" @dblclick="ltDoppelklick($event, b)"></div>
                             <div class="ab-wortspeicher" x-show="b.lt && b.ltSpeicher && ltWoerter(b).length">
                               <template x-for="w in ltSpeicher(b)" :key="w"><span x-text="w"></span></template>
@@ -3546,8 +3729,8 @@ kbd {
                         </template>
                         <template x-if="istRaetsel(b)">
                           <div class="ab-aufgabe">
-                            <div class="ab-kasten-kopf"><svg aria-hidden="true"><use href="#i-aufgabe" /></svg><span x-text="artLabel(b)"></span></div>
-                            <p class="ab-auftrag" x-show="!(b.typ === 'zuordnung' ? zuLeer(b) : rtLeer(b))" @dblclick="feldBearbeiten('auftrag', b.id, 'auftrag')" title="Doppelklick: Arbeitsauftrag bearbeiten">
+                            <div class="ab-kasten-kopf"><svg aria-hidden="true"><use href="#i-aufgabe" /></svg><span x-text="artLabel(b)"></span><small class="mc-kopf" x-show="b.typ === 'mc' && !dok.punkte">nur ein Kreuz richtig</small><span class="ab-punkte" x-show="dok.punkte && istAufgabe(b)" x-html="punkteHtml(b)"></span></div>
+                            <p class="ab-auftrag" x-show="b.typ !== 'mc' && !aufgabeLeer(b)" @dblclick="feldBearbeiten('auftrag', b.id, 'auftrag')" title="Doppelklick: Arbeitsauftrag bearbeiten">
                               <span x-show="!feldHier('auftrag', b.id, 'auftrag')" x-text="auftragText(b)"></span>
                               <template x-for="fe in (feldHier('auftrag', b.id, 'auftrag') ? [feldEdit] : [])" :key="fe.key">
                                 <input class="ab-feld-edit ab-auftrag-edit" x-model="fe.wert" :placeholder="auftragAuto(b)" @keydown="feldTaste($event)" @blur="feldSpeichern()" @pointerdown.stop @dblclick.stop x-init="$nextTick(() => { $el.focus(); $el.select(); })" />
@@ -3560,6 +3743,29 @@ kbd {
                             </template>
                             <div class="zu-titel" x-show="!zuLeer(b) && (b.titelL || b.titelR)"><span x-text="b.titelL || ''"></span><span x-text="b.titelR || ''"></span></div>
                             <div class="zu-flaeche" x-show="!zuLeer(b)" x-html="zuHtml(b)"></div>
+                          </div>
+                        </template>
+                        <template x-if="istAf(b)">
+                          <div class="ab-af" :class="'is-' + b.typ + (b.berichtigen ? ' mit-ber' : '')" x-effect="afMessen($el, b)" @dblclick="woerterOeffnen(s, b)">
+                            <template x-if="afLeer(b)">
+                              <button type="button" class="ab-qr-leer" @click="woerterOeffnen(s, b)"><svg class="icon"><use :href="'#i-' + b.typ" /></svg><span x-text="{ rf: 'Aussagen eingeben', reihe: 'Schritte eingeben', erklaeren: 'Begriffe eingeben' }[b.typ]"></span></button>
+                            </template>
+                            <template x-if="!afLeer(b)">
+                              <div class="af-inhalt" x-html="b.typ === 'rf' ? rfHtml(b) : b.typ === 'reihe' ? reiheHtml(b) : erkHtml(b)"></div>
+                            </template>
+                          </div>
+                        </template>
+                        <template x-if="b.typ === 'mc'">
+                          <div class="ab-mc" :class="{ 'is-breit': b.w >= 2 }" :style="mcStil(b)" x-effect="mcMessen($el, b)" @dblclick="mcOeffnen(s, b)">
+                            <template x-if="mcLeer(b)">
+                              <button type="button" class="ab-qr-leer" @click="mcOeffnen(s, b)"><svg class="icon"><use href="#i-mc" /></svg><span>Frage eingeben</span></button>
+                            </template>
+                            <p class="mc-frage" x-show="!mcLeer(b)" x-text="b.frage"></p>
+                            <ol class="mc-antworten" x-show="!mcLeer(b)">
+                              <template x-for="a in mcReihe(b)" :key="a.i">
+                                <li class="mc-antwort" :class="{ 'is-richtig': a.i === (b.richtig || 0) }"><span class="mc-kreis" aria-hidden="true"></span><span class="mc-text" x-text="a.t"></span></li>
+                              </template>
+                            </ol>
                           </div>
                         </template>
                         <template x-if="b.typ === 'kreuzwort' || b.typ === 'suchsel'">
@@ -3622,7 +3828,7 @@ kbd {
                         </template>
                         <template x-if="b.typ === 'bild'">
                           <div class="ab-bild" :class="{ 'is-aufgabe': istAufgabe(b) }" @dragover="bdUeberBlock($event, b)" @drop="bdAufBlock($event, s, b)">
-                            <div class="ab-kasten-kopf" x-show="istAufgabe(b)"><svg aria-hidden="true"><use href="#i-aufgabe" /></svg><span x-text="artLabel(b)"></span></div>
+                            <div class="ab-kasten-kopf" x-show="istAufgabe(b)"><svg aria-hidden="true"><use href="#i-aufgabe" /></svg><span x-text="artLabel(b)"></span><span class="ab-punkte" x-show="dok.punkte && istAufgabe(b)" x-html="punkteHtml(b)"></span></div>
                             <p class="ab-auftrag" x-show="istAufgabe(b)" @dblclick="feldBearbeiten('auftrag', b.id, 'auftrag')" title="Doppelklick: Arbeitsauftrag bearbeiten">
                               <span x-show="!feldHier('auftrag', b.id, 'auftrag')" x-text="auftragText(b)"></span>
                               <template x-for="fe in (feldHier('auftrag', b.id, 'auftrag') ? [feldEdit] : [])" :key="fe.key">
@@ -3663,11 +3869,16 @@ kbd {
                         <button type="button" class="ki-magic" x-show="kiAn && kiTyp(b) && istLeer(b) && !kiJobVon(b.id)" x-cloak @pointerdown.stop @click.stop="karteAuf(s, b)" title="Quelle und Wunsch festlegen, dann mit KI füllen"><svg aria-hidden="true"><use href="#i-wand" /></svg> KI füllen</button>
                         <template x-for="j in kiJobListe(b)" :key="j.id">
                           <div class="ki-arbeit" :class="'is-' + j.phase" @pointerdown.stop @dblclick.stop>
-                            <div class="ki-kreis" role="progressbar" aria-label="KI füllt den Baustein" :aria-valuenow="Math.round(j.anteil * 100)" aria-valuemin="0" aria-valuemax="100">
-                              <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="ki-bahn" cx="20" cy="20" r="17" pathLength="100" /><circle class="ki-fuell" cx="20" cy="20" r="17" pathLength="100" :style="{ strokeDashoffset: 100 - j.anteil * 100 }" /></svg>
-                              <span class="ki-zahl tabular" x-text="j.phase === 'wartet' ? '' : Math.round(j.anteil * 100) + ' %'"></span>
+                            <div class="ki-wortbuehne" aria-hidden="true">
+                              <template x-for="w in (j.alt ? [j.alt] : [])" :key="'a' + j.wechsel"><span class="ki-wort is-geht" :style="{ '--n': w.length + 2 }" x-html="kiWortHtml(w)"></span></template>
+                              <template x-for="w in (j.wort ? [j.wort] : [])" :key="'n' + j.wechsel"><span class="ki-wort is-kommt" :style="{ '--n': w.length + 2 }" x-html="kiWortHtml(w)"></span></template>
+                              <span class="ki-wort is-warten" x-show="!j.wort">Bitte warten</span>
                             </div>
-                            <span class="ki-phase" x-text="kiPhaseText(j)"></span>
+                            <div class="ki-balken" role="progressbar" aria-label="KI füllt den Baustein" :aria-valuenow="Math.round(j.anteil * 100)" aria-valuemin="0" aria-valuemax="100" :style="{ '--a': j.anteil }">
+                              <div class="ki-balken-fuell"></div>
+                              <div class="ki-balken-kopf"><i></i><i></i><i></i><i></i><i></i></div>
+                            </div>
+                            <span class="ki-phase"><span x-text="kiPhaseText(j)"></span><b class="tabular" x-show="j.phase !== 'wartet'" x-text="Math.round(j.anteil * 100) + ' %'"></b></span>
                             <button type="button" class="ki-x" @click.stop="kiAbbrechen(j.id)" title="Abbrechen" aria-label="KI abbrechen"><svg aria-hidden="true"><use href="#i-x" /></svg></button>
                           </div>
                         </template>
@@ -3731,7 +3942,7 @@ kbd {
                       </div>
                       <label class="bs-karte-zeile">
                         <span class="bs-karte-label">Wunsch an die KI <span class="bs-karte-opt">optional</span></span>
-                        <textarea rows="2" x-model="kb.kiWunsch" :placeholder="kb.typ === 'text' ? 'z. B. nur auf Expositionsklassen eingehen' : 'z. B. nur Begriffe zur Bewehrung'"
+                        <textarea rows="2" x-model="kb.kiWunsch" :placeholder="kb.typ === 'text' ? 'z. B. nur auf Expositionsklassen eingehen' : kb.typ === 'mc' ? 'z. B. Rechenaufgabe zur Druckfestigkeit' : kb.typ === 'rf' ? 'z. B. schwierig, mit Zahlenwerten' : kb.typ === 'reihe' ? 'z. B. Ablauf beim Betonieren' : kb.typ === 'erklaeren' ? 'z. B. Begriffe zur Hydratation' : 'z. B. nur Begriffe zur Bewehrung'"
                           @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); if (!kiGrund(kb, true)) karteFuellen(kb); }"></textarea>
                       </label>
                       <p class="bs-karte-grund" x-show="kiGrund(kb, true)" x-text="kiGrund(kb, true)"></p>
@@ -4149,10 +4360,14 @@ kbd {
         <div class="modal" role="dialog" aria-modal="true" aria-label="Wörter" @click.self="woerterAbbrechen()">
           <form class="sheet bs-sheet bs-sheet-breit" @submit.prevent="woerterUebernehmen()">
             <div class="sheet-head">
-              <h2 class="sheet-title" x-text="{ kreuzwort: 'Kreuzworträtsel', suchsel: 'Suchsel', zuordnung: 'Zuordnung' }[wd.typ]"></h2>
+              <h2 class="sheet-title" x-text="{ kreuzwort: 'Kreuzworträtsel', suchsel: 'Suchsel', zuordnung: 'Zuordnung', rf: 'Richtig oder falsch', reihe: 'Reihenfolge', erklaeren: 'Begriffe erklären' }[wd.typ]"></h2>
               <button type="button" class="icon-btn" aria-label="Schließen" @click="woerterAbbrechen()"><svg class="icon"><use href="#i-x" /></svg></button>
             </div>
-            <div class="rt-zeilen" :class="{ 'ohne-hinweis': wd.typ === 'suchsel', 'is-zuordnung': wd.typ === 'zuordnung' }">
+            <template x-if="wd.typ === 'reihe'">
+              <label class="mc-feld"><span class="label">Vorgang <span class="muted">– optional, steht im Arbeitsauftrag</span></span><input class="input" x-model="wd.titelL" placeholder="z. B. Herstellung von Zement" /></label>
+            </template>
+            <p class="small muted rt-tipp" x-show="wd.typ === 'reihe'">Schritte in der <b>richtigen</b> Reihenfolge eingeben – auf dem Blatt erscheinen sie gemischt.</p>
+            <div class="rt-zeilen" :class="{ 'ohne-hinweis': wd.typ === 'suchsel' || wd.typ === 'reihe', 'is-zuordnung': wd.typ === 'zuordnung', 'is-rf': wd.typ === 'rf' }">
               <template x-if="wd.typ === 'zuordnung'">
                 <div class="rt-zeile rt-ueberschrift">
                   <input class="input" x-model="wd.titelL" placeholder="Überschrift links (optional)" aria-label="Überschrift links" />
@@ -4160,20 +4375,58 @@ kbd {
                   <span></span>
                 </div>
               </template>
-              <span class="label" x-text="wd.typ === 'zuordnung' ? 'Links' : 'Wort'"></span><span class="label" x-show="wd.typ !== 'suchsel'" x-text="wd.typ === 'zuordnung' ? 'Rechts – gehört dazu' : 'Hinweis / Frage'"></span><span></span>
+              <span class="label" x-text="{ zuordnung: 'Links', rf: 'Aussage (wie sie auf dem Blatt steht)', reihe: 'Schritt', erklaeren: 'Begriff' }[wd.typ] || 'Wort'"></span><template x-if="wd.typ === 'rf'"><span class="label">falsch?</span></template><span class="label" x-show="wd.typ !== 'suchsel' && wd.typ !== 'reihe'" x-text="{ zuordnung: 'Rechts – gehört dazu', rf: 'Berichtigung (bei falschen)', erklaeren: 'Musterlösung' }[wd.typ] || 'Hinweis / Frage'"></span><span></span>
               <template x-for="(z, i) in wd.zeilen" :key="z.k">
                 <div class="rt-zeile">
-                  <input class="input" x-model="z.w" @input="woerterZeile(i)" @paste="woerterEinfuegen($event, i)" @keydown.enter.prevent="woerterWeiter($event)" :placeholder="i === 0 ? 'z. B. Zement' : wd.typ === 'zuordnung' && i === 1 ? 'leer = ohne Partner' : ''"
+                  <input class="input" x-model="z.w" @input="woerterZeile(i)" @paste="woerterEinfuegen($event, i)" @keydown.enter.prevent="woerterWeiter($event)" :placeholder="i === 0 ? ({ rf: 'z. B. Zement erhärtet auch unter Wasser.', reihe: 'z. B. Rohstoffe abbauen', erklaeren: 'z. B. Hydratation' }[wd.typ] || 'z. B. Zement') : wd.typ === 'zuordnung' && i === 1 ? 'leer = ohne Partner' : ''"
                     title="Tipp: eine ganze Liste aus Word oder Excel einfügen – je Zeile „Wort ⇥ Hinweis“ oder „Wort: Hinweis“" x-init="i === 0 && $nextTick(() => $el.focus())" />
-                  <input class="input" x-show="wd.typ !== 'suchsel'" x-model="z.h" @input="woerterZeile(i)" @keydown.enter.prevent="woerterWeiter($event)" :placeholder="i === 0 ? (wd.typ === 'zuordnung' ? 'z. B. Bindemittel' : 'z. B. Bindemittel im Beton') : wd.typ === 'zuordnung' && i === 1 ? 'leer = ohne Partner' : ''" />
+                  <template x-if="wd.typ === 'rf'"><input type="checkbox" class="rt-falsch" x-model="z.f" :aria-label="'Aussage ' + (i + 1) + ' ist falsch'" /></template>
+                  <input class="input" x-show="wd.typ !== 'suchsel' && wd.typ !== 'reihe'" :disabled="wd.typ === 'rf' && !z.f" x-model="z.h" @input="woerterZeile(i)" @keydown.enter.prevent="woerterWeiter($event)" :placeholder="wd.typ === 'rf' ? (z.f ? 'richtige Fassung' : '') : i === 0 ? ({ zuordnung: 'z. B. Bindemittel', erklaeren: 'z. B. Reaktion des Zements mit Wasser, bei der …' }[wd.typ] || 'z. B. Bindemittel im Beton') : wd.typ === 'zuordnung' && i === 1 ? 'leer = ohne Partner' : ''" />
                   <button type="button" class="icon-btn icon-btn-sm" :style="i === wd.zeilen.length - 1 && 'visibility: hidden'" @click="wd.zeilen.splice(i, 1)" aria-label="Zeile löschen"><svg class="icon-sm"><use href="#i-x" /></svg></button>
                 </div>
               </template>
             </div>
+            <label class="row small ab-check" x-show="wd.typ === 'rf'" style="margin-top: 8px"><input type="checkbox" x-model="wd.berichtigen" /> Unter jeder Aussage eine Linie zum Berichtigen</label>
             <div class="sheet-actions">
               <span class="small muted tabular" style="margin-right: auto" x-text="woerterZahlText()"></span>
               <button type="button" class="btn btn-ghost" @click="woerterAbbrechen()">Abbrechen</button>
               <button type="submit" class="btn btn-primary" :disabled="!woerterZahl()">Übernehmen</button>
+            </div>
+          </form>
+        </div>
+      </template>
+
+      <!-- Multiple Choice: Frage und Antworten (src/mc.js) -->
+      <template x-for="md in (mcDialog ? [mcDialog] : [])" :key="md.id">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="Multiple Choice" @click.self="mcAbbrechen()">
+          <form class="sheet bs-sheet bs-sheet-breit mc-sheet" @submit.prevent="mcUebernehmen()">
+            <div class="sheet-head">
+              <h2 class="sheet-title">Multiple Choice</h2>
+              <button type="button" class="icon-btn" aria-label="Schließen" @click="mcAbbrechen()"><svg class="icon"><use href="#i-x" /></svg></button>
+            </div>
+            <label class="mc-feld">
+              <span class="label">Frage</span>
+              <textarea class="input" rows="3" x-model="md.frage" @paste="mcEinfuegen($event)" placeholder="z. B. 25 N/mm² entsprechen wie viel MPa?"
+                title="Tipp: eine ganze Frage einfügen – erste Zeile Frage, darunter je Zeile eine Antwort, die richtige mit * markiert" x-init="$nextTick(() => $el.focus())"></textarea>
+            </label>
+            <span class="label">Antworten <span class="muted">– Kreis anklicken = die richtige Antwort</span></span>
+            <div class="mc-zeilen">
+              <template x-for="(z, i) in md.antworten" :key="z.k">
+                <div class="mc-zeile" :class="{ 'is-richtig': md.richtig === z.k }">
+                  <input type="radio" name="mc-richtig" :checked="md.richtig === z.k" @change="md.richtig = z.k" :aria-label="'Antwort ' + (i + 1) + ' ist richtig'" />
+                  <input class="input" x-model="z.t" :placeholder="i === 0 ? 'z. B. 25' : i === 1 ? 'z. B. 2,5 (Fehler: Komma verschoben)' : ''" @keydown.enter.prevent="$el.closest('.mc-zeile').nextElementSibling?.querySelector('.input')?.focus()" />
+                  <button type="button" class="icon-btn icon-btn-sm" :disabled="md.antworten.length <= 2" @click="mcWeg(i)" aria-label="Antwort löschen"><svg class="icon-sm"><use href="#i-x" /></svg></button>
+                </div>
+              </template>
+            </div>
+            <div class="row mc-unten">
+              <button type="button" class="btn btn-ghost btn-sm" x-show="md.antworten.length < 6" @click="mcPlus()"><svg class="icon-sm"><use href="#i-plus" /></svg> Antwort</button>
+              <label class="row small ab-check"><input type="checkbox" x-model="md.mischen" /> Zufallsmodus: Reihenfolge mischen</label>
+            </div>
+            <div class="sheet-actions">
+              <span class="small muted tabular" style="margin-right: auto" title="Jede Antwort möglichst kurz – sie steht in einer Zeile" x-text="md.antworten.filter((z) => z.t.trim()).length + ' Antworten · jede in einer Zeile'"></span>
+              <button type="button" class="btn btn-ghost" @click="mcAbbrechen()">Abbrechen</button>
+              <button type="submit" class="btn btn-primary" :disabled="!mcDialogOk()">Übernehmen</button>
             </div>
           </form>
         </div>
@@ -6600,7 +6853,7 @@ var qrcode = function() {
 }));
     </script>
     <script type="module">
-const KAUZ_VERSION = "1.2.0", KAUZ_STAND = "2026-12-16T05:35:54Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
+const KAUZ_VERSION = "1.3.0", KAUZ_STAND = "2026-12-16T13:20:45Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
 const BS_BRIDGE_SKRIPT = "// ==UserScript==\n// @name         KAUZ-Bridge (YouTube-Transkripte)\n// @namespace    kauz-arbeitsblatt\n// @version      1.0.1\n// @description  Holt f\u00fcr KAUZ Titel und Transkript von YouTube-Videos \u2013 direkt aus deinem Browser, ohne fremde Dienste. Nur lesend.\n// @author       KAUZ \u2013 Kaufis Arbeitsblatt- & Unterrichts-Zentrale\n// @match        file:///*arbeitsblattassistent*\n// @match        file:///*KAUZ*\n// @match        file:///*kauz*\n// @match        http://localhost/*\n// @match        http://127.0.0.1/*\n// @connect      www.youtube.com\n// @connect      youtube.com\n// @grant        GM_xmlhttpRequest\n// @grant        GM.xmlHttpRequest\n// @sandbox      JavaScript\n// @run-at       document-start\n// @noframes\n// ==/UserScript==\n\n/*\n * Protokoll (postMessage im selben Fenster):\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-hallo\" }                 Bridge \u2192 KAUZ  { kauz: \"bridge-da\", version }\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-yt\", id, video }         Bridge \u2192 KAUZ  { kauz: \"bridge-yt-daten\", id, titel, kanal, text, sprache, auto }\n *                                                                          | { kauz: \"bridge-yt-fehler\", id, text }\n * Weg: Video-Seite (Titel, API-Schl\u00fcssel, Untertitelspuren) \u2192 Innertube-Player als Android-App (liefert\n * Untertitel-Links ohne PO-Token) \u2192 Untertitel-XML. F\u00e4llt einer aus, wird der n\u00e4chste versucht.\n */\n(function () {\n  const VERSION = \"1.0.1\";\n  // Ohne @grant (z. B. wenn oben noch \u201e@grant none\u201c aus der Tampermonkey-Vorlage steht) gibt es keine GM-Funktionen\n  const gm = typeof GM_xmlhttpRequest === \"function\" ? GM_xmlhttpRequest : typeof GM !== \"undefined\" && typeof GM.xmlHttpRequest === \"function\" ? GM.xmlHttpRequest : null;\n  const OHNE_RECHTE = \"Tampermonkey gibt der Bridge keine Rechte (GM_xmlhttpRequest fehlt). Meist steht im Skriptkopf noch \u201e@grant none\u201c aus der Vorlage. L\u00f6sung: Bridge in Tampermonkey l\u00f6schen und \u00fcber \u201eBridge installieren\u201c in KAUZ neu installieren\";\n  const holen = (url, o = {}) =>\n    new Promise((ok, nein) => {\n      if (!gm) return nein(new Error(OHNE_RECHTE));\n      gm({\n        url, method: o.method || \"GET\", headers: o.headers, data: o.body, anonymous: !!o.anonym, timeout: 30000,\n        onload: (r) => ok({ status: r.status, text: r.responseText }),\n        onerror: () => nein(new Error(\"YouTube nicht erreichbar \u2013 Internet oder Tampermonkey-Freigabe pr\u00fcfen\")),\n        ontimeout: () => nein(new Error(\"YouTube antwortet nicht (Zeit\u00fcberschreitung)\")),\n      });\n    });\n  const lokal = location.protocol === \"file:\" || location.origin === \"null\";\n  const senden = (m) => window.postMessage(m, lokal ? \"*\" : location.origin);\n\n  // JSON-Array/Objekt ab Position i herausschneiden (Klammern z\u00e4hlen, Strings beachten)\n  function jsonAb(t, i) {\n    let tiefe = 0, inStr = false;\n    for (let k = i; k < t.length; k++) {\n      const c = t[k];\n      if (inStr) { if (c === \"\\\\\") k++; else if (c === '\"') inStr = false; continue; }\n      if (c === '\"') inStr = true;\n      else if (c === \"[\" || c === \"{\") tiefe++;\n      else if ((c === \"]\" || c === \"}\") && --tiefe === 0) return t.slice(i, k + 1);\n    }\n    return null;\n  }\n  const entities = (s) => { const d = new DOMParser().parseFromString(\"<!doctype html><body>\" + s, \"text/html\"); return d.body.textContent || \"\"; };\n  function spurenAus(json) { return json?.captions?.playerCaptionsTracklistRenderer?.captionTracks || []; }\n  function besteSpur(spuren) {\n    const rang = (s) => (s.languageCode?.startsWith(\"de\") ? 0 : s.languageCode?.startsWith(\"en\") ? 2 : 4) + (s.kind === \"asr\" ? 1 : 0);\n    return [...spuren].sort((a, b) => rang(a) - rang(b))[0];\n  }\n  function xmlZuText(xml) {\n    // srv1: <text start dur>\u2026</text>   srv3: <p t d><s>\u2026</s></p>\n    let teile = [...xml.matchAll(/<text\\b[^>]*>([\\s\\S]*?)<\\/text>/g)].map((m) => m[1]);\n    if (!teile.length) teile = [...xml.matchAll(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, \"\"));\n    // YouTube kodiert doppelt (&amp;#39;) \u2192 zweimal entschl\u00fcsseln\n    return entities(entities(teile.join(\" \").replace(/<[^>]+>/g, \"\"))).replace(/\\[(Musik|Music|Applaus|Applause)\\]/gi, \" \").replace(/\\s+/g, \" \").trim();\n  }\n\n  async function transkript(video) {\n    const fehler = [];\n    let titel = \"\", kanal = \"\", key = \"\", webSpuren = [];\n    // 1) Video-Seite (mit deinen YouTube-Cookies \u2192 keine Zustimmungsseite)\n    try {\n      const r = await holen(\"https://www.youtube.com/watch?v=\" + video + \"&hl=de\");\n      const t = r.text;\n      key = t.match(/\"INNERTUBE_API_KEY\":\"([^\"]+)\"/)?.[1] || \"\";\n      const i = t.indexOf(\"ytInitialPlayerResponse\");\n      const j = i >= 0 ? t.indexOf(\"{\", i) : -1;\n      const pr = j >= 0 ? JSON.parse(jsonAb(t, j) || \"{}\") : {};\n      titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\";\n      webSpuren = spurenAus(pr);\n      if (pr.playabilityStatus?.status && pr.playabilityStatus.status !== \"OK\" && !titel) fehler.push(\"Video nicht verf\u00fcgbar (\" + (pr.playabilityStatus.reason || pr.playabilityStatus.status) + \")\");\n    } catch (e) { fehler.push(e.message); }\n    // 2) Innertube-Player als Android-App \u2192 Untertitel-Links ohne PO-Token\n    const versuche = [];\n    try {\n      const r = await holen(\"https://www.youtube.com/youtubei/v1/player?prettyPrint=false\" + (key ? \"&key=\" + key : \"\"), {\n        method: \"POST\", anonym: true, headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ context: { client: { clientName: \"ANDROID\", clientVersion: \"20.10.38\", hl: \"de\" } }, videoId: video }),\n      });\n      const pr = JSON.parse(r.text || \"{}\");\n      if (!titel) { titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\"; }\n      const s = besteSpur(spurenAus(pr)); if (s) versuche.push(s);\n    } catch (e) { fehler.push(\"Player: \" + e.message); }\n    const w = besteSpur(webSpuren); if (w) versuche.push(w);\n    const fehlerMit = (text) => Object.assign(new Error(text), { titel, kanal });\n    if (!versuche.length) {\n      if (!webSpuren.length && !fehler.length) throw fehlerMit(\"Zu diesem Video gibt es keine Untertitel \u2013 auch keine automatischen\");\n      throw fehlerMit(fehler.join(\" \u00b7 \") || \"Keine Untertitel gefunden\");\n    }\n    // 3) Untertitel laden\n    for (const spur of versuche) {\n      try {\n        const r = await holen(spur.baseUrl.replace(/&fmt=[^&]*/, \"\"), { anonym: true });\n        const text = xmlZuText(r.text || \"\");\n        if (text) return { titel, kanal, text, sprache: spur.languageCode || \"\", auto: spur.kind === \"asr\" };\n        fehler.push(\"leere Antwort\");\n      } catch (e) { fehler.push(e.message); }\n    }\n    throw fehlerMit(\"YouTube hat das Transkript nicht herausgegeben (\" + fehler.join(\" \u00b7 \") + \")\");\n  }\n\n  window.addEventListener(\"message\", async (e) => {\n    if (e.source !== window) return;\n    const d = e.data;\n    if (d?.kauz === \"bridge-hallo\") senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n    else if (d?.kauz === \"bridge-yt\" && /^[\\w-]{11}$/.test(d.video || \"\")) {\n      if (!gm) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: OHNE_RECHTE }); return; }\n      try { senden({ kauz: \"bridge-yt-daten\", id: d.id, ...(await transkript(d.video)) }); }\n      catch (err) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: err.message, titel: err.titel || \"\", kanal: err.kanal || \"\" }); }\n    }\n  });\n  senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n})();\n";
 /* ============================================================
    KAUZ – Arbeitsblatt-Editor: Seitenlayout, Kopf/Fuß, Schul-Design
@@ -6633,6 +6886,8 @@ const AB_BUBBLES = [
   { id: "datum", label: "Datum: ___", kurz: "Datum", h: 145, hinweis: "Linie zum Ausfüllen" },
   { id: "name", label: "Name: ___", kurz: "Name", h: 95, hinweis: "Linie zum Ausfüllen" },
   { id: "seite", label: "Seite X / Y", kurz: "Seite", h: 40, hinweis: "zählt automatisch" },
+  { id: "punkte", label: "Punkte: ___ / n", kurz: "Punkte", h: 120, hinweis: "Summe der Aufgaben dieser Seite (Klassenarbeit)" },
+  { id: "pruefer", label: "Prüfer: ___", kurz: "Prüfer", h: 310, hinweis: "Linie für das Kürzel der Lehrkraft" },
 ];
 /* Schriften fürs Arbeitsblatt (Bunny Fonts: Google-Fonts-Katalog, EU-Server, ohne Tracking).
    Formelzeichen (₂ ² → ⇌ ≤ ≠ √ ∑ …) fehlen in den Web-Fassungen fast aller Schriften. Dafür springt
@@ -7012,6 +7267,8 @@ function abState() {
         case "datum": return fill("Datum");
         case "name": return fill("Name");
         case "seite": return `<span class="ab-seite">Seite ${seitenIndex + 1} / ${n}</span>`;
+        case "pruefer": return fill("Prüfer");
+        case "punkte": { const s = this.dok.seiten[seitenIndex]; return `<span class="ab-fill"><b>Punkte:</b><span class="ab-linie is-kurz"></span><b>/ ${this.punkteZahl(s ? this.punkteSeite(s) : 0)}</b></span>`; }
       }
       return "";
     },
@@ -7208,6 +7465,10 @@ const BS_TYPEN = [
   { id: "bild", label: "Bild", icon: "i-bild", h: 100, groesse: [2, 2], hinweis: "Foto, Zeichnung oder Screenshot – zuschneiden, drehen und mit Balken zum Beschriften" },
   { id: "inhalt", label: "Inhaltsverzeichnis", kurz: "Inhalt", icon: "i-inhalt", h: 30, groesse: [3, 2], hinweis: "Oberthema groß, darunter die Unterthemen der Seiten mit Seitenzahl" },
   { id: "zuordnung", label: "Zuordnung", icon: "i-zuordnung", h: 170, groesse: [2, 2], hinweis: "Begriffe links und rechts verbinden – auch ungleich viele oder ohne Partner" },
+  { id: "mc", label: "Multiple Choice", icon: "i-mc", h: 20, hinweis: "Frage mit 4 Antworten zum Ankreuzen – genau eine ist richtig; passt in ein Feld" },
+  { id: "rf", label: "Richtig/Falsch", kurz: "Richtig/Falsch", icon: "i-rf", h: 150, groesse: [3, 1], schnell: [[3, 1], [3, 2]], hinweis: "Aussagen ankreuzen: richtig oder falsch – auf Wunsch mit Linie zum Berichtigen" },
+  { id: "reihe", label: "Reihenfolge", icon: "i-reihe", h: 60, groesse: [2, 1], schnell: [[2, 1], [2, 2]], hinweis: "Arbeitsschritte in die richtige Reihenfolge nummerieren" },
+  { id: "erklaeren", label: "Begriffe erklären", kurz: "Erklären", icon: "i-erklaeren", h: 230, groesse: [2, 2], schnell: [[2, 1], [2, 2]], hinweis: "Mehrere Begriffe mit eigenen Schreiblinien und Musterlösung" },
   { id: "kreuzwort", label: "Kreuzworträtsel", kurz: "Kreuzwort", icon: "i-kreuz", h: 330, groesse: [2, 2], hinweis: "Wörter mit Hinweisen – KAUZ baut das Gitter passend zur Größe" },
   { id: "suchsel", label: "Suchsel", icon: "i-suchsel", h: 260, groesse: [2, 2], hinweis: "Wörter im Buchstabengitter verstecken" },
   { id: "qr", label: "QR-Code", icon: "i-qr", h: 150, hinweis: "Link als QR-Code mit Titel; bei YouTube kommt das Transkript in die Quellen" },
@@ -7224,7 +7485,7 @@ const BS_ARTEN = [
 ];
 // Rätsel-Bausteine sind immer Aufgaben: Kasten „Aufgabe n“ + Arbeitsauftrag, zählen mit den Text-Aufgaben durch.
 // Ein Bild wird zur Aufgabe, sobald es Balken zum Beschriften hat
-const BS_AUFGABE_TYPEN = new Set(["zuordnung", "kreuzwort", "suchsel"]);
+const BS_AUFGABE_TYPEN = new Set(["zuordnung", "mc", "rf", "reihe", "erklaeren", "kreuzwort", "suchsel"]);
 const bsIstAufgabe = (b) => BS_AUFGABE_TYPEN.has(b.typ) || (b.typ === "bild" && !!b.balken?.length) || (b.art === "aufgabe" && !b.ohneKopf);
 // Gespeichertes Dokument prüfen (kaputte Bausteine raus, alte Kasten-Namen umstellen,
 // früheres gemeinsames Unterthema auf alle Seiten verteilen)
@@ -7275,7 +7536,7 @@ const bsKurztext = (html) => ltNurText(String(html || "").replace(/<span class="
 // Leere Bausteine (Text ohne Inhalt, QR ohne Link und Titel, Rätsel ohne Wörter, Bild ohne Bild) sind nur Platzhalter –
 // außer die KI füllt sie gerade (ki.js), dann dürfen sie beim Verschieben nicht verschwinden
 const kiBelegt = new Set();
-const bsIstLeer = (b) => kiBelegt.has(b.id) ? false : b.typ === "text" ? !b.html && !b.sf : b.typ === "qr" ? !b.url && !b.titel : b.typ === "bild" ? !b.bild : b.typ === "kreuzwort" || b.typ === "suchsel" ? !b.woerter?.length : b.typ === "zuordnung" ? !b.paare?.length : false;
+const bsIstLeer = (b) => kiBelegt.has(b.id) ? false : b.typ === "text" ? !b.html && !b.sf : b.typ === "qr" ? !b.url && !b.titel : b.typ === "bild" ? !b.bild : b.typ === "kreuzwort" || b.typ === "suchsel" ? !b.woerter?.length : b.typ === "zuordnung" ? !b.paare?.length : b.typ === "mc" ? mcLeer(b) : AF_TYPEN.has(b.typ) ? afLeer(b) : false;
 
 /* ---------------- Ausweichen beim Verschieben/Vergrößern ----------------
    Liegt das Ziel r auf belegten Feldern, sucht bsPlan eine neue Anordnung der übrigen Bausteine der Seite:
@@ -7349,6 +7610,7 @@ function bsState() {
           this.markiert = [];
           if (this.qrDialog) this.qrAbbrechen();
           if (this.woerterDialog) this.woerterAbbrechen();
+          if (this.mcDialog) this.mcAbbrechen();
           if (this.quelleDialog) this.quelleSchliessen();
         }
         const t = e.target; if (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
@@ -7518,6 +7780,7 @@ function bsState() {
     karteSelbst(b) {
       const s = this.seiteVon(this.karte?.seite); this.karte = null;
       if (b.typ === "text") setTimeout(() => document.querySelector(`[data-block="${b.id}"] .ab-text`)?.focus(), 60);
+      else if (s && b.typ === "mc") this.mcOeffnen(s, b, false);
       else if (s) this.woerterOeffnen(s, b, false); // leere Bubble bleibt beim Abbrechen stehen (z. B. für die KI)
     },
     // Neue Quelle für diese Bubble: nach dem Anlegen wird sie verknüpft und die Karte kommt wieder
@@ -7544,6 +7807,10 @@ function bsState() {
       if (typ === "qr") Object.assign(b, { url: "", titel: "", titelPos: "unten" });
       if (typ === "kreuzwort" || typ === "suchsel") b.woerter = [];
       if (typ === "zuordnung") b.paare = [];
+      if (typ === "mc") Object.assign(b, { frage: "", antworten: ["", "", "", ""], richtig: 0 });
+      if (typ === "rf") b.aussagen = [];
+      if (typ === "reihe") b.schritte = [];
+      if (typ === "erklaeren") b.begriffe = [];
       if (typ === "bild") b.balken = [];
       const q = r.quelle && this.quellen.find((x) => x.id === r.quelle); // Quelle auf ein leeres Feld gezogen
       if (q && typ === "qr") Object.assign(b, { url: q.url || "", titel: (q.titel || "").slice(0, 80) });
@@ -7560,7 +7827,8 @@ function bsState() {
       }
       // Text und Rätsel: im KI-Modus die Bubble-Karte (Quelle, Wunsch, KI oder selbst), sonst gleich von Hand
       else if (this.kiAn && this.kiTyp(rb)) this.$nextTick(() => this.karteAuf(s, rb));
-      else if (typ === "kreuzwort" || typ === "suchsel" || typ === "zuordnung") this.woerterOeffnen(s, rb, true);
+      else if (typ === "kreuzwort" || typ === "suchsel" || typ === "zuordnung" || AF_TYPEN.has(typ)) this.woerterOeffnen(s, rb, true);
+      else if (typ === "mc") this.mcOeffnen(s, rb, true);
       else setTimeout(() => document.querySelector(`[data-block="${b.id}"] .ab-text`)?.focus(), 60);
       return rb;
     },
@@ -7593,7 +7861,7 @@ function bsState() {
       this.dok.seiten.forEach((s, i) => {
         const auf = [];
         for (const b of [...s.bloecke].sort((p, q) => p.y - q.y || p.x - q.x)) {
-          if (bsIstAufgabe(b)) auf.push({ id: b.id, nr: ++anr, text: b.typ === "text" ? bsKurztext(b.html) : this.auftragText(b), seite: i + 1 });
+          if (bsIstAufgabe(b)) auf.push({ id: b.id, nr: ++anr, text: b.typ === "text" ? bsKurztext(b.html) : b.typ === "mc" ? b.frage || "" : b.typ === "reihe" && b.vorgang ? "Reihenfolge: " + b.vorgang : this.auftragText(b), seite: i + 1 });
         }
         if (abIstInhalt(s)) return;
         const t = (s.unterthema || "").trim(), letzt = out.at(-1);
@@ -7671,6 +7939,11 @@ function bsState() {
       const s = this.seiteVon(g.seite);
       if (g.plan && this.freiImPlan(s, { x: g.b.x, y: g.b.y, w: g.b.w, h: g.b.h, ohne: g.b.id }, g.plan)) this.planAnwenden(s, g.plan);
       this.leereWeg(s, g.b, g.b.id);
+    },
+    // Größen-Knöpfe in der Werkzeugleiste: meist 1×1 und 2×2, breite Aufgaben ihre sinnvollen Größen (gedreht auf Querseiten)
+    schnellGroessen(s, b) {
+      const l = this.karteTyp(b).schnell || [[1, 1], [2, 2]];
+      return l.map(([w, h]) => s.quer ? [Math.min(h, 4), Math.min(w, 3)] : [w, h]).map(([w, h]) => ({ w: Math.min(w, bsSp(s)), h: Math.min(h, bsZe(s)) }));
     },
     groesseSetzen(s, b, w, h) { const r = { x: b.x, y: b.y, w, h }; if (this.frei(s, r, b.id, true)) { this.leereWeg(s, r, b.id); Object.assign(b, { w, h }); } },
 
@@ -7949,6 +8222,9 @@ const RT_AUFTRAG = {
   kreuzwort: { sie: "Lösen Sie das Kreuzworträtsel", du: "Löse das Kreuzworträtsel" },
   suchsel: { sie: "Finden Sie die {n} versteckten Begriffe", du: "Finde die {n} versteckten Begriffe" },
   bild: { sie: "Beschriften Sie die Abbildung", du: "Beschrifte die Abbildung" },
+  rf: { sie: "Kreuzen Sie an: richtig oder falsch?", du: "Kreuze an: richtig oder falsch?" },
+  reihe: { sie: "Nummerieren Sie die Arbeitsschritte in der richtigen Reihenfolge", du: "Nummeriere die Arbeitsschritte in der richtigen Reihenfolge" },
+  erklaeren: { sie: "Erklären Sie die folgenden Begriffe", du: "Erkläre die folgenden Begriffe" },
 };
 const SS_RICHTUNG_TEXT = ["waagerecht und senkrecht", "auch schräg", "auch schräg und rückwärts"];
 
@@ -8109,6 +8385,8 @@ function rtState() {
       const t = RT_AUFTRAG[b.typ]; if (!t) return "";
       let satz = t[this.profil.anrede === "du" ? "du" : "sie"], zusatz = "";
       if (b.typ === "zuordnung") { if (zuDaten(b).mehrfach) zusatz = "Mehrfachverbindungen möglich"; }
+      else if (b.typ === "rf") { if (b.berichtigen) return satz + (this.profil.anrede === "du" ? " Berichtige die falschen Aussagen." : " Berichtigen Sie die falschen Aussagen."); return satz; }
+      else if (b.typ === "reihe") { if (b.vorgang) satz = satz.replace("die Arbeitsschritte", "die Schritte „" + b.vorgang + "“"); zusatz = (b.schritte || []).length > 1 ? "1\u2060–\u2060" + b.schritte.length : ""; }
       else if (b.typ === "kreuzwort") { if ((b.woerter || []).some((x) => /ß/.test(x.w))) zusatz = "ß = SS"; }
       else if (b.typ === "suchsel") {
         const n = this.rtGesamt(b);
@@ -8134,10 +8412,14 @@ function rtState() {
 
     woerterOeffnen(s, b, neu = false) {
       if (this.kiJobVon(b.id)) return; // die KI füllt gerade
-      const zu = b.typ === "zuordnung", alt = zu ? (b.paare || []).map((p) => ({ w: p.l || "", h: p.r || "" })) : b.woerter || [];
-      this.woerterDialog = { seite: s.id, id: b.id, typ: b.typ, neu, titelL: b.titelL || "", titelR: b.titelR || "", zeilen: [...alt.map((x) => ({ k: ++rtK, w: x.w, h: x.h || "" })), { k: ++rtK, w: "", h: "" }] };
+      const alt = b.typ === "zuordnung" ? (b.paare || []).map((p) => ({ w: p.l || "", h: p.r || "" }))
+        : b.typ === "rf" ? (b.aussagen || []).map((a) => ({ w: a.t, h: a.k || "", f: !a.r }))
+        : b.typ === "reihe" ? (b.schritte || []).map((x) => ({ w: x }))
+        : b.typ === "erklaeren" ? (b.begriffe || []).map((x) => ({ w: x.w, h: x.l || "" })) : b.woerter || [];
+      this.woerterDialog = { seite: s.id, id: b.id, typ: b.typ, neu, titelL: b.titelL || b.vorgang || "", titelR: b.titelR || "", berichtigen: !!b.berichtigen,
+        zeilen: [...alt.map((x) => ({ k: ++rtK, w: x.w, h: x.h || "", f: !!x.f })), { k: ++rtK, w: "", h: "", f: false }] };
     },
-    woerterZeile(i) { const z = this.woerterDialog.zeilen; if (i === z.length - 1 && (z[i].w || z[i].h)) z.push({ k: ++rtK, w: "", h: "" }); },
+    woerterZeile(i) { const z = this.woerterDialog.zeilen; if (i === z.length - 1 && (z[i].w || z[i].h)) z.push({ k: ++rtK, w: "", h: "", f: false }); },
     // Enter springt ins nächste Feld (Wort → Hinweis → nächste Zeile)
     woerterWeiter(ev) {
       const felder = () => [...document.querySelectorAll(".rt-zeilen input")].filter((x) => x.offsetParent);
@@ -8158,7 +8440,7 @@ function rtState() {
     woerterBlock() { const d = this.woerterDialog, s = d && this.seiteVon(d.seite); return s ? { s, b: s.bloecke.find((x) => x.id === d.id) } : {}; },
     woerterAbbrechen() {
       const d = this.woerterDialog, { s, b } = this.woerterBlock(); this.woerterDialog = null;
-      if (d?.neu && b && (b.typ === "zuordnung" ? this.zuLeer(b) : this.rtLeer(b))) this.loescheBlock(s, b);
+      if (d?.neu && b && this.aufgabeLeer(b)) this.loescheBlock(s, b);
     },
     woerterUebernehmen() {
       const d = this.woerterDialog, { s, b } = this.woerterBlock(); this.woerterDialog = null;
@@ -8170,17 +8452,258 @@ function rtState() {
         if (!b.paare.length && d.neu) this.loescheBlock(s, b);
         return;
       }
-      b.woerter = d.zeilen.filter((z) => rtNorm(z.w).length >= 2).map((z) => ({ w: z.w.trim(), h: (z.h || "").trim() }));
-      if (!b.woerter.length && d.neu) this.loescheBlock(s, b);
+      const voll = d.zeilen.filter((z) => z.w.trim());
+      if (b.typ === "rf") { b.aussagen = voll.map((z) => ({ t: z.w.trim(), r: !z.f, k: z.f ? z.h.trim() : "" })); b.berichtigen = d.berichtigen; }
+      else if (b.typ === "reihe") { b.schritte = voll.map((z) => z.w.trim()); if (d.titelL.trim()) b.vorgang = d.titelL.trim(); else delete b.vorgang; }
+      else if (b.typ === "erklaeren") b.begriffe = voll.map((z) => ({ w: z.w.trim(), l: z.h.trim() }));
+      else b.woerter = d.zeilen.filter((z) => rtNorm(z.w).length >= 2).map((z) => ({ w: z.w.trim(), h: (z.h || "").trim() }));
+      if (this.aufgabeLeer(b) && d.neu) this.loescheBlock(s, b);
     },
     woerterZahl() {
       const d = this.woerterDialog, z = d?.zeilen || [];
-      return d?.typ === "zuordnung" ? z.filter((x) => x.w.trim() || x.h.trim()).length : z.filter((x) => rtNorm(x.w).length >= 2).length;
+      return d?.typ === "zuordnung" ? z.filter((x) => x.w.trim() || x.h.trim()).length : AF_TYPEN.has(d?.typ) ? z.filter((x) => x.w.trim()).length : z.filter((x) => rtNorm(x.w).length >= 2).length;
     },
     woerterZahlText() {
       const d = this.woerterDialog; if (!d) return "";
-      if (d.typ !== "zuordnung") { const n = this.woerterZahl(); return n + (n === 1 ? " Wort" : " Wörter"); }
+      const n = this.woerterZahl();
+      if (d.typ === "rf") { const f = d.zeilen.filter((x) => x.w.trim() && x.f).length; return n + (n === 1 ? " Aussage" : " Aussagen") + " · " + f + " falsch"; }
+      if (d.typ === "reihe") return n + (n === 1 ? " Schritt" : " Schritte");
+      if (d.typ === "erklaeren") return n + (n === 1 ? " Begriff" : " Begriffe");
+      if (d.typ !== "zuordnung") return n + (n === 1 ? " Wort" : " Wörter");
       return this.zuInfo({ paare: d.zeilen.map((z) => ({ l: z.w, r: z.h })) });
+    },
+  };
+}
+/* ============================================================
+   KAUZ – Multiple Choice: eine Frage, darunter 2–6 Antworten (Standard 4) mit Kreis zum Ankreuzen.
+   Gedacht für ein Feld (1 × 1). Genau eine Antwort ist richtig (b.richtig = Index in b.antworten).
+   Einheitliches Bild über viele Fragen: Die Frage hat immer gleich viele Zeilen (MC_ZEILEN), jede Antwort genau eine Zeile.
+   Passt etwas nicht, wird es leicht verkleinert (bis MC_MIN) – reicht das nicht, warnt die Werkzeugleiste.
+   Zufallsmodus (b.mischen): Antworten in gemischter Reihenfolge (Seed b.seed, „neu mischen“ zählt hoch).
+   ============================================================ */
+const MC_ZEILEN = 3, MC_MIN = 0.82, MC_MAX_ANTWORTEN = 6;
+const MC_BUCHSTABEN = "ABCDEF";
+let mcK = 0;
+// Antworten in Anzeige-Reihenfolge: [{ i (Index in b.antworten), t }]
+function mcReihe(b) {
+  const l = (b.antworten || []).map((t, i) => ({ i, t: String(t || "").trim() })).filter((x) => x.t);
+  if (!b.mischen || l.length < 2) return l;
+  const rnd = rtRng((b.seed || 0) * 7919 + 31);
+  for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+  return l;
+}
+const mcLeer = (b) => !String(b.frage || "").trim() && !(b.antworten || []).some((t) => String(t || "").trim());
+// Eingefügte Liste zerlegen: erste Zeile = Frage, weitere = Antworten (ohne „o“, „a)“, „–“ …);
+// „*“, „(richtig)“, „✓“ oder „[x]“ markiert die richtige Antwort
+function mcZerlegen(text) {
+  const z = String(text || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  if (z.length < 3) return null;
+  const frage = z[0].replace(/^\d+[.)]\s*/, "");
+  let richtig = 0;
+  const antworten = z.slice(1, 1 + MC_MAX_ANTWORTEN).map((x, i) => {
+    const mark = /^\*|\*$|\(richtig\)|✓|✔|\[x\]/i.test(x);
+    if (mark) richtig = i;
+    return x.replace(/\(richtig\)|✓|✔|\[x\]|\[ \]/gi, "").replace(/^\*|\*$/g, "").replace(/^(?:[o○◯□☐•·–—-]|[a-fA-F][.)]|\d+[.)])\s+/, "").trim();
+  });
+  return { frage, antworten, richtig };
+}
+
+function mcState() {
+  return {
+    mcDialog: null, // { seite, id, neu, frage, antworten: [{ k, t }], richtig: k, mischen }
+    mcPlatz: {},    // Block-ID → { frage: zu lang?, lang: [Buchstaben der Antworten, die nicht in eine Zeile passen] }
+
+    mcLeer(b) { return mcLeer(b); },
+    mcReihe(b) { return mcReihe(b); },
+    mcStil(b) { const n = mcReihe(b).length || 4, sp = b.w >= 2 ? 2 : 1; return { "--mc-n": Math.ceil(n / sp), "--mc-sp": sp, "--mc-zeilen": MC_ZEILEN }; },
+    mcInfo(b) {
+      const p = this.mcPlatz[b.id], n = mcReihe(b).length;
+      if (p?.frage) return "Frage zu lang";
+      if (p?.lang?.length) return (p.lang.length === 1 ? "Antwort " : "Antworten ") + p.lang.join(", ") + " zu lang";
+      return n + " Antworten";
+    },
+    mcWarn(b) { const p = this.mcPlatz[b.id]; return !!(p && (p.frage || p.lang?.length)); },
+    mcInfoTitel(b) {
+      return this.mcWarn(b) ? "Passt nicht – auch verkleinert nicht. Frage höchstens " + MC_ZEILEN + " Zeilen, jede Antwort eine Zeile: kürzen oder den Baustein breiter ziehen." : "Frage und alle Antworten passen";
+    },
+    // Messen: Frage in MC_ZEILEN Zeilen, jede Antwort in eine Zeile – sonst Schrift bis MC_MIN verkleinern
+    mcMessen(el, b) {
+      void [b.frage, (b.antworten || []).join("\n"), b.w, b.h, b.mischen, b.seed, this.profil?.schrift]; // Abhängigkeiten
+      this.$nextTick(() => requestAnimationFrame(() => {
+        if (!el.isConnected) return;
+        const passe = (e, zuGross) => {
+          e.style.removeProperty("--s");
+          if (!zuGross()) return true;
+          let lo = MC_MIN, hi = 1;
+          e.style.setProperty("--s", MC_MIN);
+          if (zuGross()) return false;
+          for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; e.style.setProperty("--s", m); if (zuGross()) hi = m; else lo = m; }
+          e.style.setProperty("--s", lo.toFixed(3));
+          return true;
+        };
+        const f = el.querySelector(".mc-frage");
+        const frageZu = !!f && !passe(f, () => f.scrollHeight > f.clientHeight + 1);
+        const lang = [];
+        el.querySelectorAll(".mc-antwort .mc-text").forEach((t, j) => { if (!passe(t, () => t.scrollWidth > t.clientWidth + 1)) lang.push(MC_BUCHSTABEN[j]); });
+        const alt = this.mcPlatz[b.id], neu = { frage: frageZu, lang };
+        if (!alt || alt.frage !== neu.frage || alt.lang.join() !== neu.lang.join()) this.mcPlatz[b.id] = neu;
+      }));
+    },
+    mcMischen(b) { b.mischen = !b.mischen; if (b.mischen) b.seed = (b.seed || 0) + 1; },
+
+    /* ---------- Dialog ---------- */
+    mcOeffnen(s, b, neu = false) {
+      if (this.kiJobVon?.(b.id)) return; // die KI füllt gerade
+      const l = (b.antworten?.length ? b.antworten : ["", "", "", ""]).map((t) => ({ k: ++mcK, t: t || "" }));
+      this.mcDialog = { seite: s.id, id: b.id, neu, frage: b.frage || "", antworten: l, richtig: l[Math.min(b.richtig || 0, l.length - 1)].k, mischen: !!b.mischen };
+    },
+    mcBlock() { const d = this.mcDialog, s = d && this.seiteVon(d.seite); return s ? { s, b: s.bloecke.find((x) => x.id === d.id) } : {}; },
+    mcPlus() { const d = this.mcDialog; if (d.antworten.length < MC_MAX_ANTWORTEN) d.antworten.push({ k: ++mcK, t: "" }); },
+    mcWeg(i) {
+      const d = this.mcDialog; if (d.antworten.length <= 2) return;
+      const [z] = d.antworten.splice(i, 1);
+      if (d.richtig === z.k) d.richtig = d.antworten[0].k;
+    },
+    // Ganze Frage aus Word/einer alten Klassenarbeit einfügen (Frage + Antworten je Zeile)
+    mcEinfuegen(ev) {
+      const m = mcZerlegen(ev.clipboardData?.getData("text/plain")); if (!m) return;
+      ev.preventDefault();
+      const d = this.mcDialog, l = m.antworten.map((t) => ({ k: ++mcK, t }));
+      while (l.length < 2) l.push({ k: ++mcK, t: "" });
+      Object.assign(d, { frage: m.frage, antworten: l, richtig: l[m.richtig]?.k ?? l[0].k });
+    },
+    mcDialogOk() { const d = this.mcDialog; return !!d && !!d.frage.trim() && d.antworten.filter((z) => z.t.trim()).length >= 2 && !!d.antworten.find((z) => z.k === d.richtig)?.t.trim(); },
+    mcAbbrechen() {
+      const d = this.mcDialog, { s, b } = this.mcBlock(); this.mcDialog = null;
+      if (d?.neu && b && mcLeer(b)) this.loescheBlock(s, b);
+    },
+    mcUebernehmen() {
+      const d = this.mcDialog, { s, b } = this.mcBlock(); if (!this.mcDialogOk()) return;
+      this.mcDialog = null; if (!b) return;
+      const l = d.antworten.filter((z) => z.t.trim());
+      Object.assign(b, { frage: d.frage.trim().replace(/\s+/g, " "), antworten: l.map((z) => z.t.trim()), richtig: Math.max(0, l.findIndex((z) => z.k === d.richtig)), mischen: d.mischen });
+      delete b.kiPruefen;
+    },
+  };
+}
+/* ============================================================
+   KAUZ – weitere Aufgaben-Bausteine und Klassenarbeits-Modus
+   – Richtig/Falsch ("rf"): Aussagen mit Kästchen „richtig“ / „falsch“, optional Linie zum Berichtigen.
+     b.aussagen: [{ t: Aussage wie gedruckt, r: stimmt?, k: Berichtigung (nur bei falschen) }], b.berichtigen
+   – Reihenfolge ("reihe"): Schritte in Kästchen nummerieren. b.schritte in richtiger Reihenfolge,
+     gezeigt gemischt (Seed b.seed, möglichst kein Schritt an seinem richtigen Platz); b.vorgang für den Arbeitsauftrag
+   – Begriffe erklären ("erklaeren"): je Begriff Schreiblinien, Musterlösung rot auf den Linien. b.begriffe: [{ w, l }]
+   – Punkte (dok.punkte): an jeder Aufgabe „___ / n P“, im Kopf/Fuß „Punkte: ___ / Summe“ und „Prüfer: ___“.
+     n kommt aus b.punkte oder wird geschätzt (afPunkteAuto).
+   ============================================================ */
+const AF_TYPEN = new Set(["rf", "reihe", "erklaeren"]);
+const AF_Z = 8.5; // Linienabstand beim Erklären (wie das Schreibfeld)
+const afLeer = (b) => b.typ === "rf" ? !b.aussagen?.length : b.typ === "reihe" ? !b.schritte?.length : b.typ === "erklaeren" ? !b.begriffe?.length : false;
+// Reihenfolge: Mischen mit Startwert, möglichst wenige Schritte an ihrem richtigen Platz (und nicht schon geordnet)
+function afReiheOrdnung(b) {
+  const n = (b.schritte || []).length, idx = [...Array(n).keys()];
+  if (n < 2) return idx;
+  const rnd = rtRng((b.seed || 0) * 7919 + 53);
+  let best = idx, bestWert = Infinity;
+  for (let v = 0; v < 60; v++) {
+    const p = [...idx];
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    // Plätze, die stimmen, und Nachbarn, die schon in richtiger Folge stehen
+    const wert = p.filter((x, i) => x === i).length * 2 + p.filter((x, i) => i && p[i - 1] === x - 1).length;
+    if (wert < bestWert) { best = p; bestWert = wert; if (!wert) break; }
+  }
+  return best;
+}
+// Richtig/Falsch aus KI-Paaren { fakt, verf }: gut ein Drittel bis zwei Drittel falsch, nie alle gleich
+function afRfVerteilen(paare) {
+  const n = paare.length, lo = Math.max(1, Math.ceil(n * 0.35)), hi = Math.max(lo, Math.min(n - 1, Math.floor(n * 0.65)));
+  const k = lo + Math.floor(Math.random() * (hi - lo + 1)), falsch = new Set();
+  while (falsch.size < Math.min(k, n - 1 || 1)) falsch.add(Math.floor(Math.random() * n));
+  return paare.map((p, i) => falsch.has(i) ? { t: p.verf, r: false, k: p.fakt } : { t: p.fakt, r: true, k: "" });
+}
+const AF_PUNKTE_SLOTS = ["fussM", "fussL", "fussR", "kopfM"];
+
+function afState() {
+  return {
+    afVoll: {}, // Block-ID → passt nicht (Inhalt ragt über den Baustein)
+
+    istAf(b) { return AF_TYPEN.has(b.typ); },
+    afLeer(b) { return afLeer(b); },
+    // gemeinsamer „leer?“-Test aller Aufgaben-Bausteine (Arbeitsauftrag erst mit Inhalt)
+    aufgabeLeer(b) { return b.typ === "zuordnung" ? this.zuLeer(b) : b.typ === "mc" ? mcLeer(b) : AF_TYPEN.has(b.typ) ? afLeer(b) : this.rtLeer(b); },
+
+    /* ---------- Darstellung ---------- */
+    rfHtml(b) {
+      const l = b.aussagen || [], ber = !!b.berichtigen;
+      return `<div class="rf-kopf"><span></span><span></span><span>richtig</span><span>falsch</span></div><ol class="rf-liste" style="--n:${l.length}">`
+        + l.map((a, i) => `<li class="rf-zeile ${a.r ? "is-r" : "is-f"}"><span class="rf-nr">${i + 1}.</span><span class="rf-text">${abEsc(a.t)}</span>`
+          + `<span class="rf-box is-r"></span><span class="rf-box is-f"></span>${ber ? `<span class="rf-ber">${a.r ? "" : abEsc(a.k || "")}</span>` : ""}</li>`).join("")
+        + "</ol>";
+    },
+    reiheHtml(b) {
+      const l = b.schritte || [];
+      return `<ol class="rh-liste" style="--n:${l.length}">` + afReiheOrdnung(b).map((i) => `<li class="rh-zeile"><span class="rh-box"><b>${i + 1}</b></span><span class="rh-text">${abEsc(l[i])}</span></li>`).join("") + "</ol>";
+    },
+    // Jeder Begriff bekommt so viele Linien, wie seine Musterlösung in Handschrift braucht (mindestens 2); der Rest wird verteilt
+    erkHtml(b) {
+      const breite = Math.max(30, b.w * 58 - 8);
+      return (b.begriffe || []).map((x, i) => {
+        const n = Math.max(2, sfZeilen(x.l || "", breite));
+        return `<div class="erk-item" style="--zn:${n}"><div class="erk-begriff">${"abcdefghij"[i] || i + 1}) <b>${abEsc(x.w)}</b></div><div class="erk-linien"><span class="erk-loes">${abEsc(x.l || "")}</span></div></div>`;
+      }).join("");
+    },
+    afInfo(b) {
+      if (this.afVoll[b.id]) return "Passt nicht – vergrößern oder kürzen";
+      if (b.typ === "rf") { const f = (b.aussagen || []).filter((a) => !a.r).length; return (b.aussagen || []).length + " Aussagen · " + f + " falsch"; }
+      if (b.typ === "reihe") return (b.schritte || []).length + " Schritte";
+      return (b.begriffe || []).length + ((b.begriffe || []).length === 1 ? " Begriff" : " Begriffe");
+    },
+    // Ragt der Inhalt über den Baustein? (nach dem Rendern messen)
+    afMessen(el, b) {
+      void [JSON.stringify(b.aussagen || b.schritte || b.begriffe || []), b.w, b.h, b.berichtigen, b.seed, this.profil?.schrift, this.auftragText(b)];
+      this.$nextTick(() => requestAnimationFrame(() => {
+        if (!el.isConnected) return;
+        const voll = el.scrollHeight > el.clientHeight + 2 || [...el.querySelectorAll(".rh-text, .erk-item")].some((x) => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 2);
+        if (!!this.afVoll[b.id] !== voll) this.afVoll[b.id] = voll;
+      }));
+    },
+
+    /* ---------- Klassenarbeit: Punkte ---------- */
+    // Vorschlag: je Kreuz/Aussage/Verbindung 1 Punkt, je erklärtem Begriff 2, Reihenfolge halb so viele wie Schritte
+    afPunkteAuto(b) {
+      switch (b.typ) {
+        case "mc": return 1;
+        case "rf": return (b.aussagen || []).length || 1;
+        case "reihe": return Math.max(1, Math.ceil((b.schritte || []).length / 2));
+        case "erklaeren": return 2 * ((b.begriffe || []).length || 1);
+        case "zuordnung": return zuDaten(b).paare || 1;
+        case "kreuzwort": case "suchsel": return Math.max(1, Math.ceil((b.woerter || []).length / 2));
+        case "bild": return (b.balken || []).length || 1;
+        default: return Math.max(2, (String(b.html || "").match(/<li\b/g) || []).length * 2);
+      }
+    },
+    punkteVon(b) { return typeof b.punkte === "number" ? b.punkte : this.afPunkteAuto(b); },
+    punkteSetzen(b, v) { const n = parseFloat(String(v).replace(",", ".")); if (Number.isFinite(n) && n >= 0) b.punkte = Math.round(n * 2) / 2; else delete b.punkte; },
+    punkteZahl(n) { return String(n).replace(".", ","); },
+    punkteHtml(b) { return `<i></i>/ ${this.punkteZahl(this.punkteVon(b))} P`; },
+    // Summe einer Seite (Fortsetzungen eines Textes zählen nicht doppelt)
+    punkteSeite(s) { return s.bloecke.filter((b) => bsIstAufgabe(b)).reduce((n, b) => n + this.punkteVon(b), 0); },
+    punkteGesamt() { return this.dok.seiten.reduce((n, s) => n + this.punkteSeite(s), 0); },
+    // Einschalten: „Punkte“ kommt in den Fuß (in die Mitte; das Datum wandert in die freie Kopfmitte) – Ausschalten stellt es zurück
+    punkteUmschalten() {
+      const sl = this.profil.slots, setze = (slot, neu) => { tausch.push({ slot, alt: sl[slot] || null, neu }); sl[slot] = neu; }, tausch = [];
+      if (!this.dok.punkte) {
+        this.dok.punkte = true;
+        if (Object.values(sl).includes("punkte")) return;
+        const frei = AF_PUNKTE_SLOTS.find((k) => !sl[k]);
+        if (frei && frei !== "kopfM") setze(frei, "punkte");
+        else { if (sl.fussM && !sl.kopfM) setze("kopfM", sl.fussM); setze("fussM", "punkte"); }
+        this.dok.punkteTausch = tausch;
+      } else {
+        this.dok.punkte = false;
+        for (const x of [...(this.dok.punkteTausch || [])].reverse()) if (sl[x.slot] === x.neu) sl[x.slot] = x.alt;
+        delete this.dok.punkteTausch;
+      }
     },
   };
 }
@@ -10449,6 +10972,7 @@ function vlState() {
       this.typWahl = null; this.karte = null; this.fmMenue = null; this.ueberlauf = {};
       if (this.qrDialog && !ids.has(this.qrDialog.id)) this.qrDialog = null;
       if (this.woerterDialog && !ids.has(this.woerterDialog.id)) this.woerterDialog = null;
+      if (this.mcDialog && !ids.has(this.mcDialog.id)) this.mcDialog = null;
       if (this.bdEdit && !ids.has(this.bdEdit.id)) this.bdEdit = null;
       if (this.imDialog?.id && !ids.has(this.imDialog.id)) this.imDialog = null;
       this.bdAlleLaden();
@@ -10464,11 +10988,33 @@ function vlState() {
    – kiGemma: Gemma 4 E4B (QAT) über wllama/WebGPU; einmal heruntergeladen, gespeichert in IndexedDB
    – kiProbe: Probebetrieb ohne Modell (index.html?ki=probe), setzt Inhalte aus der Quelle zusammen – für Tests
    ============================================================ */
-const KI_TYPEN = new Set(["text", "zuordnung", "kreuzwort", "suchsel"]); // füllbar (nicht: Inhaltsverzeichnis, QR-Code)
+const KI_TYPEN = new Set(["text", "zuordnung", "mc", "rf", "reihe", "erklaeren", "kreuzwort", "suchsel"]); // füllbar (nicht: Inhaltsverzeichnis, QR-Code)
 const KI_PHASEN = { lesen: [0, 0.3], schreiben: [0.3, 0.95], pruefen: [0.95, 1] }; // Anteil der Phasen am Kreis
 // So viel Quelltext (Zeichen, alle verknüpften Quellen zusammen) liest die KI ganz – längere Quellen werden auf
 // die zum Thema passenden Abschnitte gekürzt. Grenze: Lesefenster des Modells (n_ctx 8192 Token, s. kiGemma).
 const KI_QUELLE_MAX = 16000;
+// Kunstwörter aus dem Lehreralltag, solange die KI arbeitet (wechseln alle KI_WORT_MS, zufällig, ohne baldige Wiederholung)
+const KI_WORTE = ["Kreidestauben", "Tafelwischen", "Spickzetteln", "Hausaufgabeln", "Rotstifteln", "Klassenbuchen", "Kopiererflüstern", "Zirkelschlagen",
+  "Merksatzschmieden", "Overheadprojizieren", "Radiergummieren", "Vertretungsplanen", "Elternsprechtagen", "Kaffeeküchenphilosophieren",
+  "Pausenhofaufsichten", "Notenmitteln", "Eselsohrenglätten", "Laminieren", "Fleißkärtchenstempeln", "Stundenplantetrisen",
+  "Beamerbeschwören", "Tafelschwammauswringen", "Randbemerkeln", "Lückenstopfen", "Fachbegriffsjonglieren", "Pausenbrotschmieren",
+  "Geistesblitzableiten", "Fehlerteufeljagen", "Gedankenstricheln", "Lernzielkontrollieren", "Sitzplantüfteln", "Elternbriefformulieren",
+  "Konferenzaussitzen", "Ferientagezählen", "Klassenfahrtplanen", "Handyeinsammeln", "Gruppentischerücken", "Wandertagwetterhoffen",
+  "Zeugnissätzefeilen", "Postfachleeren"];
+const KI_WORT_MS = 3400;
+let kiWortStapel = [];
+function kiNaechstesWort() {
+  if (!kiWortStapel.length) {
+    kiWortStapel = [...KI_WORTE];
+    for (let i = kiWortStapel.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [kiWortStapel[i], kiWortStapel[j]] = [kiWortStapel[j], kiWortStapel[i]]; }
+  }
+  return kiWortStapel.pop();
+}
+// Buchstaben einzeln (springen nacheinander herein), Farbe läuft über das Wort von Violett nach Pink
+function kiWortHtml(w) {
+  const z = [...String(w || "")], n = Math.max(1, z.length - 1);
+  return z.map((c, i) => `<span style="--i:${i};--p:${Math.round((i / n) * 100)}%">${abEsc(c)}</span>`).join("") + '<span class="ki-punkte"><i>.</i><i>.</i><i>.</i></span>';
+}
 const KI_PHASE_TEXT = { wartet: "wartet", lesen: "liest die Quelle", schreiben: "schreibt", pruefen: "prüft" };
 
 const kiAbbruchFehler = () => new DOMException("Abgebrochen", "AbortError");
@@ -10550,6 +11096,22 @@ function kiProbeInhalt(a) {
       }
     }
     return { html };
+  }
+  if (a.typ === "rf") {
+    const rf = saetze.slice(0, a.kandidaten || 5).map((s) => {
+      const w = begriffe.find((x) => s.includes(x)), ander = begriffe.find((x) => x !== w && !s.includes(x));
+      return { fakt: s, verf: w && ander ? s.replace(w, ander) : s.replace(/\.$/, "") + " – verändert." };
+    });
+    return { rf };
+  }
+  if (a.typ === "reihe") return { reihe: { vorgang: begriffe[0] || "", schritte: begriffe.slice(0, a.anzahl || 5).map((w) => w + " bearbeiten") } };
+  if (a.typ === "erklaeren") return { begriffe: begriffe.slice(0, a.kandidaten || 3).map((w) => ({ w, l: kiProbeHinweis(saetze, w) || "Erklärung" })) };
+  if (a.typ === "mc") {
+    const w = begriffe.find((x) => kiProbeHinweis(saetze, x)) || begriffe[0] || "Begriff";
+    const falsch = begriffe.filter((x) => x !== w).slice(0, (a.anzahl || 4) - 1);
+    while (falsch.length < (a.anzahl || 4) - 1) falsch.push("Antwort " + (falsch.length + 2));
+    const h = kiProbeHinweis(saetze, w).slice(0, Math.max(20, (a.frageZeichen || 70) - 30)).replace(/\s\S*$/, "");
+    return kiMcAnordnen({ frage: `Welcher Begriff passt: „${h} …“?`, richtig: w, falsch });
   }
   if (a.typ === "zuordnung") {
     const paare = begriffe.slice(0, a.kandidaten || a.anzahl).map((w) => {
@@ -10828,6 +11390,62 @@ function kiPrompt(a) {
       `- "titel_links" und "titel_rechts": je ein Wort als Spaltenüberschrift, zum Beispiel „Begriff“ und „Bedeutung“.`);
     schema = { type: "object", properties: { paare: liste({ links: { type: "string" }, rechts: { type: "string" } }, m), titel_links: { type: "string" }, titel_rechts: { type: "string" } }, required: ["paare", "titel_links", "titel_rechts"] };
     erwartet = m * (a.rechtsWoerter * 2 + a.linksWoerter * 2 + 8) + 20; max = erwartet * 2 + 60;
+  } else if (a.typ === "rf") {
+    // Anspruchsvolle Richtig/Falsch-Aussagen: Das Modell schreibt zu jedem Fakt eine verfälschte Fassung (vorher der Denkfehler).
+    // Welche Aussagen falsch gedruckt werden, entscheidet KAUZ (afRfVerteilen) – so ist das Verhältnis ausgewogen und zufällig.
+    const m = a.kandidaten;
+    z.push(`Erstelle ${m} Aussagen für eine Richtig-oder-falsch-Aufgabe in einer Klassenarbeit an der Berufsschule. Die Aufgabe soll anspruchsvoll sein: Wer den Stoff nur oberflächlich kennt, soll sich irren – wer ihn verstanden hat, entscheidet sicher.`,
+      `- "fakt": eine fachlich richtige Aussage aus den QUELLEN als vollständiger Satz mit höchstens ${a.zeichen} Zeichen.`,
+      "- Prüfe Verständnis statt Auswendiglernen: Zusammenhänge (je … desto, Ursache und Wirkung, Zweck, Bedingung), Zahlenwerte mit Einheit, Grenzwerte und die Abgrenzung ähnlicher Fachbegriffe. Keine Allgemeinplätze und nichts, was man ohne Fachwissen erraten kann.",
+      `- "denkfehler": welches typische Missverständnis oder welche Verwechslung die verfälschte Fassung ausnutzt.`,
+      `- "verfaelscht": derselbe Satz mit genau einem geänderten fachlichen Detail, so dass er falsch ist. Gute Fallen: zwei ähnliche Fachbegriffe vertauscht, Wirkung umgekehrt (steigt statt sinkt, mehr statt weniger), Zahlenwert falsch (Komma verschoben, ein anderer Wert aus den QUELLEN, falsche Einheit), Ursache und Wirkung vertauscht, Ober- und Unterbegriff verwechselt, die Eigenschaft eines verwandten Stoffes oder Bauteils.`,
+      "- Die verfälschte Fassung ist genauso lang, genauso sicher formuliert und genauso glaubwürdig wie der Fakt. Verfälsche NIE durch ein eingefügtes „nicht“ oder „kein“ und nie durch Signalwörter wie „immer“, „nie“, „alle“, „nur“ oder „ausschließlich“ – das errät man ohne Fachwissen.",
+      "- Jede Aussage prüft einen anderen Inhalt. Alles auf Deutsch.",
+      `- Beispiel nur für das Format (fachfremd): {"fakt": "Je wärmer die Luft ist, desto mehr Wasserdampf kann sie aufnehmen.", "denkfehler": "Zusammenhang umgekehrt", "verfaelscht": "Je wärmer die Luft ist, desto weniger Wasserdampf kann sie aufnehmen."}`);
+    schema = { type: "object", properties: { aussagen: liste({ fakt: { type: "string" }, denkfehler: { type: "string" }, verfaelscht: { type: "string" } }, m) }, required: ["aussagen"] };
+    erwartet = Math.round(m * (a.zeichen / 1.75 + 25)); max = erwartet * 2 + 80;
+  } else if (a.typ === "reihe") {
+    const n = a.anzahl;
+    z.push(`Wähle aus den QUELLEN einen Arbeitsablauf oder Vorgang, dessen Schritte in einer festen Reihenfolge ablaufen müssen, und zerlege ihn in ${n} Schritte für eine Reihenfolge-Aufgabe in einer Klassenarbeit (gibt der Ablauf weniger her, dann weniger, aber mindestens 3).`,
+      a.vorgang ? `- Der Ablauf ist vorgegeben: „${a.vorgang}“. Gib ihn als "vorgang" zurück.` : `- "vorgang": der Name des Ablaufs mit höchstens 5 Wörtern, zum Beispiel „Herstellung von Zement“.`,
+      `- "schritte": die Schritte in der richtigen Reihenfolge, jeder als kurze Wortgruppe mit höchstens ${a.zeichen} Zeichen, zum Beispiel „Rohmehl im Drehrohrofen brennen“.`,
+      "- Die Reihenfolge muss sich fachlich zwingend ergeben: Kein Schritt darf mit einem anderen vertauschbar sein.",
+      "- Anspruchsvoll: Nimm Schritte auf, deren Reihenfolge man leicht verwechselt – etwa was vor und was nach dem Mischen, Prüfen, Verdichten, Nachbehandeln oder Aushärten kommt. Der Platz eines Schritts darf sich nicht schon aus dem Wortlaut ergeben.",
+      "- Keine Nummern und keine Wörter, die die Reihenfolge verraten, wie „zuerst“, „danach“, „anschließend“, „dann“, „zum Schluss“, „abschließend“.",
+      "- Die Schritte stehen so in den QUELLEN oder folgen eindeutig aus ihnen. Alles auf Deutsch.",
+      `- Beispiel nur für das Format (fachfremd): {"vorgang": "Fahrradschlauch flicken", "schritte": ["Rad ausbauen", "Mantel abhebeln", "Loch im Schlauch suchen", "Stelle aufrauen", "Flicken aufkleben", "Schlauch einlegen und aufpumpen"]}`);
+    schema = { type: "object", properties: { vorgang: { type: "string" }, schritte: { type: "array", items: { type: "string" }, minItems: 3, maxItems: n } }, required: ["vorgang", "schritte"] };
+    erwartet = Math.round(n * (a.zeichen / 3.2 + 4) + 20); max = erwartet * 2 + 60;
+  } else if (a.typ === "erklaeren") {
+    const m = a.kandidaten;
+    z.push(`Wähle ${m} wichtige Fachbegriffe aus den QUELLEN für die Aufgabe „Erklären Sie die folgenden Begriffe“ in einer Klassenarbeit an der Berufsschule und schreibe zu jedem eine Musterlösung. Die wichtigsten kommen zuerst.`,
+      `- "begriff": der Fachbegriff, wie er in den QUELLEN steht, mit höchstens 3 Wörtern. Nur Begriffe, die man wirklich erklären muss (Bedeutung, Aufgabe, Wirkung oder Ablauf) – keine Allerweltswörter und keine Begriffe, die sich von selbst erklären.`,
+      "- Mische leichtere und schwierigere Begriffe; mindestens einer verlangt, einen Zusammenhang zu verstehen (Ursache und Wirkung, Zweck).",
+      `- "loesung": die Musterlösung in 1 bis 2 Sätzen mit höchstens ${a.zeichen} Zeichen: was der Begriff bedeutet und wozu er dient bzw. wie er wirkt – mit den Fachwörtern der QUELLEN. Sie beginnt nicht mit dem Begriff selbst.`,
+      "- Alles auf Deutsch.",
+      `- Beispiel nur für das Format (fachfremd): {"begriff": "Photosynthese", "loesung": "Vorgang, bei dem Pflanzen mit Hilfe von Licht aus Wasser und Kohlendioxid Traubenzucker und Sauerstoff bilden."}`);
+    schema = { type: "object", properties: { begriffe: liste({ begriff: { type: "string" }, loesung: { type: "string" } }, m) }, required: ["begriffe"] };
+    erwartet = Math.round(m * (a.zeichen / 3.2 + 12)); max = erwartet * 2 + 60;
+  } else if (a.typ === "mc") {
+    // Falschantworten (Distraktoren) sind der schwierige Teil: Erst nennt das Modell den Denkfehler, dann die Antwort,
+    // die daraus folgt – so entstehen Verwechslungen und typische Rechenfehler statt zufälliger Zahlen oder Scherzantworten.
+    // Beispiel bewusst fachfremd, sonst schreibt das Modell es ab.
+    const f = a.anzahl - 1;
+    z.push(`Erstelle eine Multiple-Choice-Frage für eine Klassenarbeit an der Berufsschule zu einem wichtigen Inhalt der QUELLEN. Genau eine Antwort ist richtig, ${f} sind falsch. Die Frage soll anspruchsvoll sein: Wer das Thema nur ungefähr kennt, soll in die Falle tappen.`,
+      `- "frage": eine klare, eindeutige Frage mit höchstens ${a.frageZeichen} Zeichen. Gut sind Fragen nach einem Fachbegriff, einem Zahlenwert mit Einheit, einem Zusammenhang (Warum? Wozu? Was passiert, wenn …?) oder eine kleine Rechnung bzw. Umrechnung mit Werten aus den QUELLEN. Möglichst ohne Verneinung.`,
+      `- "begruendung": ein kurzer Satz, warum die richtige Antwort stimmt; bei einer Rechnung der Rechenweg mit Zahlen und Einheiten.`,
+      `- "richtig": die richtige Antwort mit höchstens ${a.antwortZeichen} Zeichen – ein Begriff, ein Wert mit Einheit oder eine kurze Wortgruppe, kein ganzer Satz, kein Punkt am Ende. Sie muss sich mit den QUELLEN belegen lassen.`,
+      `- "falsch": ${f} falsche Antworten. Schreibe zuerst "denkfehler": welcher typische Fehler oder welche Verwechslung zu dieser falschen Antwort führt; danach "antwort" mit höchstens ${a.antwortZeichen} Zeichen.`,
+      "- Die falschen Antworten müssen plausibel klingen und dürfen nicht offensichtlich falsch sein: ähnlich klingende oder leicht verwechselbare Fachbegriffe aus demselben Thema, Werte, die in den QUELLEN für etwas anderes stehen, oder typische Missverständnisse.",
+      "- Bei Zahlen und Rechnungen entsteht jede falsche Zahl aus einem typischen Rechenfehler, nie zufällig: mal statt geteilt oder umgekehrt, Einheit falsch umgerechnet, Komma verschoben (Faktor 10, 100 oder 1000), falsche Formel, Zwischenergebnis statt Endergebnis.",
+      "- Alle Antworten haben dieselbe Form wie die richtige: gleiche Wortart, gleiche Einheit, ungefähr gleich lang. Die richtige Antwort ist nicht die längste und nicht die genaueste.",
+      "- Keine Scherzantworten, kein „alle Antworten“, kein „keine der Antworten“. Jede falsche Antwort ist eindeutig falsch.",
+      "- Alles auf Deutsch.",
+      `- Beispiel nur für das Format: {"frage": "Wie viele Sekunden hat eine Stunde?", "begruendung": "1 h = 60 min = 60 · 60 s = 3600 s", "richtig": "3600 s", "falsch": [{"denkfehler": "nur einmal mit 60 malgenommen", "antwort": "60 s"}, {"denkfehler": "Komma um eine Stelle verschoben", "antwort": "360 s"}, {"denkfehler": "dreimal statt zweimal mit 60 malgenommen", "antwort": "216.000 s"}]}`);
+    if (a.schon?.length) z.push("- Diese Fragen stehen schon auf dem Arbeitsblatt – frage nach etwas anderem: " + a.schon.map((x) => "„" + x + "“").join("; "));
+    schema = { type: "object", properties: { frage: { type: "string" }, begruendung: { type: "string" }, richtig: { type: "string" },
+      falsch: liste({ denkfehler: { type: "string" }, antwort: { type: "string" } }, f) }, required: ["frage", "begruendung", "richtig", "falsch"] };
+    erwartet = Math.round((a.frageZeichen + 60 + a.anzahl * (a.antwortZeichen + 40)) / 3.2); max = erwartet * 2 + 80;
   } else if (a.art === "aufgabe") {
     const n = a.anzahl;
     z.push(`Schreibe ${n} Arbeitsaufträge für Schülerinnen und Schüler, die sich mit den QUELLEN beantworten lassen.`,
@@ -10993,12 +11611,16 @@ function kiEintraege(a, d, schon = []) {
 }
 // Zu wenig Belegbares: lieber ehrlich abbrechen als Erfundenes einsetzen
 function kiDuennText(a, n) {
-  const was = a.typ === "zuordnung" ? (n === 1 ? "Paar" : "Paare") : n === 1 ? "Fachbegriff" : "Fachbegriffe";
+  const was = a.typ === "zuordnung" ? (n === 1 ? "Paar" : "Paare") : a.typ === "rf" ? (n === 1 ? "Aussage" : "Aussagen") : a.typ === "reihe" ? (n === 1 ? "Schritt" : "Schritte") : n === 1 ? "Fachbegriff" : "Fachbegriffe";
   return `Die Quelle gibt zu wenig her – ${n ? "nur " + n : "keine"} ${was} ${n === 1 ? "ließ" : "ließen"} sich mit ihr belegen. Eine ausführlichere Fachquelle verknüpfen oder einen anderen Baustein-Typ wählen.`;
 }
 // JSON → Inhalt der Bubble; null = unbrauchbar (neuer Versuch); { zuWenig } = zu wenig aus der Quelle belegbar
 function kiAuswerten(a, roh) {
   let d; try { d = JSON.parse(roh); } catch { return null; }
+  if (a.typ === "mc") return kiMcAuswerten(a, d);
+  if (a.typ === "rf") return kiRfAuswerten(a, d);
+  if (a.typ === "reihe") return kiReiheAuswerten(a, d);
+  if (a.typ === "erklaeren") return kiErkAuswerten(a, d);
   if (a.typ !== "text") {
     const l = kiEintraege(a, d), n = Math.min(3, a.anzahl);
     if (l.length < n) {
@@ -11024,6 +11646,110 @@ function kiAuswerten(a, roh) {
     html = kiLueckenErgaenzen(html, kiProbeBegriffe(t.content.textContent), a.luecken - gesehen.size);
   }
   return { html };
+}
+
+/* ---------- Multiple Choice: Antwort der KI prüfen und anordnen ---------- */
+const kiMcZahl = (t) => { const m = String(t).trim().replace(/^(?:ca\.?|[~≈])\s*/i, "").match(/^[-−]?\d[\d.]*(?:,\d+)?/); return m ? Number(m[0].replace(/−/, "-").replace(/\.(?=\d{3}(?!\d))/g, "").replace(",", ".")) : NaN; };
+const kiMcSchluessel = (t) => kiNorm(String(t)).replace(/[\s~≈]/g, "").replace(/,/g, ".");
+// Reine Zahlenwerte aufsteigend wie in einer Klassenarbeit, sonst steht die richtige Antwort an zufälliger Stelle
+function kiMcAnordnen({ frage, richtig, falsch }) {
+  let l = [richtig, ...falsch];
+  if (l.every((x) => !Number.isNaN(kiMcZahl(x)))) l.sort((x, y) => kiMcZahl(x) - kiMcZahl(y));
+  else { const i = Math.floor(Math.random() * l.length); l = [...falsch]; l.splice(i, 0, richtig); }
+  return { mc: { frage, antworten: l, richtig: l.indexOf(richtig) } };
+}
+// null = unbrauchbar (neuer Versuch). Falschantworten: verschieden, nicht gleich der richtigen; die richtige muss belegt sein
+// (bei einer Rechnung genügt, dass die Werte der Frage in der Quelle stehen – das Ergebnis steht dort meist nicht)
+function kiMcAuswerten(a, d) {
+  const quelleNorm = kiNorm(a.quellen.map((q) => q.text).join("\n"));
+  const ohne = (x) => kiSauber(x).replace(/\[\[|\]\]/g, "").replace(/^(?:[a-f][.)]|[o○•])\s+/i, "").replace(/[.;]$/, "");
+  const frage = kiSauber(d?.frage).replace(/\[\[|\]\]/g, ""), richtig = ohne(d?.richtig), begr = kiSauber(d?.begruendung);
+  if (frage.length < 10 || !richtig || frage.length > a.frageZeichen * 1.6) return null;
+  // Rechnung/Umrechnung: Das Ergebnis (und bei Rechenaufgaben auch die Ausgangswerte) steht nicht in der Quelle –
+  // dann muss wenigstens die Frage zum Thema der Quelle gehören
+  const rechnung = /\d/.test(begr) && /=|·|×|\*|\bmal\b|geteilt|\d\s*[:\/+−-]\s*\d/.test(begr) && !Number.isNaN(kiMcZahl(richtig));
+  const thema = (kiNorm(frage).match(/\p{L}{5,}/gu) || []).some((w) => !KI_LEERWORT.has(w) && quelleNorm.includes(w.slice(0, Math.max(5, w.length - 2))));
+  if (rechnung ? !thema : !kiRechtsBelegt(richtig, quelleNorm)) return null;
+  const gesehen = new Set([kiMcSchluessel(richtig)]), falsch = [];
+  for (const e of Array.isArray(d?.falsch) ? d.falsch : []) {
+    const x = ohne(typeof e === "string" ? e : e?.antwort), k = kiMcSchluessel(x);
+    if (!x || gesehen.has(k) || x.length > a.antwortZeichen * 1.8 || /^(?:alle|keine)\b.*(?:antwort|genannt)/i.test(x)) continue;
+    gesehen.add(k); falsch.push(x);
+  }
+  if (falsch.length < Math.min(2, a.anzahl - 1)) return null;
+  // dieselbe Frage gibt es schon auf dem Blatt
+  const w = kiSatzWoerter(frage);
+  if ((a.schon || []).some((x) => kiAehnlich(kiSatzWoerter(x), w) > 0.75)) return null;
+  return { ...kiMcAnordnen({ frage, richtig, falsch: falsch.slice(0, a.anzahl - 1) }), begruendung: begr };
+}
+
+/* ---------- Richtig/Falsch, Reihenfolge, Begriffe erklären: Antwort der KI prüfen ---------- */
+// Fallen, die man ohne Fachwissen erkennt: eingefügte Verneinung oder Signalwörter
+const KI_RF_SIGNAL = new Set("nicht kein keine keinen keinem keiner keines nie niemals immer stets alle allen aller jede jeder jedes jeden nur ausschließlich grundsätzlich".split(" "));
+const kiWortSet = (t) => new Set((String(t).toLowerCase().match(/[\p{L}\d]+(?:[.,]\d+)?/gu) || []));
+const kiSatzEnde = (t) => /[.!?]$/.test(t) ? t : t + ".";
+function kiRfAuswerten(a, d) {
+  const quelleNorm = kiNorm(a.quellen.map((q) => q.text).join("\n")), roh = Array.isArray(d?.aussagen) ? d.aussagen : [], aus = [];
+  for (const e of roh) {
+    const fakt = kiSatzEnde(kiOhneVerweis(kiSauber(e?.fakt).replace(/\[\[|\]\]/g, ""))), verf = kiSatzEnde(kiSauber(e?.verfaelscht).replace(/\[\[|\]\]/g, ""));
+    if (fakt.length < 20 || verf.length < 20 || fakt.length > a.zeichen * 1.6 || verf.length > a.zeichen * 1.7) continue;
+    if (kiMcSchluessel(fakt) === kiMcSchluessel(verf)) continue;
+    const F = kiWortSet(fakt), V = kiWortSet(verf), neu = [...V].filter((w) => !F.has(w)), weg = [...F].filter((w) => !V.has(w));
+    if (neu.some((w) => KI_RF_SIGNAL.has(w))) continue;                       // „nicht“, „immer“ … eingefügt: zu leicht
+    if (neu.length + weg.length > 8 || kiAehnlich(kiSatzWoerter(fakt), kiSatzWoerter(verf)) < 0.5) continue; // kein feiner Unterschied, sondern ein anderer Satz
+    if (!kiRechtsBelegt(fakt, quelleNorm)) continue;                          // Fakt muss in der Quelle stehen
+    const w = kiSatzWoerter(fakt); if (aus.some((x) => kiAehnlich(kiSatzWoerter(x.fakt), w) > 0.6)) continue;
+    aus.push({ fakt, verf, denkfehler: kiSauber(e?.denkfehler) });
+  }
+  if (aus.length >= Math.min(3, a.anzahl)) return { rf: aus };
+  return roh.filter((e) => /\p{L}{3}/u.test(e?.fakt || "")).length >= 3 ? { zuWenig: aus.length } : null;
+}
+const KI_REIHE_WORT = /^(?:\d+[.)]\s*|(?:zuerst|zunächst|als erstes|als nächstes|danach|dann|anschließend|daraufhin|nun|jetzt|zum schluss|abschließend|schließlich|zuletzt|am ende|erst)\b[,:]?\s*)/i;
+function kiReiheAuswerten(a, d) {
+  const quelleNorm = kiNorm(a.quellen.map((q) => q.text).join("\n")), schritte = [];
+  for (const e of Array.isArray(d?.schritte) ? d.schritte : []) {
+    let s = kiSauber(e).replace(/[.;]$/, "");
+    for (let i = 0; i < 3 && KI_REIHE_WORT.test(s); i++) s = s.replace(KI_REIHE_WORT, "");
+    s = s.charAt(0).toUpperCase() + s.slice(1);
+    if (s.length < 4 || s.length > a.zeichen * 1.5 || schritte.some((x) => kiMcSchluessel(x) === kiMcSchluessel(s))) continue;
+    schritte.push(s);
+  }
+  if (schritte.length < 3) return null;
+  // mindestens die Hälfte der Schritte stützt sich auf die Quelle
+  if (schritte.filter((s) => kiRechtsBelegt(s, quelleNorm)).length < Math.ceil(schritte.length / 2)) return { zuWenig: 0 };
+  const vorgang = a.vorgang || kiSauber(d?.vorgang).replace(/[.:]$/, "");
+  return { reihe: { vorgang: bsWoerter(vorgang) <= 7 ? vorgang : "", schritte } };
+}
+function kiErkAuswerten(a, d) {
+  const quelleNorm = kiNorm(a.quellen.map((q) => q.text).join("\n")), roh = Array.isArray(d?.begriffe) ? d.begriffe : [], aus = [];
+  const inQuelle = (w) => quelleNorm.includes(kiNorm(kiStamm(w)));
+  for (const e of roh) {
+    const w = kiSauber(e?.begriff).replace(/[.:;,]$/, ""), l = kiSatzEnde(kiSauber(e?.loesung).replace(/\[\[|\]\]/g, ""));
+    const teile = w.match(/\p{L}{4,}/gu) || [];
+    if (!w || bsWoerter(w) > 4 || l.length < 15 || l.length > a.zeichen * 1.7 || kiAllerwelt(w) || !teile.length || !teile.every(inQuelle)) continue;
+    if (!kiRechtsBelegt(l, quelleNorm) || aus.some((x) => kiMcSchluessel(x.w) === kiMcSchluessel(w))) continue;
+    aus.push({ w, l });
+  }
+  if (aus.length >= Math.min(2, a.anzahl)) return { begriffe: aus };
+  return roh.filter((e) => /\p{L}{3}/u.test(e?.begriff || "")).length >= 2 ? { zuWenig: aus.length } : null;
+}
+// Platz: wie viele Aussagen/Schritte/Begriffe und wie viele Zeichen je Eintrag (Schrift 10 pt, im Mittel 0,5 em je Zeichen)
+function kiAfPlatz(b, leer) {
+  const el = document.querySelector(`[data-block="${b.id}"] .ab-af`), mm = RT_MM, cs = el && getComputedStyle(el);
+  const W = (el ? el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : b.w * 54 * mm) / mm;
+  const H = (el ? el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) : b.h * 45 * mm) / mm - (leer ? 6.5 : 0);
+  const zeichenMm = 10 * 0.3528 * 0.5, zeileMm = 10 * 0.3528 * 1.3;
+  if (b.typ === "rf") {
+    const proZeile = (W - 33.5) / zeichenMm, zeilen = proZeile >= 70 ? 1 : 2;
+    const hoehe = zeilen * zeileMm + 1.9 + (b.berichtigen ? 6.2 : 0);
+    const anzahl = Math.max(3, Math.min(10, Math.floor((H - 4) / hoehe)));
+    return { anzahl, kandidaten: anzahl + 3, zeichen: Math.max(45, Math.min(160, Math.floor(proZeile * zeilen * 0.92))) };
+  }
+  if (b.typ === "reihe") return { anzahl: Math.max(3, Math.min(8, Math.floor(H / 8.6))), zeichen: Math.max(18, Math.min(70, Math.floor((W - 10.4) / zeichenMm * 0.92))) };
+  // Erklären: etwa 3 Schreiblinien je Begriff; Handschrift ≈ 3,5 Zeichen je cm
+  const anzahl = Math.max(1, Math.min(8, Math.floor((H + 1.5) / (1.5 + 4.6 + 3 * AF_Z))));
+  const linien = Math.max(2, Math.floor(((H + 1.5) / anzahl - 6.1) / AF_Z));
+  return { anzahl, kandidaten: anzahl + 2, zeichen: Math.max(50, Math.min(260, Math.floor(linien * (W / 10) * 3.5 * 0.9))) };
 }
 
 const kiGemma = {
@@ -11077,7 +11803,7 @@ const kiGemma = {
       if (erg?.zuWenig !== undefined) { duenn = Math.max(duenn, erg.zuWenig); continue; }
       if (erg) {
         erg.info = { versuche, prompt: p.messages[1].content }; erg.verlauf = { messages: p.messages, antwort: r.text };
-        if (a.typ !== "text") await this.nachfordern(w, a, erg, signal);
+        if (["zuordnung", "kreuzwort", "suchsel"].includes(a.typ)) await this.nachfordern(w, a, erg, signal);
         fortschritt("pruefen", 0.3); return erg;
       }
     }
@@ -11199,6 +11925,20 @@ function kiRaetselPlatz(b, leer) {
   const zeilen = Math.max(1, Math.min(4, Math.floor((hoehe - 2.3 * mm) / (fs * 1.2))));
   const zeichen = zeilen * ((W * 0.38 - 4.7 * mm) / (fs * 0.56));
   return { anzahl, kandidaten: anzahl + 2, rechtsWoerter: Math.max(2, Math.min(10, Math.floor((zeichen * 0.9) / 6))), linksWoerter: zeilen > 1 ? 3 : 2 };
+}
+
+/* ---------- Platz einer Multiple-Choice-Frage: Zeichen für die Frage (MC_ZEILEN Zeilen) und je Antwort (eine Zeile) ---------- */
+// Arial 10 pt: im Mittel etwa 0,52 em je Zeichen, fett 0,56 em; Umbrüche kosten etwa 15 %. Etwas Luft gibt das Verkleinern (MC_MIN)
+function kiMcPlatz(b) {
+  const el = document.querySelector(`[data-block="${b.id}"] .ab-mc`), mm = RT_MM, cs = el && getComputedStyle(el);
+  const W = el ? el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : 52 * mm, fs = 10 * 96 / 72, sp = b.w >= 2 ? 2 : 1;
+  const zeile = (W - (sp - 1) * 2.5 * mm) / sp - 9.2 * mm;
+  const n = (b.antworten || []).filter((x) => String(x || "").trim()).length, vorgabe = (b.antworten || []).length;
+  return {
+    anzahl: n >= 2 ? n : vorgabe >= 2 && vorgabe <= MC_MAX_ANTWORTEN ? vorgabe : 4,
+    antwortZeichen: Math.max(12, Math.min(60, Math.floor(zeile / (fs * 0.52)))),
+    frageZeichen: Math.max(40, Math.min(220, Math.floor((MC_ZEILEN * W / (fs * 1.05 * 0.55)) * 0.85))),
+  };
 }
 
 /* ---------- Einpassen (für jeden Motor): zu langen Text von hinten kürzen ---------- */
@@ -11478,6 +12218,15 @@ function kiState() {
       if (!this.kiQuellenDe(b).length) return (this.kiQuellen(b).length > 1 ? "Die Quellen sind" : "Die Quelle ist") + " auf Englisch – die KI erstellt deutsche Inhalte nur aus deutschen Quellen";
       return "";
     },
+    // Kunstwort wechseln: das alte gleitet hinaus, das neue springt Buchstabe für Buchstabe herein (Schlüssel = Zähler)
+    kiWortWechsel(j) { j.alt = j.wort || ""; j.wort = kiNaechstesWort(); j.wechsel = (j.wechsel || 0) + 1; },
+    kiWortHtml(w) { return kiWortHtml(w); },
+    kiWortUhrStellen() {
+      if (this.kiJobs.length && !this._kiWortUhr) this._kiWortUhr = setInterval(() => {
+        for (const j of this.kiJobs) if (j.phase !== "wartet") this.kiWortWechsel(j);
+        if (!this.kiJobs.length) { clearInterval(this._kiWortUhr); this._kiWortUhr = null; }
+      }, KI_WORT_MS);
+    },
     kiJobVon(id) { return this.kiJobs.find((j) => j.id === id) || null; },
     kiJobListe(b) { const j = this.kiJobVon(b.id); return j ? [j] : []; },
     kiPhaseText(j) {
@@ -11519,7 +12268,8 @@ function kiState() {
       this.kiStarten(nurLeere ? w.ids.filter((id) => !w.voll.includes(id)) : w.ids);
     },
     kiStarten(ids) {
-      for (const id of ids) if (!this.kiJobVon(id)) { this.kiJobs.push({ id, phase: "wartet", anteil: 0 }); kiBelegt.add(id); }
+      for (const id of ids) if (!this.kiJobVon(id)) { this.kiJobs.push({ id, phase: "wartet", anteil: 0, wort: "", alt: "", wechsel: 0 }); kiBelegt.add(id); }
+      this.kiWortUhrStellen();
       this.kiWeiter();
     },
     kiAbbrechen(id) {
@@ -11549,6 +12299,7 @@ function kiState() {
         const setze = (phase, a) => {
           if (!this.blockVon(job.id)) { ac.abort(); return; } // Bubble gelöscht (auch per Rückgängig)
           const [von, bis] = KI_PHASEN[phase]; job.phase = phase; job.anteil = Math.max(job.anteil, von + (bis - von) * Math.min(1, a));
+          if (!job.wort) this.kiWortWechsel(job);
         };
         const erg = await KI_MOTOR.erzeugen(auftrag, { signal: ac.signal, fortschritt: setze });
         this.kiZuletzt = erg.info || null; this.kiTempoPruefen();
@@ -11557,7 +12308,9 @@ function kiState() {
         // Einsetzen und Einpassen, solange der Kreis die Bubble noch verdeckt; erst dann erscheint der Inhalt
         const ersatz = this.kiEinsetzen(b2, erg, auftrag);
         await this.kiEinpassen(b2, ac.signal, auftrag, ersatz);
-        const drin = b2.typ === "zuordnung" ? b2.paare.length : b2.typ === "text" ? 3 : this.rtPlatziert(b2);
+        const drin = b2.typ === "zuordnung" ? b2.paare.length : b2.typ === "text" || b2.typ === "mc" || AF_TYPEN.has(b2.typ) ? 3 : this.rtPlatziert(b2);
+        if (AF_TYPEN.has(b2.typ) && this.afVoll[b2.id]) this.pjMelde("Der Inhalt passt nicht ganz in den Baustein – bitte vergrößern oder kürzen.", true);
+        if (b2.typ === "mc" && this.mcWarn(b2)) this.pjMelde("Die Frage oder eine Antwort ist zu lang für ihre Zeile – bitte kürzen oder den Baustein breiter ziehen.");
         if (drin < 3) this.pjMelde(drin ? `Nur ${drin} ${drin === 1 ? "Begriff passt" : "Begriffe passen"} hinein – für mehr den Baustein vergrößern und noch einmal füllen.` : "Der Baustein ist zu klein – vergrößern und noch einmal füllen.", true);
         setze("pruefen", 0.6);
         const frei = b2.typ === "text" && auftrag.art !== "aufgabe" && !auftrag.knapp && KI_MOTOR.ergaenzen ? this.kiFrei(b2, auftrag) : 0;
@@ -11590,6 +12343,13 @@ function kiState() {
         if (a.woerter > hergibt) { a.woerter = hergibt; a.absaetze = Math.max(1, Math.min(a.absaetze, Math.round(hergibt / 45))); a.knapp = true; }
         if (b.lt) a.luecken = lz(a.woerter);
         if (a.art === "aufgabe") a.anzahl = Math.max(2, Math.min(6, Math.round(grob / 20)));
+      } else if (AF_TYPEN.has(b.typ)) {
+        Object.assign(a, kiAfPlatz(b, afLeer(b)));
+        if (b.typ === "reihe" && b.vorgang && !a.wunsch) a.vorgang = b.vorgang;
+      } else if (b.typ === "mc") {
+        Object.assign(a, kiMcPlatz(b));
+        // schon gestellte Fragen (andere MC-Bausteine) – die KI soll nach etwas anderem fragen
+        a.schon = this.dok.seiten.flatMap((x) => x.bloecke).filter((x) => x.typ === "mc" && x.id !== b.id && x.frage).map((x) => x.frage).slice(0, 20);
       } else {
         Object.assign(a, kiRaetselPlatz(b, b.typ === "zuordnung" ? this.zuLeer(b) : this.rtLeer(b)));
         // kurze Quelle: nicht mehr Begriffe verlangen, als sie hergibt – sonst kommen Füllwörter
@@ -11646,6 +12406,18 @@ function kiState() {
           await angeordnet();
           if (draussen().length) { b.woerter = vorher; await angeordnet(); break; }
         }
+      } else if (AF_TYPEN.has(b.typ)) {
+        // zu viel: von hinten weglassen (Richtig/Falsch neu verteilen, damit nie alle gleich sind)
+        for (let i = 0; i < 10; i++) {
+          await frisch(); await frisch();
+          if (!this.afVoll[b.id]) break;
+          if (b.typ === "rf" && a.rfPaare?.length > 3) { a.rfPaare.pop(); b.aussagen = afRfVerteilen(a.rfPaare); }
+          else if (b.typ === "reihe" && b.schritte.length > 3) b.schritte = b.schritte.slice(0, -1);
+          else if (b.typ === "erklaeren" && b.begriffe.length > 1) b.begriffe = b.begriffe.slice(0, -1);
+          else break;
+        }
+      } else if (b.typ === "mc") {
+        await frisch(); await frisch(); // mcMessen läuft nach dem Rendern
       } else if (b.typ === "zuordnung") {
         // Kästchen, deren Text nicht in seine Zeile passt: Paar gegen Ersatz tauschen, sonst weglassen
         const reserve = [...ersatz];
@@ -11672,6 +12444,10 @@ function kiState() {
       let ersatz = [];
       const teilen = (l) => { const n = a?.anzahl || l.length; ersatz = l.slice(n); return l.slice(0, n); };
       if (b.typ === "text") { b.html = erg.html || ""; delete b.fit; if (b.lt && b.ltSpeicher === undefined) b.ltSpeicher = true; }
+      else if (b.typ === "rf") { a.rfPaare = teilen(erg.rf || []); b.aussagen = afRfVerteilen(a.rfPaare); }
+      else if (b.typ === "reihe") { b.schritte = erg.reihe.schritte; if (erg.reihe.vorgang) b.vorgang = erg.reihe.vorgang; else delete b.vorgang; b.seed = (b.seed || 0) + 1; }
+      else if (b.typ === "erklaeren") b.begriffe = teilen(erg.begriffe || []);
+      else if (b.typ === "mc") { Object.assign(b, erg.mc); if (erg.begruendung) b.kiBegruendung = erg.begruendung; else delete b.kiBegruendung; }
       else if (b.typ === "zuordnung") {
         b.paare = teilen(erg.paare || []);
         for (const [k, v] of [["titelL", erg.titelL], ["titelR", erg.titelR]]) { if (v) b[k] = v; else delete b[k]; }
@@ -11687,6 +12463,22 @@ function kiState() {
    Bei jeder neuen Version (Datei VERSION) hier einen Eintrag ergänzen – build.sh bricht sonst ab.
    ============================================================ */
 const KAUZ_AENDERUNGEN = [
+  {
+    version: "1.3.0",
+    datum: "2026-12-16",
+    titel: "KAUZ 1.3 – Klassenarbeiten bauen",
+    punkte: [
+      { gross: true, text: "Multiple Choice: eine Frage, vier Antworten zum Ankreuzen, genau eine ist richtig. Jede Frage sieht gleich aus – so wirkt auch eine ganze Seite voller Fragen aufgeräumt. Auf Wunsch mischt KAUZ die Antworten." },
+      { gross: true, text: "Richtig oder falsch: Aussagen ankreuzen, auf Wunsch mit einer Linie zum Berichtigen. Die KI baut kniffelige Fallen – vertauschte Fachbegriffe, verschobene Kommas, umgedrehte Zusammenhänge – statt einfach ein „nicht“ einzufügen." },
+      { gross: true, text: "Reihenfolge: Arbeitsschritte nummerieren, zum Beispiel bei der Herstellung von Zement. KAUZ mischt sie so, dass möglichst keiner an seinem Platz steht." },
+      { gross: true, text: "Begriffe erklären: mehrere Begriffe mit eigenen Schreiblinien und Musterlösung." },
+      { gross: true, text: "Punkte: Ein Klick auf „Punkte“ macht aus dem Blatt eine Klassenarbeit – jede Aufgabe bekommt „___ / n P“, im Fuß steht die Summe der Seite. Die Punkte schlägt KAUZ vor, du kannst sie ändern. Dazu gibt es ein Feld „Prüfer“ für Kopf oder Fuß." },
+      { text: "Bei Multiple Choice schreibt die KI falsche Antworten, auf die man wirklich hereinfällt – bei Rechnungen genau die Ergebnisse typischer Rechenfehler (mal statt geteilt, Einheit falsch umgerechnet, Komma verschoben)." },
+      { text: "Eine ganze Multiple-Choice-Frage aus einer alten Klassenarbeit einfügen: erste Zeile die Frage, darunter die Antworten, die richtige mit * markiert." },
+      { text: "Alle Aufgaben-Bausteine haben jetzt dieselben Ränder, Schriften und Balken." },
+      { gross: true, text: "Während die KI arbeitet, läuft ein neuer Ladebalken – und darüber wechseln Wörter aus dem Lehreralltag: Kreidestauben, Hausaufgabeln, Konferenzaussitzen, Kaffeeküchenphilosophieren …" },
+    ],
+  },
   {
     version: "1.2.0",
     datum: "2026-12-15",
@@ -12096,7 +12888,7 @@ function tourState() {
 }
 /* ============================================================
    KAUZ – Kaufis Arbeitsblatt- & Unterrichts-Zentrale
-   Shell: Theme + Einstellungen. Editor: ab.js (Seite, Kopf/Fuß), bausteine.js (Raster), raetsel.js,
+   Shell: Theme + Einstellungen. Editor: ab.js (Seite, Kopf/Fuß), bausteine.js (Raster), raetsel.js, mc.js (Multiple Choice), aufgaben.js (Richtig/Falsch, Reihenfolge, Erklären, Punkte),
    quellen.js, bild.js (Bild-Baustein, Import-Dialog), projekt.js (.kauz), format.js (Textformat, Überlauf), zip.js,
    verlauf.js (Rückgängig), ki.js (KI-Modus), update.js (Version, Updates, Web-App), tour.js (Einführung).
    Bibliothek & KI-Chat liegen archiviert in src/archiv/.
@@ -12131,7 +12923,7 @@ document.addEventListener("alpine:init", () => {
     },
     setTheme(id) { this.theme = id; document.documentElement.dataset.theme = id; this.applyThemeColor(); try { localStorage.setItem("kauz.theme", id); } catch {} },
     applyThemeColor() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEMES.find((t) => t.id === this.theme)?.themeColor || "#FFFFFF"); },
-  }, abState(), bsState(), rtState(), qlState(), bdState(), pjState(), fmState(), sfState(), vlState(), kiState(), upState(), tourState()));
+  }, abState(), bsState(), rtState(), mcState(), afState(), qlState(), bdState(), pjState(), fmState(), sfState(), vlState(), kiState(), upState(), tourState()));
 });
 
 // Für die Kurzprüfung (scripts/pruefen.cjs): reine Textfunktionen, die sonst im Modul verborgen sind

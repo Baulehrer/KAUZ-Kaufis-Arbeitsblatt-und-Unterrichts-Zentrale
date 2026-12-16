@@ -68,17 +68,23 @@ Drei Arbeitsblätter, komplett mit KAUZ gebaut: jeweils Vorder- und Rückseite, 
 - **Kreuzworträtsel** – Wörter und Hinweise eintippen (oder als Liste aus Word oder Excel einfügen). KAUZ baut das Gitter passend zur Größe des Feldes und meldet, wenn ein Wort nicht hineinpasst.
 - **Suchsel** – versteckte Wörter im Buchstabengitter, in drei Schwierigkeitsstufen (bis schräg und rückwärts), mit Wortliste zum Abhaken.
 - **Zuordnung** – Begriffe links und rechts verbinden. Auch ungleich viele oder Begriffe ohne Partner. Die rechte Seite mischt KAUZ auf Knopfdruck neu.
+- **Multiple Choice** – eine Frage, vier Antworten zum Ankreuzen, genau eine ist richtig. Jede Frage sieht gleich aus, auch wenn eine ganze Seite davon voll ist. Eine Frage aus einer alten Klassenarbeit lässt sich mit einem Mal einfügen.
+- **Richtig oder falsch** – Aussagen ankreuzen, auf Wunsch mit einer Linie zum Berichtigen der falschen.
+- **Reihenfolge** – Arbeitsschritte nummerieren. KAUZ mischt sie so, dass möglichst keiner an seinem Platz steht.
+- **Begriffe erklären** – mehrere Begriffe mit eigenen Schreiblinien und Musterlösung.
 - **QR-Code** – ein Link als QR-Code mit Titel. Bei YouTube-Videos holt KAUZ, wenn möglich, gleich das Transkript zu den Quellen.
 - **Inhaltsverzeichnis** – für Skripte: das Oberthema groß, darunter die Seiten mit Seitenzahl, auf Wunsch mit den Aufgaben.
 
 Bausteine lassen sich verschieben, vergrößern, verkleinern, zu einem großen verbinden und wieder zerlegen.
 Die Arbeitsaufträge für Rätsel, Zuordnungen und Bilder schreibt KAUZ selbst – in der **Sie**- oder **Du**-Form, ganz wie Sie es einstellen.
 
+**Klassenarbeit:** Ein Klick auf **„Punkte“** setzt an jede Aufgabe „___ / n P“ und in den Fuß „Punkte: ___ / Summe“ der Seite. Die Punkte schlägt KAUZ vor; Sie können sie ändern. Ein Feld „Prüfer“ gibt es für Kopf oder Fuß.
+
 ![Bild beschriften: Ausschnitt wählen, Balken setzen, Zeigelinien ziehen](screenshots/bild-beschriften.png)
 
 ### Lösungsblatt auf Knopfdruck
 
-Ein Klick auf **„Lösung“** zeigt alle Lösungen in Rot: Lücken, Beschriftungen, Zuordnungen, Kreuzworträtsel, Suchsel und Musterlösungen in den Schreibfeldern. Am Rand steht groß „Lösung“, damit nichts verwechselt wird. So drucken Sie Schüler- und Lösungsblatt nacheinander.
+Ein Klick auf **„Lösung“** zeigt alle Lösungen in Rot: Lücken, Beschriftungen, Zuordnungen, Kreuze bei Multiple Choice und Richtig/Falsch, die Reihenfolge, Kreuzworträtsel, Suchsel und Musterlösungen in den Schreibfeldern. Am Rand steht groß „Lösung“, damit nichts verwechselt wird. So drucken Sie Schüler- und Lösungsblatt nacheinander.
 
 <p>
   <img src="screenshots/loesung.png" width="49%" alt="Lösung: Beschriftungen und Zuordnung in Rot" />
@@ -100,7 +106,7 @@ Ein Klick auf **„Lösung“** zeigt alle Lösungen in Rot: Lücken, Beschriftu
 
 - **Quellen:** PDF, Word, PowerPoint, Bilder (mit Texterkennung), Textdateien, Webseiten und YouTube-Videos (über das Transkript, wenn eines abrufbar ist). Einfach in die Seitenleiste ziehen.
 - **Eine Quelle auf ein leeres Feld ziehen** legt dort einen neuen Baustein an, der mit dieser Quelle verknüpft ist.
-- **KI auf Knopfdruck:** Die KI füllt Texte, Lückentexte, Aufgaben, Kreuzworträtsel, Suchsel und Zuordnungen – **nur aus Ihren Quellen** und auf Deutsch. Ein kurzer Wunsch genügt, etwa „nur Begriffe zur Bewehrung“. Steht schon etwas im Feld, fragt KAUZ vorher nach.
+- **KI auf Knopfdruck:** Die KI füllt Texte, Lückentexte, Aufgaben, Kreuzworträtsel, Suchsel, Zuordnungen, Multiple-Choice-Fragen, Richtig/Falsch-Aussagen, Reihenfolgen und Begriffe zum Erklären – **nur aus Ihren Quellen** und auf Deutsch. Ein kurzer Wunsch genügt, etwa „nur Begriffe zur Bewehrung“. Steht schon etwas im Feld, fragt KAUZ vorher nach.
 - **Die KI läuft auf Ihrem Rechner.** Ihre Unterlagen gehen nicht ins Internet. Das Sprachmodell wird einmal heruntergeladen und bleibt dann auf dem Gerät: **Gemma 4 E4B** (etwa 4,2 GB, genauer) oder auf schwächeren Rechnern **Gemma 4 E2B** (etwa 2,6 GB, schneller). KAUZ wählt das passende von selbst; ändern lässt es sich jederzeit.
 - **Quellseiten fürs Blatt:** Zwei Seiten aus einem PDF oder Buch wählen – KAUZ setzt sie als eigene Seiten mit Kopf- und Fußzeile und Quellenangabe vor (oder hinter) Ihre Aufgaben.
 - **Lange PDFs?** Wählen Sie einfach die Seiten, mit denen die KI arbeiten soll – KAUZ zeigt, ob sie die Auswahl ganz lesen kann.
