@@ -61,7 +61,7 @@ Drei Arbeitsblätter, komplett mit KAUZ gebaut: jeweils Vorder- und Rückseite, 
 
 ### Bausteine fürs Blatt
 
-- **Text** – mit fertigen Kästen für **Aufgabe** (automatisch nummeriert), **Merke**, **Hinweis**, **Beispiel** und **Achtung**. Fett, kursiv, unterstrichen, Schriftfarbe, Textmarker, Aufzählungen, Nummerierung, Einzüge und Blocksatz. Formelzeichen wie β, m² oder ≤ sehen in jeder Schrift sauber aus.
+- **Text** – mit fertigen Kästen für **Aufgabe** (automatisch nummeriert), **Merke**, **Hinweis**, **Beispiel** und **Achtung**. Fett, kursiv, unterstrichen, Schriftfarbe, Textmarker, Aufzählungen, Nummerierung, Einzüge und Blocksatz. Formelzeichen wie β, m² oder ≤ sehen in jeder Schrift sauber aus. **Tabellen** mit Kopfzeile – auch mit Lücken, Schreibfeldern und Lösungszellen, die die Schüler ausfüllen; Tabellen aus Word bleiben beim Einfügen erhalten.
 - **Lückentext** – Doppelklick auf ein Wort macht es zur Lücke. Oder KAUZ schlägt die Fachbegriffe vor, gleichmäßig über den Text verteilt. Die Lücken sind extra breit, weil Schüler groß schreiben. Auf Wunsch stehen die Lösungswörter darunter oder der erste Buchstabe in der Lücke.
 - **Schreibfeld** – Linien oder Rechenkästchen unter der Aufgabe, auf Wunsch mit Rechengerüst (geg. / ges. / Formel / Rechnung / Antwort). Die Musterlösung tragen Sie gleich mit ein. KAUZ sagt Ihnen, wie viele Zeilen die Lösung braucht, und vergrößert das Feld auf Knopfdruck.
 - **Bild zum Beschriften** – Foto, Zeichnung oder Screenshot einfügen (Datei, Link, Hineinziehen oder Strg+V). Zuschneiden, zoomen, drehen. Dann Beschriftungsbalken setzen, mit Zeigelinie auf das Detail. Alle Balken bekommen automatisch die gleiche Breite. Dazu Wortspeicher, Bildnachweis und ein Knopf „Kopierfreundlich“ für den Schwarz-Weiß-Kopierer.
@@ -101,7 +101,8 @@ Ein Klick auf **„Lösung“** zeigt alle Lösungen in Rot: Lücken, Beschriftu
 - **Quellen:** PDF, Word, PowerPoint, Bilder (mit Texterkennung), Textdateien, Webseiten und YouTube-Videos (über das Transkript, wenn eines abrufbar ist). Einfach in die Seitenleiste ziehen.
 - **Eine Quelle auf ein leeres Feld ziehen** legt dort einen neuen Baustein an, der mit dieser Quelle verknüpft ist.
 - **KI auf Knopfdruck:** Die KI füllt Texte, Lückentexte, Aufgaben, Kreuzworträtsel, Suchsel und Zuordnungen – **nur aus Ihren Quellen** und auf Deutsch. Ein kurzer Wunsch genügt, etwa „nur Begriffe zur Bewehrung“. Steht schon etwas im Feld, fragt KAUZ vorher nach.
-- **Die KI läuft auf Ihrem Rechner.** Ihre Unterlagen gehen nicht ins Internet. Das Sprachmodell (Gemma, etwa 4,2 GB) wird einmal heruntergeladen und bleibt dann auf dem Gerät.
+- **Die KI läuft auf Ihrem Rechner.** Ihre Unterlagen gehen nicht ins Internet. Das Sprachmodell wird einmal heruntergeladen und bleibt dann auf dem Gerät: **Gemma 4 E4B** (etwa 4,2 GB, genauer) oder auf schwächeren Rechnern **Gemma 4 E2B** (etwa 2,6 GB, schneller). KAUZ wählt das passende von selbst; ändern lässt es sich jederzeit.
+- **Quellseiten fürs Blatt:** Zwei Seiten aus einem PDF oder Buch wählen – KAUZ setzt sie als eigene Seiten mit Kopf- und Fußzeile und Quellenangabe vor (oder hinter) Ihre Aufgaben.
 - **Lange PDFs?** Wählen Sie einfach die Seiten, mit denen die KI arbeiten soll – KAUZ zeigt, ob sie die Auswahl ganz lesen kann.
 - **Kann Ihr Rechner die KI, ist sie von selbst an.** Ohne KI geht alles genauso: Ein Klick auf „Manuell“ schaltet sie ab, und alle KI-Knöpfe verschwinden.
 
@@ -127,7 +128,7 @@ Ein Klick auf **„Lösung“** zeigt alle Lösungen in Rot: Lücken, Beschriftu
 
 Einen aktuellen Browser, am besten Chrome oder Edge. Ohne KI läuft KAUZ auf jedem Rechner.
 
-Für die KI braucht es am besten 16 GB Arbeitsspeicher und gut 4 GB freien Platz. Beim Start zeigt eine Ampel am
+Für die KI braucht es am besten 16 GB Arbeitsspeicher und gut 4 GB freien Platz. Mit weniger als 8 GB nimmt KAUZ das kleinere Modell E2B. Beim Start zeigt eine Ampel am
 Schalter „KI“, wie schnell sie auf Ihrem Rechner ist:
 
 - 🟢 **schnell** – der Browser rechnet per **WebGPU** auf der Grafikeinheit: etwa 5–15 Sekunden je Baustein.

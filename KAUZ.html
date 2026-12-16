@@ -1922,6 +1922,14 @@ kbd {
 .ul-menue .menu-item:disabled { opacity: 0.45; cursor: default; }
 .ul-menue .menu-item:disabled:hover { background: none; }
 .ab-text blockquote { margin: 0 0 0 12.5mm; padding: 0; border: 0; }
+/* Tabellen im Text-Baustein: gleich breite Spalten, druckfeste Linien, Kopfzeile in der Blattfarbe */
+.ab-text table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 1mm 0 1.5mm; white-space: normal; }
+.ab-text :is(td, th) { border: 0.3mm solid #52525b; padding: 0.8mm 1.4mm; vertical-align: top; text-align: left; overflow-wrap: anywhere; line-height: 1.35; }
+.ab-text th { font-weight: 700; background: color-mix(in srgb, var(--ab-accent) 12%, #fff); color: var(--ab-ink, #1d1d1f); }
+.ab-text :is(td, th) > :is(p, ul, ol) { margin: 0; }
+.ab-text td.ab-zl { position: relative; color: var(--ab-loesung); }
+.ab-text td.ab-zl:empty::after, .ab-text td.ab-zl:has(> br:only-child)::after { content: "Lösung"; position: absolute; left: 1.4mm; top: 0.8mm; font-size: 0.8em; font-style: italic; opacity: 0.55; pointer-events: none; }
+.is-lt .ab-text :is(td, th) { line-height: 2.05; }
 
 /* QR-Code: Karte mit zartem Rand; Code in dunkler Schulfarbe (Kontrast bleibt scannbar) */
 .typ-qr { border: 0.3mm solid var(--ab-soft); }
@@ -2247,6 +2255,8 @@ kbd {
   [contenteditable]:focus, [contenteditable]:focus-visible { outline: none !important; box-shadow: none !important; caret-color: transparent; }
   .ab-seiten:not(.mit-loesung) .is-lt .ab-luecke { color: transparent; }
   .is-lt .ab-luecke { background: none; }
+  .ab-seiten:not(.mit-loesung) .ab-text td.ab-zl, .ab-seiten:not(.mit-loesung) .ab-text td.ab-zl * { color: transparent !important; }
+  .ab-text td.ab-zl::after { content: none !important; }
   .ab-seiten:not(.mit-loesung) .zeige-anfang .ab-luecke::first-letter { color: #1d1d1f; }
 }
 
@@ -2354,6 +2364,24 @@ kbd {
 .set-ki-zeile { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
 .set-ki-zeile > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .ki-datei { cursor: pointer; }
+.ql-blatt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-surface-alt); }
+.ql-blatt > div:first-child { flex: 1 1 260px; }
+.ql-blatt-knoepfe { gap: 6px; flex-wrap: nowrap; }
+.tb-tabelle { min-width: 220px; padding: 8px; }
+.tb-tab-titel { margin: 0 2px 6px; font-size: 12px; font-weight: 600; }
+.tb-tab-raster { display: grid; grid-template-columns: repeat(var(--sp), 20px); gap: 3px; }
+.tb-tab-raster button { width: 20px; height: 16px; padding: 0; border: 1px solid var(--color-border); border-radius: 3px; background: var(--color-surface); cursor: pointer; }
+.tb-tab-raster button.is-an { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 25%, var(--color-surface)); }
+.tb-tab-tipp { margin: 6px 2px 0; max-width: 200px; }
+.set-ki-wahl { display: flex; width: 100%; margin-bottom: 8px; }
+.set-ki-wahl button { flex: 1; white-space: nowrap; }
+.set-ki .set-ki-zeile + .set-ki-zeile { margin-top: 4px; }
+.ki-modellwahl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 14px; }
+.ki-modell { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; text-align: left; padding: 10px 12px; border-radius: 10px;
+  border: 1.5px solid var(--color-border); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ki-modell[aria-checked="true"] { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
+.ki-modell small { flex-basis: 100%; color: var(--color-text-muted); line-height: 1.35; }
+.ki-modell-empf { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--color-primary) 15%, transparent); }
 .ki-sheet { width: min(580px, 100%); }
 .ki-sheet .sheet-actions { flex-wrap: nowrap; }
 .ki-sheet .sheet-actions .btn { white-space: nowrap; }
@@ -2714,6 +2742,7 @@ kbd {
         <symbol id="i-links" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></symbol>
         <symbol id="i-mitte" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></symbol>
         <symbol id="i-rechts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></symbol>
+        <symbol id="i-tabelle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 4v16M15 4v16"/></symbol>
         <symbol id="i-blocksatz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></symbol>
         <symbol id="i-radierer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3M5 20h6M13 4 8 20M15 15l5 5M20 15l-5 5"/></symbol>
         <symbol id="i-marker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></symbol>
@@ -2841,6 +2870,15 @@ kbd {
                 <p x-text="kiAmpelText"></p>
                 <button type="button" class="btn btn-ghost btn-sm" x-show="kiAmpel !== 'gruen'" @click.stop="kiAmpelZeigen = false; webgpuOffen = true" x-text="kiAmpel === 'gelb' ? 'So wird die KI schneller' : 'Anleitung: KI einschalten'"></button>
               </div>
+              <!-- Großes Modell auf diesem Rechner zu langsam: einmal das kleine anbieten -->
+              <div class="ki-ampel-pop" x-show="kiLangsam && !kiAmpelZeigen" x-cloak x-transition.opacity role="alertdialog" aria-label="Schnelleres Sprachmodell">
+                <p class="ki-ampel-kopf"><span class="ki-ampel is-gelb"></span> <b>Die KI ist hier recht langsam</b></p>
+                <p>Das kleinere Sprachmodell Gemma 4 E2B ist etwa 1,5-mal so schnell und kaum schlechter. Dafür werden einmalig 2,6&nbsp;GB gespeichert.</p>
+                <div class="row">
+                  <button type="button" class="btn btn-primary btn-sm" @click="kiLangsamAntwort(true)">Kleineres Modell nehmen</button>
+                  <button type="button" class="btn btn-ghost btn-sm" @click="kiLangsamAntwort(false)">Nein, danke</button>
+                </div>
+              </div>
             </div>
             <button type="button" class="btn btn-sm btn-primary druck-btn" @click="drucken()" title="Drucken oder als PDF speichern">
               <svg class="icon-sm"><use href="#i-printer" /></svg> <span class="tab-label">Drucken / PDF</span>
@@ -2862,12 +2900,20 @@ kbd {
                   </div>
                   <p class="muted small set-hint" style="margin-top: 8px">Betrifft nur die Oberfläche. Die Farben der Arbeitsblätter stellst du links unter „Layout &amp; Design“ ein.</p>
                 </section>
-                <section class="set-sec set-ki" style="padding: 0 12px 12px" x-show="kiGespeichert > 0" x-cloak>
-                  <p class="popover-title">KI</p>
-                  <div class="set-ki-zeile">
-                    <span><svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg> <span x-text="'Sprachmodell · ' + kiGBText(kiGespeichert) + ' GB' + (kiModellDa ? '' : ' (unvollständig)')"></span></span>
-                    <button type="button" class="btn btn-sm" :class="kiLoeschenFrage ? 'btn-danger' : 'btn-ghost'" @click="kiModellLoeschen()" title="Gespeichertes Sprachmodell von diesem Rechner löschen" x-text="kiLoeschenFrage ? 'Wirklich entfernen?' : 'Entfernen'"></button>
+                <section class="set-sec set-ki" style="padding: 0 12px 12px" x-show="kiAmpel === 'gruen' || kiAmpel === 'gelb' || kiModellListe.some((m) => m.gespeichert)" x-cloak>
+                  <p class="popover-title">KI-Sprachmodell</p>
+                  <div class="segmented set-ki-wahl" role="radiogroup" aria-label="Sprachmodell">
+                    <button type="button" role="radio" :aria-checked="!['e4b', 'e2b'].includes(ui.kiModell)" @click="kiModellSetzen('auto')" :title="'Passend zu diesem Rechner: ' + kiModellAutoName">Automatisch</button>
+                    <button type="button" role="radio" :aria-checked="ui.kiModell === 'e4b'" @click="kiModellSetzen('e4b')" title="Gemma 4 E4B – genauer, braucht eine gute Grafikeinheit (4,2 GB)">E4B</button>
+                    <button type="button" role="radio" :aria-checked="ui.kiModell === 'e2b'" @click="kiModellSetzen('e2b')" title="Gemma 4 E2B – etwa 1,5-mal so schnell, für schwächere Rechner (2,6 GB)">E2B</button>
                   </div>
+                  <template x-for="m in kiModellListe" :key="m.id">
+                    <div class="set-ki-zeile" x-show="m.gespeichert > 0 || m.id === kiModellId">
+                      <span><svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg>
+                        <span x-text="m.name + (m.id === kiModellId ? ' (aktiv)' : '') + ' · ' + (m.gespeichert ? kiGBText(m.gespeichert) + ' GB' + (m.gespeichert < m.groesse ? ' von ' + kiGBText(m.groesse) : '') : 'noch nicht gespeichert')"></span></span>
+                      <button type="button" class="btn btn-sm" x-show="m.gespeichert > 0" :class="kiLoeschenFrage === m.id ? 'btn-danger' : 'btn-ghost'" @click="kiModellLoeschen(m.id)" title="Gespeichertes Sprachmodell von diesem Rechner löschen" x-text="kiLoeschenFrage === m.id ? 'Wirklich entfernen?' : 'Entfernen'"></button>
+                    </div>
+                  </template>
                 </section>
                 <section class="set-sec set-info" style="padding: 0 12px 12px">
                   <p class="popover-title">Hilfe &amp; Updates</p>
@@ -3253,6 +3299,40 @@ kbd {
               <button type="button" class="tb-btn" :aria-pressed="fmt.aktiv && fmt.liste === 'ol'" @click="fmListe('ol')" title="Nummerierung"><svg class="icon-sm"><use href="#i-nummer" /></svg></button>
               <button type="button" class="tb-btn" @click="fmBefehl('outdent')" title="Einzug verkleinern (Umschalt+Tab)"><svg class="icon-sm"><use href="#i-einzug-minus" /></svg></button>
               <button type="button" class="tb-btn" @click="fmBefehl('indent')" title="Einzug vergrößern (Tab in Listen)"><svg class="icon-sm"><use href="#i-einzug-plus" /></svg></button>
+              <div class="tb-split popover-anchor">
+                <button type="button" class="tb-btn" :aria-pressed="fmt.aktiv && fmt.tabelle" @click="fmMenueAuf('tabelle')" :title="fmt.tabelle ? 'Tabelle bearbeiten: Zeilen, Spalten, Kopfzeile, Lösungszelle' : 'Tabelle einfügen'" :aria-expanded="fmMenue === 'tabelle'"><svg class="icon-sm"><use href="#i-tabelle" /></svg></button>
+                <div class="popover tb-menue tb-tabelle" x-show="fmMenue === 'tabelle'" x-cloak>
+                  <template x-if="!fmt.tabelle">
+                    <div>
+                      <p class="tb-tab-titel tabular" x-text="fmTabWahl.z ? fmTabWahl.z + ' Zeilen × ' + fmTabWahl.s + ' Spalten' : 'Tabelle einfügen'"></p>
+                      <div class="tb-tab-raster" :style="{ '--sp': fmTabRaster.s }" @mouseleave="fmTabWahl = { z: 0, s: 0 }">
+                        <template x-for="k in fmTabRaster.z * fmTabRaster.s" :key="k">
+                          <button type="button" :class="{ 'is-an': Math.ceil(k / fmTabRaster.s) <= fmTabWahl.z && ((k - 1) % fmTabRaster.s) + 1 <= fmTabWahl.s }"
+                            @mouseenter="fmTabWahl = { z: Math.ceil(k / fmTabRaster.s), s: ((k - 1) % fmTabRaster.s) + 1 }"
+                            @click="fmTabelleEinfuegen(Math.ceil(k / fmTabRaster.s), ((k - 1) % fmTabRaster.s) + 1)"
+                            :aria-label="Math.ceil(k / fmTabRaster.s) + ' Zeilen, ' + (((k - 1) % fmTabRaster.s) + 1) + ' Spalten'"></button>
+                        </template>
+                      </div>
+                      <p class="muted small tb-tab-tipp">Die erste Zeile wird Kopfzeile. Tab springt zur nächsten Zelle.</p>
+                    </div>
+                  </template>
+                  <template x-if="fmt.tabelle">
+                    <div>
+                      <button type="button" class="menu-item" @click="fmTabelle('zeileOben')">Zeile oberhalb einfügen</button>
+                      <button type="button" class="menu-item" @click="fmTabelle('zeileUnten')">Zeile unterhalb einfügen</button>
+                      <button type="button" class="menu-item" @click="fmTabelle('spalteLinks')">Spalte links einfügen</button>
+                      <button type="button" class="menu-item" @click="fmTabelle('spalteRechts')">Spalte rechts einfügen</button>
+                      <div class="menu-trenner"></div>
+                      <button type="button" class="menu-item" :aria-checked="fmt.kopf" @click="fmTabelle('kopf')">Kopfzeile (erste Zeile fett)</button>
+                      <button type="button" class="menu-item" :aria-checked="fmt.zl" @click="fmTabelle('loesung')" title="Der Inhalt dieser Zelle steht nur in der Lösung – auf dem Schülerblatt bleibt sie zum Ausfüllen leer">Lösungszelle (Schüler füllen aus)</button>
+                      <div class="menu-trenner"></div>
+                      <button type="button" class="menu-item" @click="fmTabelle('zeileWeg')">Zeile löschen</button>
+                      <button type="button" class="menu-item" @click="fmTabelle('spalteWeg')">Spalte löschen</button>
+                      <button type="button" class="menu-item" @click="fmTabelle('weg')">Tabelle löschen</button>
+                    </div>
+                  </template>
+                </div>
+              </div>
             </fieldset>
             <span class="tb-trenner"></span>
             <fieldset class="tb-gruppe" :disabled="!fmZiel">
@@ -3703,6 +3783,15 @@ kbd {
               <button type="button" class="icon-btn" aria-label="Schließen" @click="kiEinrichtenAbbrechen()"><svg class="icon"><use href="#i-x" /></svg></button>
             </div>
             <p x-text="kiEinrichtenText()"></p>
+            <div class="ki-modellwahl" role="radiogroup" aria-label="Sprachmodell">
+              <template x-for="m in kiModellListe" :key="m.id">
+                <button type="button" role="radio" class="ki-modell" :aria-checked="m.id === kiModellId" @click="kiEinrichtenModell(m.id)">
+                  <b x-text="m.name"></b> <span class="muted" x-text="kiGBText(m.groesse) + ' GB'"></span>
+                  <span class="ki-modell-empf" x-show="m.name === kiModellAutoName">passt zu diesem Rechner</span>
+                  <small x-text="m.id === 'e4b' ? 'Genauer und fachlich sicherer. Braucht eine gute Grafikeinheit: etwa 5–15 Sekunden je Baustein.' : 'Etwa 1,5-mal so schnell, kaum schlechter. Für Rechner mit eingebauter Grafik oder ohne Grafikeinheit.'"></small>
+                </button>
+              </template>
+            </div>
             <div class="sheet-actions">
               <button type="button" class="btn btn-ghost" @click="kiEinrichtenAbbrechen()">Abbrechen</button>
               <label class="btn btn-ghost ki-datei" title="Modelldatei (.gguf) von diesem Rechner oder einem USB-Stick übernehmen – spart den Download">Datei wählen …<input type="file" class="sr-only" accept=".gguf" @change="kiEinrichtenStart($event.target.files[0] || null); $event.target.value = ''" /></label>
@@ -3848,7 +3937,7 @@ kbd {
               <template x-if="!qd.neu && qd.typ === 'pdf' && qd.seiten > 1 && qd.status !== 'laedt'">
                 <div class="ql-seiten">
                   <div class="row-between">
-                    <span class="label" style="margin: 0">Seiten für die KI</span>
+                    <span class="label" style="margin: 0">Seiten für KI und Blatt</span>
                     <span class="small" :class="qlUmfang(qd) > kiQuelleMax ? 'ql-zulang' : 'muted'" x-text="qlUmfangText(qd)"></span>
                   </div>
                   <input class="input" x-model="qd.auswahl" placeholder="alle – oder z. B. 3–5, 8" aria-label="Seiten für die KI" />
@@ -3858,6 +3947,20 @@ kbd {
                     </template>
                   </div>
                   <p class="muted small" style="margin: 0" x-text="qd.scan ? 'Eingescanntes PDF: Der Text wird nur für die gewählten Seiten erkannt – neue Seiten beim Speichern. Die KI liest nur die gewählten Seiten.' : 'Die KI liest nur die gewählten Seiten. Die übrigen bleiben gespeichert und lassen sich jederzeit wieder dazunehmen.'"></p>
+                </div>
+              </template>
+              <!-- Quellseiten: gewählte PDF-Seiten (oder das Bild) als eigene Seiten aufs Arbeitsblatt -->
+              <template x-if="qlBlattKann(qd)">
+                <div class="ql-blatt">
+                  <div>
+                    <span class="label" style="margin: 0">Material für die Schüler</span>
+                    <p class="muted small" style="margin: 2px 0 0" x-text="qd.typ === 'pdf' ? 'Die gewählten Seiten kommen als eigene Seiten mit Kopf- und Fußzeile aufs Blatt – wie im Buch, zum Zuschneiden und Beschriften.' : 'Das Bild kommt als eigene Seite mit Kopf- und Fußzeile aufs Blatt.'"></p>
+                  </div>
+                  <div class="row ql-blatt-knoepfe">
+                    <button type="button" class="btn btn-sm" :disabled="!!qlBlatt" @click="quelleAufsBlatt(qd, 'anfang')" title="Vor die erste Seite (hinter ein Inhaltsverzeichnis) – die Aufgaben folgen danach">
+                      <svg class="icon-sm"><use href="#i-datei" /></svg> <span x-text="qlBlatt ? qlBlatt.text : qlBlattKnopf(qd) + ' – vorne'"></span></button>
+                    <button type="button" class="btn btn-sm btn-ghost" :disabled="!!qlBlatt" x-show="!qlBlatt" @click="quelleAufsBlatt(qd, 'ende')" title="Hinter die letzte Seite, z. B. als Anhang">ans Ende</button>
+                  </div>
                 </div>
               </template>
               <template x-if="!qd.neu || qd.typ !== 'link'">
@@ -6497,7 +6600,7 @@ var qrcode = function() {
 }));
     </script>
     <script type="module">
-const KAUZ_VERSION = "1.1.2", KAUZ_STAND = "2026-12-15T15:42:47Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
+const KAUZ_VERSION = "1.2.0", KAUZ_STAND = "2026-12-16T05:35:54Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
 const BS_BRIDGE_SKRIPT = "// ==UserScript==\n// @name         KAUZ-Bridge (YouTube-Transkripte)\n// @namespace    kauz-arbeitsblatt\n// @version      1.0.1\n// @description  Holt f\u00fcr KAUZ Titel und Transkript von YouTube-Videos \u2013 direkt aus deinem Browser, ohne fremde Dienste. Nur lesend.\n// @author       KAUZ \u2013 Kaufis Arbeitsblatt- & Unterrichts-Zentrale\n// @match        file:///*arbeitsblattassistent*\n// @match        file:///*KAUZ*\n// @match        file:///*kauz*\n// @match        http://localhost/*\n// @match        http://127.0.0.1/*\n// @connect      www.youtube.com\n// @connect      youtube.com\n// @grant        GM_xmlhttpRequest\n// @grant        GM.xmlHttpRequest\n// @sandbox      JavaScript\n// @run-at       document-start\n// @noframes\n// ==/UserScript==\n\n/*\n * Protokoll (postMessage im selben Fenster):\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-hallo\" }                 Bridge \u2192 KAUZ  { kauz: \"bridge-da\", version }\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-yt\", id, video }         Bridge \u2192 KAUZ  { kauz: \"bridge-yt-daten\", id, titel, kanal, text, sprache, auto }\n *                                                                          | { kauz: \"bridge-yt-fehler\", id, text }\n * Weg: Video-Seite (Titel, API-Schl\u00fcssel, Untertitelspuren) \u2192 Innertube-Player als Android-App (liefert\n * Untertitel-Links ohne PO-Token) \u2192 Untertitel-XML. F\u00e4llt einer aus, wird der n\u00e4chste versucht.\n */\n(function () {\n  const VERSION = \"1.0.1\";\n  // Ohne @grant (z. B. wenn oben noch \u201e@grant none\u201c aus der Tampermonkey-Vorlage steht) gibt es keine GM-Funktionen\n  const gm = typeof GM_xmlhttpRequest === \"function\" ? GM_xmlhttpRequest : typeof GM !== \"undefined\" && typeof GM.xmlHttpRequest === \"function\" ? GM.xmlHttpRequest : null;\n  const OHNE_RECHTE = \"Tampermonkey gibt der Bridge keine Rechte (GM_xmlhttpRequest fehlt). Meist steht im Skriptkopf noch \u201e@grant none\u201c aus der Vorlage. L\u00f6sung: Bridge in Tampermonkey l\u00f6schen und \u00fcber \u201eBridge installieren\u201c in KAUZ neu installieren\";\n  const holen = (url, o = {}) =>\n    new Promise((ok, nein) => {\n      if (!gm) return nein(new Error(OHNE_RECHTE));\n      gm({\n        url, method: o.method || \"GET\", headers: o.headers, data: o.body, anonymous: !!o.anonym, timeout: 30000,\n        onload: (r) => ok({ status: r.status, text: r.responseText }),\n        onerror: () => nein(new Error(\"YouTube nicht erreichbar \u2013 Internet oder Tampermonkey-Freigabe pr\u00fcfen\")),\n        ontimeout: () => nein(new Error(\"YouTube antwortet nicht (Zeit\u00fcberschreitung)\")),\n      });\n    });\n  const lokal = location.protocol === \"file:\" || location.origin === \"null\";\n  const senden = (m) => window.postMessage(m, lokal ? \"*\" : location.origin);\n\n  // JSON-Array/Objekt ab Position i herausschneiden (Klammern z\u00e4hlen, Strings beachten)\n  function jsonAb(t, i) {\n    let tiefe = 0, inStr = false;\n    for (let k = i; k < t.length; k++) {\n      const c = t[k];\n      if (inStr) { if (c === \"\\\\\") k++; else if (c === '\"') inStr = false; continue; }\n      if (c === '\"') inStr = true;\n      else if (c === \"[\" || c === \"{\") tiefe++;\n      else if ((c === \"]\" || c === \"}\") && --tiefe === 0) return t.slice(i, k + 1);\n    }\n    return null;\n  }\n  const entities = (s) => { const d = new DOMParser().parseFromString(\"<!doctype html><body>\" + s, \"text/html\"); return d.body.textContent || \"\"; };\n  function spurenAus(json) { return json?.captions?.playerCaptionsTracklistRenderer?.captionTracks || []; }\n  function besteSpur(spuren) {\n    const rang = (s) => (s.languageCode?.startsWith(\"de\") ? 0 : s.languageCode?.startsWith(\"en\") ? 2 : 4) + (s.kind === \"asr\" ? 1 : 0);\n    return [...spuren].sort((a, b) => rang(a) - rang(b))[0];\n  }\n  function xmlZuText(xml) {\n    // srv1: <text start dur>\u2026</text>   srv3: <p t d><s>\u2026</s></p>\n    let teile = [...xml.matchAll(/<text\\b[^>]*>([\\s\\S]*?)<\\/text>/g)].map((m) => m[1]);\n    if (!teile.length) teile = [...xml.matchAll(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, \"\"));\n    // YouTube kodiert doppelt (&amp;#39;) \u2192 zweimal entschl\u00fcsseln\n    return entities(entities(teile.join(\" \").replace(/<[^>]+>/g, \"\"))).replace(/\\[(Musik|Music|Applaus|Applause)\\]/gi, \" \").replace(/\\s+/g, \" \").trim();\n  }\n\n  async function transkript(video) {\n    const fehler = [];\n    let titel = \"\", kanal = \"\", key = \"\", webSpuren = [];\n    // 1) Video-Seite (mit deinen YouTube-Cookies \u2192 keine Zustimmungsseite)\n    try {\n      const r = await holen(\"https://www.youtube.com/watch?v=\" + video + \"&hl=de\");\n      const t = r.text;\n      key = t.match(/\"INNERTUBE_API_KEY\":\"([^\"]+)\"/)?.[1] || \"\";\n      const i = t.indexOf(\"ytInitialPlayerResponse\");\n      const j = i >= 0 ? t.indexOf(\"{\", i) : -1;\n      const pr = j >= 0 ? JSON.parse(jsonAb(t, j) || \"{}\") : {};\n      titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\";\n      webSpuren = spurenAus(pr);\n      if (pr.playabilityStatus?.status && pr.playabilityStatus.status !== \"OK\" && !titel) fehler.push(\"Video nicht verf\u00fcgbar (\" + (pr.playabilityStatus.reason || pr.playabilityStatus.status) + \")\");\n    } catch (e) { fehler.push(e.message); }\n    // 2) Innertube-Player als Android-App \u2192 Untertitel-Links ohne PO-Token\n    const versuche = [];\n    try {\n      const r = await holen(\"https://www.youtube.com/youtubei/v1/player?prettyPrint=false\" + (key ? \"&key=\" + key : \"\"), {\n        method: \"POST\", anonym: true, headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ context: { client: { clientName: \"ANDROID\", clientVersion: \"20.10.38\", hl: \"de\" } }, videoId: video }),\n      });\n      const pr = JSON.parse(r.text || \"{}\");\n      if (!titel) { titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\"; }\n      const s = besteSpur(spurenAus(pr)); if (s) versuche.push(s);\n    } catch (e) { fehler.push(\"Player: \" + e.message); }\n    const w = besteSpur(webSpuren); if (w) versuche.push(w);\n    const fehlerMit = (text) => Object.assign(new Error(text), { titel, kanal });\n    if (!versuche.length) {\n      if (!webSpuren.length && !fehler.length) throw fehlerMit(\"Zu diesem Video gibt es keine Untertitel \u2013 auch keine automatischen\");\n      throw fehlerMit(fehler.join(\" \u00b7 \") || \"Keine Untertitel gefunden\");\n    }\n    // 3) Untertitel laden\n    for (const spur of versuche) {\n      try {\n        const r = await holen(spur.baseUrl.replace(/&fmt=[^&]*/, \"\"), { anonym: true });\n        const text = xmlZuText(r.text || \"\");\n        if (text) return { titel, kanal, text, sprache: spur.languageCode || \"\", auto: spur.kind === \"asr\" };\n        fehler.push(\"leere Antwort\");\n      } catch (e) { fehler.push(e.message); }\n    }\n    throw fehlerMit(\"YouTube hat das Transkript nicht herausgegeben (\" + fehler.join(\" \u00b7 \") + \")\");\n  }\n\n  window.addEventListener(\"message\", async (e) => {\n    if (e.source !== window) return;\n    const d = e.data;\n    if (d?.kauz === \"bridge-hallo\") senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n    else if (d?.kauz === \"bridge-yt\" && /^[\\w-]{11}$/.test(d.video || \"\")) {\n      if (!gm) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: OHNE_RECHTE }); return; }\n      try { senden({ kauz: \"bridge-yt-daten\", id: d.id, ...(await transkript(d.video)) }); }\n      catch (err) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: err.message, titel: err.titel || \"\", kanal: err.kanal || \"\" }); }\n    }\n  });\n  senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n})();\n";
 /* ============================================================
    KAUZ – Arbeitsblatt-Editor: Seitenlayout, Kopf/Fuß, Schul-Design
@@ -7391,7 +7494,7 @@ function bsState() {
     // Was beim Füllen zusätzlich passiert (nur wenn nichts dagegen spricht)
     karteHinweis(b) {
       if (this.kiGrund(b, true)) return "";
-      if (KI_MOTOR.stand && !this.kiModellDa && this.kiStatus !== "laden") return "Beim ersten Mal wird das Sprachmodell gespeichert (" + kiGB(KI_MODELL.groesse) + "\u00a0GB) – du wirst vorher gefragt.";
+      if (KI_MOTOR.stand && !this.kiModellDa && this.kiStatus !== "laden") return "Beim ersten Mal wird das Sprachmodell gespeichert (" + kiGB(this.kiModellJetzt.groesse) + "\u00a0GB) – du wirst vorher gefragt.";
       if (this.kiStatus !== "bereit") return "Die KI lädt noch" + (this.kiStatus === "laden" ? " (" + this.kiProzent + ")" : "") + ". Der Baustein wird gefüllt, sobald sie bereit ist.";
       return "";
     },
@@ -7636,7 +7739,7 @@ function bsState() {
     /* ---------- Text ---------- */
     // b.html zuerst lesen, sonst verliert der Effekt beim Tippen seine Abhängigkeit
     textSync(el, b) { const h = b.html || ""; if (document.activeElement !== el && el.innerHTML !== h) el.innerHTML = h; },
-    textSpeichern(el, b) { b.html = el.textContent.trim() || el.querySelector("img") ? el.innerHTML : ""; },
+    textSpeichern(el, b) { b.html = el.textContent.trim() || el.querySelector("img, table") ? el.innerHTML : ""; },
 
     /* ---------- QR-Code ---------- */
     qrSvg(url) { return bsQrSvg(url); },
@@ -8299,6 +8402,30 @@ async function qlPdfText(blob, melde, { nur, alt } = {}) {
   return { text: seiten.map((t, i) => (n > 1 ? "— Seite " + (i + 1) + " —\n" : "") + t).join("\n\n").trim(), seiten: n, scan, ...(auswahl ? { auswahl } : {}) };
 }
 
+/* ---------------- Quellseiten: PDF-Seiten als Bild aufs Arbeitsblatt (Material für die Schüler) ----------------
+   Jede Seite wird scharf gerendert (längste Seite BD_MAX Pixel ≈ 200 dpi auf A4) und kommt als Bild-Baustein
+   auf eine eigene Blattseite – mit Kopf- und Fußzeile des Blatts; zuschneiden und beschriften wie jedes Bild. */
+async function qlPdfSeitenBilder(blob, nummern, melde) {
+  const lib = await qlPdfjs();
+  const pdf = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }).promise;
+  const out = [];
+  try {
+    for (const [k, nr] of nummern.entries()) {
+      melde?.("Seite " + nr + " wird vorbereitet (" + (k + 1) + " / " + nummern.length + ") …");
+      const seite = await pdf.getPage(nr), v1 = seite.getViewport({ scale: 1 });
+      const vp = seite.getViewport({ scale: BD_MAX / Math.max(v1.width, v1.height) }), c = document.createElement("canvas");
+      c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+      await seite.render({ canvas: c, canvasContext: x, viewport: vp }).promise;
+      const b = await bdAlsBlob(c, "image/jpeg");
+      if (!b) throw new Error("Seite " + nr + " ließ sich nicht umwandeln");
+      out.push({ nr, blob: b, iw: c.width, ih: c.height });
+      c.width = c.height = 0; // Speicher gleich freigeben
+    }
+  } finally { pdf.destroy?.(); }
+  return out;
+}
+
 /* ---------------- Word, PowerPoint, OpenOffice (ZIP mit XML) ---------------- */
 async function qlOfficeText(blob, typ) {
   const z = await zipLesen(blob), dec = new TextDecoder();
@@ -8507,6 +8634,7 @@ function qlState() {
     quelleZiel: null,    // Baustein unter der gezogenen Quelle
     quellenOver: false,  // Dateien schweben über den Quellen
     qlHinweis: "",
+    qlBlatt: null,       // Quellseiten werden gerade vorbereitet: { text }
 
     async qlInit() {
       bsBridge.melde = () => {
@@ -8682,6 +8810,47 @@ function qlState() {
       return (nr ? nr.length + " von " + qd.seiten : "Alle " + qd.seiten) + " Seiten · " + (n <= KI_QUELLE_MAX ? "die KI liest sie ganz" : "zu lang – die KI liest nur passende Abschnitte");
     },
     quelleWoerter(t) { return bsWoerter(t); },
+
+    /* ---------- Quellseiten aufs Blatt ---------- */
+    qlBlattKann(qd) { return !qd.neu && qd.datei && (qd.typ === "pdf" || qd.typ === "bild") && qd.status !== "laedt"; },
+    qlBlattNummern(qd) { return qd.typ === "pdf" ? qlAuswahlLesen(qd.auswahl, qd.seiten) || this.qlSeitenListe(qd) : [1]; },
+    qlBlattKnopf(qd) {
+      if (qd.typ !== "pdf") return "Als Seite aufs Arbeitsblatt";
+      const n = this.qlBlattNummern(qd).length;
+      return (n === 1 ? "Seite " + this.qlBlattNummern(qd)[0] : n + " Seiten") + " aufs Arbeitsblatt";
+    },
+    // Gewählte Seiten (bzw. das Bild) als eigene Blattseiten einfügen: am Anfang (hinter einem Inhaltsverzeichnis) oder am Ende.
+    // Ist das Blatt noch ganz leer, kommen die Quellseiten davor – die leere Seite bleibt für die Aufgaben.
+    async quelleAufsBlatt(qd, wo = "anfang") {
+      const e = this.quellen.find((x) => x.id === qd.id); if (!e || this.qlBlatt) return;
+      const nummern = this.qlBlattNummern(qd);
+      if (nummern.length > 12 && !confirm(nummern.length + " Seiten als Bilder aufs Arbeitsblatt? Das wird ein dicker Stapel – oft reichen wenige Seiten.")) return;
+      this.qlBlatt = { text: "wird vorbereitet …" };
+      try {
+        const blob = await qlDateiHol(e.id); if (!blob) throw new Error("Die Originaldatei fehlt");
+        const bilder = e.typ === "pdf" ? await qlPdfSeitenBilder(blob, nummern, (t) => (this.qlBlatt.text = t)) : [{ nr: 0, ...(await bdAufbereiten(blob)) }];
+        this.quelleUebernehmen(); // Seitenwahl und Titel merken, Dialog zu
+        const titel = (e.titel || "Quelle").trim(), seiten = this.dok.seiten;
+        let i = wo === "ende" ? seiten.length : 0;
+        while (wo !== "ende" && i < seiten.length && abIstInhalt(seiten[i])) i++;
+        const ut = (seiten[i] || seiten[i - 1])?.unterthema || "";
+        const neu = [];
+        for (const bl of bilder) {
+          const id = "bild-" + abId();
+          await bdDbPut(id, bl.blob); this.bdUrlSetzen(id, bl.blob);
+          const s = { id: abId(), bloecke: [], unterthema: ut, quer: bl.iw > bl.ih * 1.1 };
+          s.bloecke.push({ id: abId(), typ: "bild", x: 0, y: 0, w: bsSp(s), h: bsZe(s), bild: id, iw: bl.iw, ih: bl.ih, aus: { ...BD_AUS0, ganz: true }, balken: [],
+            nachweis: "Quelle: " + titel + (bl.nr ? ", S. " + bl.nr : ""), quellSeite: { quelle: e.id, seite: bl.nr || null } });
+          if (!s.quer) delete s.quer;
+          neu.push(s);
+        }
+        seiten.splice(i, 0, ...neu);
+        this.markiert = [];
+        this.pjMelde(neu.length === 1 ? "Quellseite eingefügt" : neu.length + " Quellseiten eingefügt");
+        this.$nextTick(() => this.zeigeSeite(i));
+      } catch (err) { this.pjMelde("Das ging nicht: " + (err.message || err), true); }
+      finally { this.qlBlatt = null; }
+    },
     qlGroesse(n) { return qlGroesse(n); },
 
     /* ---------- Dialog ---------- */
@@ -9514,8 +9683,16 @@ function fmSaeubern(html) {
       else if (name === "H1" || name === "H2") neu = zu("h2");
       else if (/^H[3-6]$/.test(name)) neu = zu("h3");
       else if (name === "UL" || name === "OL" || name === "LI") neu = zu(name.toLowerCase());
-      else if (name === "P" || name === "DIV" || name === "TR" || name === "BLOCKQUOTE" || name === "PRE") neu = zu("p");
-      else if (name === "TD" || name === "TH") { wandle(n, ziel); ziel.appendChild(document.createTextNode("\t")); continue; }
+      else if (name === "TABLE") { if (ziel.closest?.("table")) { wandle(n, ziel); continue; } neu = zu("table"); neu.className = "ab-tabelle"; } // keine Tabellen in Tabellen
+      else if (name === "THEAD" || name === "TBODY" || name === "TFOOT") { if (ziel.nodeName === "TABLE") { wandle(n, ziel); continue; } neu = zu("p"); }
+      else if (name === "TR") neu = ziel.nodeName === "TABLE" ? zu("tr") : zu("p");
+      else if (name === "TD" || name === "TH") {
+        if (ziel.nodeName !== "TR") { wandle(n, ziel); ziel.appendChild(document.createTextNode("\t")); continue; }
+        neu = zu(name.toLowerCase());
+        for (const a of ["colspan", "rowspan"]) if (+n.getAttribute(a) > 1) neu.setAttribute(a, Math.min(20, +n.getAttribute(a)));
+        wandle(n, neu); if (!neu.childNodes.length) neu.appendChild(zu("br")); ziel.appendChild(neu); continue;
+      }
+      else if (name === "P" || name === "DIV" || name === "BLOCKQUOTE" || name === "PRE") neu = zu("p");
       // Inline-Stile, die zählen: fett, kursiv, unterstrichen, Farbe
       const st = n.style;
       if (st) {
@@ -9533,6 +9710,7 @@ function fmSaeubern(html) {
     }
   };
   wandle(doc.body, out);
+  for (const t of out.querySelectorAll("table")) if (!t.querySelector("td, th")) t.remove();
   return out.innerHTML;
 }
 const fmEsc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -9542,7 +9720,7 @@ const fmEsc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g
 const UL_MIN_FIT = 8 / 10.5; // „Schrift anpassen“ verkleinert die Grundschrift höchstens bis 8 pt
 const ulEl = (b) => document.querySelector(`[data-block="${b.id}"] .ab-text`);
 const ulZuViel = (el) => el.scrollHeight - el.clientHeight > 2;
-const ulLeer = (n) => (n.nodeType === 3 ? !n.data.trim() : n.nodeType === 1 && !n.textContent.trim() && !n.querySelector?.("img"));
+const ulLeer = (n) => (n.nodeType === 3 ? !n.data.trim() : n.nodeType === 1 && !n.textContent.trim() && !/^(TABLE|TBODY|TR|TD|TH)$/.test(n.nodeName) && !n.querySelector?.("img, table"));
 function ulPutzen(n, ende) {
   let c;
   while ((c = ende ? n.lastChild : n.firstChild)) {
@@ -9576,12 +9754,35 @@ function ulAbschneiden(el) {
   // Listenpunkte nicht zerreißen: ganzen Punkt mitnehmen, sofern davor noch Text steht
   const li = n.parentElement.closest("li");
   if (li && el.contains(li)) { const vor = document.createRange(); vor.setStart(el, 0); vor.setEndBefore(li); if (vor.toString().trim()) r.setStartBefore(li); }
+  // Tabellen nur zwischen Zeilen teilen; die Fortsetzung bekommt die Kopfzeile noch einmal
+  const tr = n.parentElement.closest("tr"), tab = tr && el.contains(tr) ? tr.closest("table") : null;
+  let kopf = null;
+  if (tab) {
+    if (tr === tab.rows[0] || (tr === tab.rows[1] && fmTabKopf(tab))) r.setStartBefore(tab);
+    else { r.setStartBefore(tr); if (fmTabKopf(tab)) kopf = tab.rows[0].cloneNode(true); }
+  }
   const rest = document.createElement("div"); rest.appendChild(r.extractContents());
+  if (kopf) { const t2 = rest.querySelector("table"), z = t2?.rows[0]; z?.parentElement.insertBefore(kopf, z); }
   ulPutzen(el, true); ulPutzen(rest, false);
   // Nummerierung fortsetzen, wenn eine Liste geteilt wurde
   const alt = el.lastElementChild, neu = rest.firstElementChild;
   if (alt?.nodeName === "OL" && neu?.nodeName === "OL") neu.setAttribute("start", (+alt.getAttribute("start") || 1) + alt.children.length);
   return rest.innerHTML;
+}
+
+/* ---------------- Tabellen im Text-Baustein ---------------- */
+// <table class="ab-tabelle">, erste Zeile aus <th> = Kopfzeile, Zelle mit class="ab-zl" = Lösungszelle
+// (Inhalt nur in der Lösung zu sehen – die Schülerfassung hat dort ein leeres Feld zum Ausfüllen)
+const FM_TAB_RASTER = { z: 8, s: 8 };
+const fmZelle = (n) => (n?.nodeType === 1 ? n : n?.parentElement)?.closest?.("td, th") || null;
+const fmTabKopf = (t) => !!t.rows[0] && [...t.rows[0].cells].every((c) => c.nodeName === "TH");
+function fmTabelleHtml(z, sp, kopf) {
+  const zeile = (tag) => "<tr>" + `<${tag}><br></${tag}>`.repeat(sp) + "</tr>";
+  return `<table class="ab-tabelle"><tbody>${kopf ? zeile("th") : ""}${zeile("td").repeat(kopf ? z - 1 : z)}</tbody></table>`;
+}
+function fmCursorIn(zelle, ende = true) {
+  const r = document.createRange(); r.selectNodeContents(zelle); r.collapse(!ende);
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
 }
 
 // Wie viele Wörter passen in einen leeren Text-Baustein? (Probetext mit typischer Wortlänge, Binärsuche)
@@ -9616,7 +9817,9 @@ function fmState() {
     platz: {},                   // Block-ID → so viele Wörter passen in den (leeren) Text-Baustein
     ulMenue: null,               // { seite, id, left, top }
     ulDruck: null,               // Warnung vor dem Drucken: { n }
-    fmt: { aktiv: false, b: false, i: false, u: false, liste: "", block: "p", groesse: "10,5", ausrichtung: "left" },
+    fmt: { aktiv: false, b: false, i: false, u: false, liste: "", block: "p", groesse: "10,5", ausrichtung: "left", tabelle: false, kopf: false, zl: false },
+    fmTabWahl: { z: 0, s: 0 },   // Raster „Tabelle einfügen“: überfahrene Größe
+    fmTabRaster: FM_TAB_RASTER,
 
     fmInit() {
       try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch {}
@@ -9649,6 +9852,70 @@ function fmState() {
       const fit = parseFloat(getComputedStyle(el).getPropertyValue("--fit")) || 1;
       f.groesse = fmPt(parseFloat(getComputedStyle(knoten).fontSize) / fit).toLocaleString("de");
       f.ausrichtung = q("justifyCenter") ? "center" : q("justifyRight") ? "right" : q("justifyFull") ? "full" : "left";
+      const zelle = fmZelle(sel.anchorNode);
+      f.tabelle = !!zelle && el.contains(zelle);
+      f.kopf = f.tabelle && fmTabKopf(zelle.closest("table"));
+      f.zl = f.tabelle && zelle.classList.contains("ab-zl");
+    },
+
+    /* ---------- Tabellen ---------- */
+    fmTabelleEinfuegen(z, sp) {
+      const imText = this.fmt.aktiv, el = this.fmVorbereiten(); if (!el) return;
+      const sel = getSelection();
+      if (!imText) sel.collapseToEnd(); // ganzer Baustein markiert: anhängen statt ersetzen
+      if (fmZelle(sel.anchorNode)) return;
+      document.execCommand("insertHTML", false, fmTabelleHtml(z, sp, z > 1) + "<p><br></p>");
+      // Cursor in die erste Zelle der neuen Tabelle
+      const t = [...el.querySelectorAll("table")].find((x) => x.contains(sel.anchorNode) || x.nextElementSibling?.contains(sel.anchorNode)) || el.querySelector("table:last-of-type");
+      if (t?.rows[0]?.cells[0]) fmCursorIn(t.rows[0].cells[0]);
+      this.fmMenue = null; this.fmTabWahl = { z: 0, s: 0 };
+      this.fmNach(el);
+    },
+    fmTabelle(art) {
+      const sel = getSelection(), zelle = sel.rangeCount ? fmZelle(sel.anchorNode) : null, el = fmTextVon(zelle);
+      if (!zelle || !el) return;
+      const t = zelle.closest("table"), tr = zelle.parentElement, i = zelle.cellIndex;
+      const leer = (tag, wie) => { const c = document.createElement(tag); c.appendChild(document.createElement("br")); if (wie?.classList.contains("ab-zl")) c.className = "ab-zl"; return c; };
+      let ziel = zelle;
+      if (art === "zeileOben" || art === "zeileUnten") {
+        // neue Zeilen sind immer normale Zeilen; über der Kopfzeile geht nichts (sie bleibt oben)
+        const neu = document.createElement("tr");
+        for (const c of tr.cells) neu.appendChild(leer("td", c));
+        const oben = art === "zeileOben" && !(tr === t.rows[0] && fmTabKopf(t));
+        tr.parentElement.insertBefore(neu, oben ? tr : tr.nextSibling);
+        ziel = neu.cells[Math.min(i, neu.cells.length - 1)];
+      } else if (art === "spalteLinks" || art === "spalteRechts") {
+        for (const z of t.rows) {
+          const ref = z.cells[Math.min(i, z.cells.length - 1)], c = leer(ref?.nodeName === "TH" ? "th" : "td");
+          z.insertBefore(c, art === "spalteLinks" ? ref : ref?.nextSibling || null);
+          if (z === tr) ziel = c;
+        }
+      } else if (art === "zeileWeg") {
+        const z2 = tr.nextElementSibling || tr.previousElementSibling;
+        tr.remove(); ziel = z2?.cells[Math.min(i, z2.cells.length - 1)] || null;
+      } else if (art === "spalteWeg") {
+        for (const z of [...t.rows]) z.cells[Math.min(i, z.cells.length - 1)]?.remove();
+        ziel = tr.cells[Math.max(0, i - 1)] || null;
+      } else if (art === "kopf") {
+        const an = !fmTabKopf(t);
+        for (const c of [...t.rows[0].cells]) {
+          const d = document.createElement(an ? "th" : "td");
+          for (const a of c.attributes) d.setAttribute(a.name, a.value);
+          while (c.firstChild) d.appendChild(c.firstChild);
+          c.replaceWith(d); if (c === zelle) ziel = d;
+        }
+      } else if (art === "loesung") {
+        zelle.classList.toggle("ab-zl"); if (!zelle.classList.length) zelle.removeAttribute("class");
+      } else if (art === "weg") ziel = null;
+      if (art === "weg" || !t.querySelector("td, th")) {
+        const p = document.createElement("p"); p.appendChild(document.createElement("br"));
+        if (!t.nextElementSibling) t.after(p);
+        const nach = t.nextElementSibling; t.remove(); ziel = null;
+        const r = document.createRange(); r.setStart(nach, 0); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+      }
+      if (ziel) fmCursorIn(ziel);
+      this.fmMenue = null;
+      this.fmNach(el);
     },
 
     // Auswahl für einen Befehl sicherstellen: Cursor im Text – oder der ganze markierte Text-Baustein
@@ -9861,6 +10128,15 @@ function fmState() {
     fmEingabe(el, b) { fmFontFix(el, this.fmPunkt); this.textSpeichern(el, b); delete b.kiPruefen; },
     fmTaste(e) {
       const el = e.currentTarget, strg = e.ctrlKey || e.metaKey;
+      if (e.key === "Tab" && fmZelle(getSelection().anchorNode) && el.contains(fmZelle(getSelection().anchorNode))) {
+        // Wie in Word: Tab = nächste Zelle, Umschalt+Tab = vorige; Tab in der letzten Zelle hängt eine Zeile an
+        e.preventDefault();
+        const z = fmZelle(getSelection().anchorNode), t = z.closest("table"), alle = [...t.querySelectorAll("td, th")], i = alle.indexOf(z);
+        if (e.shiftKey) { if (i > 0) fmCursorIn(alle[i - 1]); }
+        else if (i < alle.length - 1) fmCursorIn(alle[i + 1]);
+        else { fmCursorIn(z); this.fmTabelle("zeileUnten"); fmCursorIn(t.rows[t.rows.length - 1].cells[0]); }
+        return this.fmNach(el);
+      }
       if (e.key === "Tab") {
         e.preventDefault();
         const sel = getSelection(), k = sel.anchorNode, inListe = (k?.nodeType === 1 ? k : k?.parentElement)?.closest("li");
@@ -10208,17 +10484,27 @@ const kiSchlaf = (ms, signal) => new Promise((ok, err) => {
 const KI_CPU_THREADS = 8;
 async function kiGeraet() {
   const ram = navigator.deviceMemory; // Chrome meldet höchstens 8 (Datenschutz) – mehr lässt sich im Browser nicht prüfen
-  if (ram && ram < 8) return { ok: false, stufe: "rot", art: "ram", grund: "Zu wenig Arbeitsspeicher (" + ram + " GB). Die KI braucht mindestens 16 GB." };
+  if (ram && ram < 4) return { ok: false, stufe: "rot", art: "ram", grund: "Zu wenig Arbeitsspeicher (" + ram + " GB). Die KI braucht mindestens 4 GB, besser 8 GB." };
+  const wenigRam = ram && ram < 8; // Chrome meldet 4 bei 4–7 GB: dann nur das kleine Modell
   let ad = null;
   if (navigator.gpu) try { ad = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" }); } catch {}
-  if (ad) return { ok: true, stufe: "gruen" };
+  if (ad && !ad.isFallbackAdapter && !ad.info?.isFallbackAdapter) return { ok: true, stufe: "gruen", schwach: wenigRam || kiGrafikSchwach(ad) };
   const kerne = navigator.hardwareConcurrency || 0;
-  if (self.crossOriginIsolated && kerne >= KI_CPU_THREADS) return { ok: true, stufe: "gelb", cpu: true };
+  if (self.crossOriginIsolated && kerne >= KI_CPU_THREADS) return { ok: true, stufe: "gelb", cpu: true, schwach: true };
   const grund = !navigator.gpu ? "Dieser Browser kann die KI nicht ausführen – WebGPU fehlt oder ist ausgeschaltet."
     : "Der Browser kennt WebGPU, findet aber keine passende Grafikeinheit – oft ist die Grafikbeschleunigung aus oder der Treiber zu alt.";
   // Datei-Version auf einem kräftigen Rechner: Die Web-Version kann die KI dort ohne Grafikeinheit ausführen (langsamer)
   const tipp = location.protocol === "file:" && kerne >= KI_CPU_THREADS ? " Tipp: In der Web-Version (kauz.baulehrer.de) läuft die KI hier auch ohne Grafikeinheit – nur langsamer." : "";
   return { ok: false, stufe: "rot", art: navigator.gpu ? "gpu" : "webgpu", grund: grund + tipp };
+}
+
+// Eingebaute Grafik von Intel (außer Arc), ARM/Qualcomm (Tablets, Snapdragon-Laptops) und Grafik ohne 16-Bit-Rechnen
+// sind für das große Modell zu langsam. Der Browser nennt Hersteller und Bauart, aber keinen Grafikspeicher.
+function kiGrafikSchwach(ad) {
+  const v = (ad.info?.vendor || "").toLowerCase(), bau = (ad.info?.architecture || "").toLowerCase();
+  if (!ad.features?.has?.("shader-f16")) return true;
+  if (v === "intel") return !/hpg/.test(bau); // Arc-Grafikkarten: xe-hpg
+  return /qualcomm|arm|mali|imagination|powervr|samsung|mediatek/.test(v);
 }
 
 /* ---------- Probebetrieb: kein Modell. Setzt Inhalte aus der Quelle zusammen, damit sich der Ablauf testen lässt ---------- */
@@ -10289,22 +10575,36 @@ const kiProbe = {
   },
 };
 
-/* ---------- Echtes Modell: Gemma 4 E4B (QAT) über wllama, rechnet per WebGPU ---------- */
-const KI_MODELL = {
-  name: "Gemma 4 E4B",
-  datei: "gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf",
-  // feste Version (Commit), damit jeder Download genau dieselbe Datei liefert (SHA-256 df0fd4ee…4de3)
-  url: "https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/8c5a9e4fd5482e2be20fe0bf013b4c262a8f4265/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf",
-  groesse: 4215695776,
+/* ---------- Echte Modelle: Gemma 4 E4B (Standard) und E2B (schwächere Rechner), beide QAT über wllama ---------- */
+// Benchmark 15.12.2026 (ki-test/NOTIZEN.md): E4B Fachnote 1,8 · 36 Token/s · CPU 11 Token/s; E2B 1,6 · 54 Token/s · CPU 18 Token/s.
+// Feste Versionen (Commit), damit jeder Download genau dieselbe Datei liefert.
+const KI_MODELLE = {
+  e4b: {
+    id: "e4b", name: "Gemma 4 E4B", art: "genauer",
+    datei: "gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf", // SHA-256 df0fd4ee…4de3
+    url: "https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/8c5a9e4fd5482e2be20fe0bf013b4c262a8f4265/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf",
+    groesse: 4215695776,
+  },
+  e2b: {
+    id: "e2b", name: "Gemma 4 E2B", art: "schneller",
+    datei: "gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf", // SHA-256 e5310072…6889
+    url: "https://huggingface.co/unsloth/gemma-4-E2B-it-qat-GGUF/resolve/66a399f68ddd113b06dff02fca9523e55465d11d/gemma-4-E2B-it-qat-UD-Q4_K_XL.gguf",
+    groesse: 2620370976,
+  },
 };
+let KI_MODELL = KI_MODELLE.e4b; // das gerade gewählte (kiModellWaehlen)
 const KI_WLLAMA = "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.0.0/esm/index.js";
 const KI_WLLAMA_WASM = "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.0.0/esm/wasm-from-cdn.js";
-// Gespeichert wird in Stücken in IndexedDB: Das Browser-Dateisystem (OPFS) ist gesperrt, wenn KAUZ als Datei geöffnet ist
+// Gespeichert wird in Stücken in IndexedDB: Das Browser-Dateisystem (OPFS) ist gesperrt, wenn KAUZ als Datei geöffnet ist.
+// Jedes Modell hat eigene Stücke („Dateiname#000“), beide können nebeneinander liegen.
 const KI_TEIL = 64 * 2 ** 20;
-const KI_TEILE = Math.ceil(KI_MODELL.groesse / KI_TEIL);
-const kiTeilName = (i) => KI_MODELL.datei + "#" + String(i).padStart(3, "0");
-const kiTeilGroesse = (i) => Math.min(KI_MODELL.groesse, (i + 1) * KI_TEIL) - i * KI_TEIL;
+const kiTeile = (m) => Math.ceil(m.groesse / KI_TEIL);
+const kiTeilName = (m, i) => m.datei + "#" + String(i).padStart(3, "0");
+const kiTeilGroesse = (m, i) => Math.min(m.groesse, (i + 1) * KI_TEIL) - i * KI_TEIL;
 const kiGB = (n) => (n / 1e9).toLocaleString("de", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// Welches Modell passt? Ohne Grafikeinheit, mit wenig Arbeitsspeicher oder schwacher (eingebauter) Grafik das kleine.
+// Der Browser verrät keinen Grafikspeicher – Hersteller/Bauart sind der beste Anhaltspunkt; zu langsam → Hinweis nach dem Füllen.
+function kiModellAuto(g) { return g.cpu || g.schwach ? KI_MODELLE.e2b : KI_MODELLE.e4b; }
 
 let kiDBOffen = null;
 function kiDB(modus, fn) {
@@ -10322,12 +10622,12 @@ function kiDB(modus, fn) {
   }));
 }
 // Welche Stücke liegen vollständig vor? (Blobs aus IndexedDB sind nur Verweise auf die Festplatte, nichts wird eingelesen)
-async function kiModellStand() {
+async function kiModellStand(m = KI_MODELL) {
   let keys = [], werte = [];
   await kiDB("readonly", (s) => { const a = s.getAllKeys(), b = s.getAll(); a.onsuccess = () => { keys = a.result; }; b.onsuccess = () => { werte = b.result; }; });
   const teile = new Map(keys.map((k, i) => [k, werte[i]]));
   const da = []; let bytes = 0;
-  for (let i = 0; i < KI_TEILE; i++) { const b = teile.get(kiTeilName(i)); da.push(!!b && b.size === kiTeilGroesse(i)); if (da[i]) bytes += b.size; }
+  for (let i = 0; i < kiTeile(m); i++) { const b = teile.get(kiTeilName(m, i)); da.push(!!b && b.size === kiTeilGroesse(m, i)); if (da[i]) bytes += b.size; }
   return { bytes, fertig: da.every(Boolean), da, teile };
 }
 async function kiPlatzPruefen(rest) {
@@ -10337,23 +10637,23 @@ async function kiPlatzPruefen(rest) {
 }
 // Herunterladen in Stücken (4 gleichzeitig); bricht es ab, geht es beim nächsten Mal an derselben Stelle weiter
 async function kiHerunterladen({ fortschritt, signal }) {
-  const st = await kiModellStand();
-  await kiPlatzPruefen(KI_MODELL.groesse - st.bytes);
-  const offen = []; for (let i = 0; i < KI_TEILE; i++) if (!st.da[i]) offen.push(i);
+  const m = KI_MODELL, st = await kiModellStand(m);
+  await kiPlatzPruefen(m.groesse - st.bytes);
+  const offen = []; for (let i = 0; i < kiTeile(m); i++) if (!st.da[i]) offen.push(i);
   let fertig = st.bytes, zuletzt = -1; const laufend = new Map();
-  const melde = () => { let n = fertig; for (const x of laufend.values()) n += x; const a = n / KI_MODELL.groesse; if (Math.abs(a - zuletzt) >= 0.001) { zuletzt = a; fortschritt(a); } };
+  const melde = () => { let n = fertig; for (const x of laufend.values()) n += x; const a = n / m.groesse; if (Math.abs(a - zuletzt) >= 0.001) { zuletzt = a; fortschritt(a); } };
   const ac = new AbortController(), stopp = () => ac.abort();
   signal.addEventListener("abort", stopp, { once: true });
   const teil = async (i) => {
-    const von = i * KI_TEIL, bis = von + kiTeilGroesse(i) - 1;
+    const von = i * KI_TEIL, bis = von + kiTeilGroesse(m, i) - 1;
     for (let versuch = 1; ; versuch++) {
       try {
-        const r = await fetch(KI_MODELL.url, { headers: { Range: `bytes=${von}-${bis}` }, signal: ac.signal });
+        const r = await fetch(m.url, { headers: { Range: `bytes=${von}-${bis}` }, signal: ac.signal });
         if (r.status !== 206) throw new Error("Antwort " + r.status);
         const leser = r.body.getReader(), stuecke = []; let n = 0;
         for (;;) { const { done, value } = await leser.read(); if (done) break; stuecke.push(value); n += value.length; laufend.set(i, n); melde(); }
         if (n !== bis - von + 1) throw new Error("unvollständig");
-        await kiDB("readwrite", (s) => s.put(new Blob(stuecke), kiTeilName(i)));
+        await kiDB("readwrite", (s) => s.put(new Blob(stuecke), kiTeilName(m, i)));
         laufend.delete(i); fertig += n; melde(); return;
       } catch (e) {
         laufend.delete(i); melde();
@@ -10375,18 +10675,26 @@ async function kiHerunterladen({ fortschritt, signal }) {
   if (fehler) throw fehler;
 }
 // Übernehmen aus einer Datei (z. B. vom USB-Stick der Schule) – gleiche Stücke wie beim Download
+// Passt die Datei zum anderen Modell (E2B statt E4B), wird eben dieses übernommen – das Ergebnis sagt, welches.
 async function kiAusDatei(datei, { fortschritt, signal }) {
-  if (datei.size !== KI_MODELL.groesse) throw new Error(`Diese Datei passt nicht. Gebraucht wird „${KI_MODELL.datei}“ (${kiGB(KI_MODELL.groesse)} GB).`);
+  const m = Object.values(KI_MODELLE).find((x) => x.groesse === datei.size);
+  if (!m) throw new Error("Diese Datei passt nicht. Gebraucht wird " + Object.values(KI_MODELLE).map((x) => `„${x.datei}“ (${kiGB(x.groesse)} GB)`).join(" oder ") + ".");
   if (new TextDecoder().decode(await datei.slice(0, 4).arrayBuffer()) !== "GGUF") throw new Error("Das ist keine Modelldatei (.gguf).");
-  const st = await kiModellStand();
-  await kiPlatzPruefen(KI_MODELL.groesse - st.bytes);
+  const st = await kiModellStand(m);
+  await kiPlatzPruefen(m.groesse - st.bytes);
   let fertig = st.bytes;
-  for (let i = 0; i < KI_TEILE; i++) {
+  for (let i = 0; i < kiTeile(m); i++) {
     if (st.da[i]) continue;
     if (signal.aborted) throw kiAbbruchFehler();
-    await kiDB("readwrite", (s) => s.put(datei.slice(i * KI_TEIL, i * KI_TEIL + kiTeilGroesse(i)), kiTeilName(i)));
-    fertig += kiTeilGroesse(i); fortschritt(fertig / KI_MODELL.groesse);
+    await kiDB("readwrite", (s) => s.put(datei.slice(i * KI_TEIL, i * KI_TEIL + kiTeilGroesse(m, i)), kiTeilName(m, i)));
+    fertig += kiTeilGroesse(m, i); fortschritt(fertig / m.groesse);
   }
+  return m;
+}
+// Nur die Stücke eines Modells löschen (das andere bleibt liegen)
+async function kiModellEntfernen(m) {
+  const st = await kiModellStand(m);
+  await kiDB("readwrite", (s) => { for (const k of st.teile.keys()) if (k.startsWith(m.datei + "#")) s.delete(k); });
 }
 // Nur für Messreihen (ki-test/): zusätzliche Ladeoptionen für wllama aus localStorage „kauz.ki.test“ (JSON),
 // z. B. {"spec_type":"ngram-simple"} oder {"n_gpu_layers":0}. Normal leer.
@@ -10719,34 +11027,37 @@ function kiAuswerten(a, roh) {
 }
 
 const kiGemma = {
-  name: KI_MODELL.name,
+  get name() { return KI_MODELL.name; },
+  modell: null,                 // das geladene (KI_MODELL kann inzwischen ein anderes sein)
   typen: KI_TYPEN,
   w: null,
   lauf: Promise.resolve(),      // Laden/Entladen nacheinander, nie zwei Modelle gleichzeitig im Speicher
   lesetempo: 250,               // Token pro Sekunde beim Lesen, wird nach jeder Anfrage nachgeführt
+  schreibtempo: [],             // Token pro Sekunde beim Schreiben (letzte Anfragen) – für den Hinweis „kleineres Modell“
   cpu: false,                   // ohne Grafikeinheit (Ampel gelb)
-  stand: kiModellStand,
+  stand: (m) => kiModellStand(m),
   besorgen(q) { return q.datei ? kiAusDatei(q.datei, q) : kiHerunterladen(q); },
-  async loeschen() { await this.lauf.catch(() => {}); await kiDB("readwrite", (s) => s.clear()); },
+  async loeschen(m) { if (m === this.modell) this.entladen(); await this.lauf.catch(() => {}); await kiModellEntfernen(m); },
   async laden({ fortschritt, signal }) {
     const vorher = this.lauf; let fertig;
     this.lauf = new Promise((ok) => { fertig = ok; });
     await vorher.catch(() => {});
     try {
-      if (this.w) return;
-      const st = await kiModellStand();
+      if (this.w && this.modell === KI_MODELL) return;
+      if (this.w) { const alt = this.w; this.w = null; await alt.exit().catch(() => {}); }
+      const m = KI_MODELL, st = await kiModellStand(m);
       if (!st.fertig) throw new Error("Das Sprachmodell ist nicht vollständig gespeichert.");
       let Wllama, pfade;
       try { ({ Wllama } = await import(KI_WLLAMA)); pfade = (await import(KI_WLLAMA_WASM)).default; }
       catch { throw new Error("Die KI-Bibliothek ließ sich nicht laden – besteht eine Internetverbindung?"); }
       if (signal.aborted) throw kiAbbruchFehler();
       const w = new Wllama(pfade, { suppressNativeLog: !/[?&]kilog\b/.test(location.search) });
-      const teile = Array.from({ length: KI_TEILE }, (_, i) => st.teile.get(kiTeilName(i)));
+      const teile = Array.from({ length: kiTeile(m) }, (_, i) => st.teile.get(kiTeilName(m, i)));
       // Nur Prozessor (Ampel gelb): keine Schicht auf die Grafikeinheit; N-Gramm-Vorhersage bringt dort gut 10 %
       const art = this.cpu ? { n_gpu_layers: 0, spec_type: "ngram-simple" } : { n_gpu_layers: 999 };
       await kiMitKlassischemWorker(() => w.loadModel([new KiZaehlBlob(teile, (x) => fortschritt(Math.min(0.99, x)))], { n_ctx: 8192, n_parallel: 1, ...art, ...kiTestOptionen() }));
       if (signal.aborted) { await w.exit().catch(() => {}); throw kiAbbruchFehler(); }
-      this.w = w; fortschritt(1);
+      this.w = w; this.modell = m; fortschritt(1);
     } finally { fertig(); }
   },
   entladen() {
@@ -10826,6 +11137,7 @@ const kiGemma = {
     } finally { clearInterval(uhr); }
     if (signal.aborted) throw kiAbbruchFehler();
     if (t?.prompt_n > 300 && t.prompt_per_second) this.lesetempo = t.prompt_per_second;
+    if (t?.predicted_n > 40 && t.predicted_per_second) this.schreibtempo = [...this.schreibtempo.slice(-3), t.predicted_per_second];
     return { text, dauer: Math.round(performance.now() - t0), tokenIn: t?.prompt_n, cache: t?.cache_n, tokenOut: t?.predicted_n, lesen: t?.prompt_per_second, schreiben: t?.predicted_per_second };
   },
 };
@@ -10963,6 +11275,10 @@ function kiState() {
     // Hilfe-Videos liegen auf kauz.baulehrer.de/hilfe/ (die Datei-Version lädt sie von dort, offline fehlen sie still)
     webgpuVideo(id) { return (upIstWeb() ? "" : "https://kauz.baulehrer.de/") + "hilfe/webgpu-" + id + ".webp"; },
     kiQuelleMax: KI_QUELLE_MAX,
+    kiModellId: KI_MODELL.id,   // gerade gewähltes Sprachmodell (e4b | e2b); Wahl der Lehrkraft: ui.kiModell (auto | e4b | e2b)
+    kiSpeicher: {},             // gespeicherte Bytes je Modell
+    kiLangsam: false,           // Hinweis „kleineres Modell wäre schneller“
+    kiGeraetLetzt: null,
 
     // KI ist an, sobald das Gerät sie kann – außer man hat bewusst „Manuell“ gewählt (ui.kiAus).
     // Fehlt das Sprachmodell, bleibt sie an; gespeichert wird es erst nach Zustimmung beim ersten Füllen.
@@ -10982,6 +11298,7 @@ function kiState() {
       });
     },
     kiGeraetMerken(g) {
+      this.kiGeraetLetzt = g;
       this.kiAmpel = g.stufe; KI_MOTOR.cpu = !!g.cpu;
       if (g.cpu) KI_MOTOR.lesetempo = Math.min(KI_MOTOR.lesetempo, 66);
       if (!g.ok) { this.kiStatus = "ungeeignet"; this.kiGeraetGrund = g.grund; this.kiGeraetArt = g.art; }
@@ -10995,7 +11312,46 @@ function kiState() {
     get kiAmpelTitel() { return { gruen: "KI: schnell", gelb: "KI: langsamer", rot: "KI: hier nicht möglich" }[this.kiAmpel] || ""; },
     async kiStandLesen() {
       if (!KI_MOTOR.stand) { this.kiModellDa = true; return; }
-      try { const st = await KI_MOTOR.stand(); this.kiGespeichert = st.bytes; this.kiModellDa = st.fertig; } catch { this.kiGespeichert = 0; this.kiModellDa = false; }
+      try {
+        const alle = {};
+        for (const m of Object.values(KI_MODELLE)) alle[m.id] = await KI_MOTOR.stand(m);
+        this.kiSpeicher = Object.fromEntries(Object.entries(alle).map(([id, st]) => [id, st.bytes]));
+        KI_MODELL = this.kiModellPasst(alle); this.kiModellId = KI_MODELL.id;
+        const st = alle[KI_MODELL.id]; this.kiGespeichert = st.bytes; this.kiModellDa = st.fertig;
+      } catch { this.kiGespeichert = 0; this.kiModellDa = false; }
+    },
+    // Wahl der Lehrkraft gilt; bei „Automatisch“ das zum Gerät passende – liegt aber nur das andere schon vollständig vor,
+    // wird das genommen (kein ungefragter zweiter Download; ist es zu langsam, kommt nach dem Füllen ein Hinweis)
+    kiModellPasst(alle) {
+      const wahl = this.ui.kiModell;
+      if (KI_MODELLE[wahl]) return KI_MODELLE[wahl];
+      const auto = kiModellAuto(this.kiGeraetLetzt || {});
+      if (alle[auto.id]?.fertig) return auto;
+      return Object.values(KI_MODELLE).find((m) => alle[m.id]?.fertig) || auto;
+    },
+    get kiModellAutoName() { return kiModellAuto(this.kiGeraetLetzt || {}).name; },
+    get kiModellJetzt() { return KI_MODELLE[this.kiModellId]; },
+    get kiModellListe() { return Object.values(KI_MODELLE).map((m) => ({ ...m, gespeichert: this.kiSpeicher[m.id] || 0 })); },
+    // Umschalten (Einstellungen, Einrichten-Dialog, Hinweis „zu langsam“): altes Modell aus dem Speicher, neues laden
+    // bzw. beim nächsten Füllen einrichten. Gespeicherte Dateien bleiben liegen, bis man sie entfernt.
+    async kiModellSetzen(wahl, { laden = true } = {}) {
+      this.ui.kiModell = wahl; this.kiLangsam = false;
+      const vorher = this.kiModellId;
+      await this.kiStandLesen();
+      if (this.kiModellId === vorher) return;
+      KI_MOTOR.schreibtempo = [];
+      if (["laden", "bereit", "fehler"].includes(this.kiStatus)) { kiLadeAbbruch?.abort(); KI_MOTOR.entladen(); this.kiStatus = "aus"; }
+      if (laden && this.kiAn) this.kiLaden();
+    },
+    // Nach dem Füllen: Mit dem großen Modell (automatisch gewählt) deutlich unter 15 Token/s? Dann einmal das kleine anbieten
+    kiTempoPruefen() {
+      const t = KI_MOTOR.schreibtempo || [];
+      if (this.kiModellId !== "e4b" || this.ui.kiModell === "e4b" || this.ui.kiLangsamGefragt || t.length < 2) return;
+      if ([...t].sort((a, b) => a - b)[t.length >> 1] < 15) this.kiLangsam = true;
+    },
+    kiLangsamAntwort(ja) {
+      this.kiLangsam = false; this.ui.kiLangsamGefragt = true;
+      if (ja) this.kiModellSetzen("e2b");
     },
     get kiAn() { return this.ui.ki === "ki"; },
     get kiProbebetrieb() { return KI_MOTOR === kiProbe; },
@@ -11003,10 +11359,10 @@ function kiState() {
       if (this.kiStatus === "ungeeignet") return this.kiGeraetGrund + " Klicken für eine Anleitung.";
       if (this.kiAmpel === "gelb" && this.kiStatus === "bereit") return "KI bereit, ohne Grafikeinheit – etwa 20–60 Sekunden je Baustein";
       if (this.kiStatus === "pruefen") return "Gerät wird geprüft …";
-      if (this.kiStatus === "laden" && this.kiLadePhase === "download") return "Sprachmodell wird gespeichert: " + kiGB(this.kiLadeAnteil * KI_MODELL.groesse) + " von " + kiGB(KI_MODELL.groesse) + " GB";
+      if (this.kiStatus === "laden" && this.kiLadePhase === "download") return "Sprachmodell wird gespeichert: " + kiGB(this.kiLadeAnteil * this.kiModellJetzt.groesse) + " von " + kiGB(this.kiModellJetzt.groesse) + " GB";
       if (this.kiStatus === "laden") return "KI startet … " + Math.round(this.kiLadeAnteil * 100) + " %";
       if (this.kiStatus === "bereit") return this.kiProbebetrieb ? "KI bereit – Probebetrieb ohne Sprachmodell" : "KI bereit – " + KI_MOTOR.name + " rechnet nur auf diesem Rechner";
-      if (KI_MOTOR.stand && !this.kiModellDa) return (this.kiAn ? "KI an" : "KI einschalten") + " – beim ersten Füllen wird das Sprachmodell gespeichert (" + kiGB(KI_MODELL.groesse) + " GB)";
+      if (KI_MOTOR.stand && !this.kiModellDa) return (this.kiAn ? "KI an" : "KI einschalten") + " – beim ersten Füllen wird das Sprachmodell gespeichert (" + kiGB(this.kiModellJetzt.groesse) + " GB)";
       return "KI einschalten – rechnet nur auf diesem Rechner";
     },
     get kiProzent() { return Math.floor(this.kiLadeAnteil * 100) + " %"; },
@@ -11042,6 +11398,14 @@ function kiState() {
         if (!ac.signal.aborted) { this.kiStatus = "bereit"; this.kiWeiter(); } // vorgemerkte Bubbles füllen
       } catch (e) {
         if (e.name === "AbortError") return;
+        // Großes Modell startet nicht (meist zu wenig Speicher) → das kleine anbieten, statt aufzugeben
+        if (this.kiModellId === "e4b" && !/Bibliothek|Internet/.test(e.message || "")) {
+          KI_MOTOR.entladen(); this.kiStatus = "aus";
+          await this.kiModellSetzen("e2b", { laden: false });
+          if (this.kiModellDa) { this.pjMelde("Das große Sprachmodell startet hier nicht – KAUZ nimmt das kleinere " + this.kiModellJetzt.name + "."); this.kiLaden(); }
+          else this.kiEinrichten = { bytes: this.kiGespeichert, grund: "Das große Sprachmodell ließ sich auf diesem Rechner nicht starten – vermutlich reicht der Speicher nicht. Das kleinere läuft hier wahrscheinlich." };
+          return;
+        }
         this.kiStatus = "fehler"; this.ui.ki = "manuell"; this.kiAlleAbbrechen(); this.pjMelde("Die KI konnte nicht geladen werden: " + (e.message || e), true);
       }
     },
@@ -11049,16 +11413,26 @@ function kiState() {
     /* ---------- Einrichten: Sprachmodell herunterladen oder aus einer Datei übernehmen ---------- */
     kiEinrichtenText() {
       const e = this.kiEinrichten; if (!e) return "";
-      return `Für die KI wird einmalig das Sprachmodell ${KI_MODELL.name} (${kiGB(KI_MODELL.groesse)} GB) auf diesem Rechner gespeichert. Danach rechnet die KI nur hier – Arbeitsblätter und Quellen verlassen den Rechner nicht.` +
-        (e.bytes ? ` Bereits gespeichert: ${kiGB(e.bytes)} von ${kiGB(KI_MODELL.groesse)} GB.` : "");
+      const m = this.kiModellJetzt;
+      return (e.grund ? e.grund + " " : "") + "Für die KI wird einmalig ein Sprachmodell auf diesem Rechner gespeichert. Danach rechnet die KI nur hier – Arbeitsblätter und Quellen verlassen den Rechner nicht." +
+        (e.bytes ? ` Von ${m.name} sind schon ${kiGB(e.bytes)} von ${kiGB(m.groesse)} GB gespeichert.` : "");
+    },
+    // Auswahl im Einrichten-Dialog
+    async kiEinrichtenModell(id) {
+      await this.kiModellSetzen(id === kiModellAuto(this.kiGeraetLetzt || {}).id ? "auto" : id, { laden: false });
+      if (this.kiEinrichten) this.kiEinrichten = { ...this.kiEinrichten, bytes: this.kiGespeichert };
     },
     kiEinrichtenAbbrechen() { this.kiEinrichten = null; if (this.kiStatus !== "laden" && this.kiStatus !== "bereit") this.kiAlleAbbrechen(); },
     async kiEinrichtenStart(datei) {
       if (datei === null) return;
       this.kiEinrichten = null; this.ui.ki = "ki";
-      this.kiStatus = "laden"; this.kiLadePhase = "download"; this.kiLadeAnteil = this.kiGespeichert / KI_MODELL.groesse;
+      this.kiStatus = "laden"; this.kiLadePhase = "download"; this.kiLadeAnteil = this.kiGespeichert / this.kiModellJetzt.groesse;
       const ac = (kiLadeAbbruch = new AbortController());
-      try { await KI_MOTOR.besorgen({ datei, signal: ac.signal, fortschritt: (a) => { if (!ac.signal.aborted) this.kiLadeAnteil = a; } }); }
+      try {
+        const m = await KI_MOTOR.besorgen({ datei, signal: ac.signal, fortschritt: (a) => { if (!ac.signal.aborted) this.kiLadeAnteil = a; } });
+        // Datei vom USB-Stick war das andere Modell → dieses nehmen
+        if (m && m.id !== this.kiModellId) this.ui.kiModell = m.id === kiModellAuto(this.kiGeraetLetzt || {}).id ? "auto" : m.id;
+      }
       catch (e) {
         await this.kiStandLesen();
         if (e.name === "AbortError") return;
@@ -11068,11 +11442,11 @@ function kiState() {
       if (ac.signal.aborted || !this.kiAn) return;
       this.kiStatus = "aus"; this.kiLaden();
     },
-    async kiModellLoeschen() {
-      if (!this.kiLoeschenFrage) { this.kiLoeschenFrage = true; setTimeout(() => { this.kiLoeschenFrage = false; }, 4000); return; }
+    async kiModellLoeschen(id = this.kiModellId) {
+      if (this.kiLoeschenFrage !== id) { this.kiLoeschenFrage = id; setTimeout(() => { if (this.kiLoeschenFrage === id) this.kiLoeschenFrage = false; }, 4000); return; }
       this.kiLoeschenFrage = false;
-      this.kiModus("manuell");
-      try { await KI_MOTOR.loeschen?.(); this.pjMelde("Sprachmodell entfernt"); }
+      if (id === this.kiModellId) this.kiModus("manuell");
+      try { await KI_MOTOR.loeschen?.(KI_MODELLE[id]); this.pjMelde(KI_MODELLE[id].name + " entfernt"); }
       catch (e) { this.pjMelde("Entfernen fehlgeschlagen: " + (e.message || e), true); }
       await this.kiStandLesen();
     },
@@ -11177,7 +11551,7 @@ function kiState() {
           const [von, bis] = KI_PHASEN[phase]; job.phase = phase; job.anteil = Math.max(job.anteil, von + (bis - von) * Math.min(1, a));
         };
         const erg = await KI_MOTOR.erzeugen(auftrag, { signal: ac.signal, fortschritt: setze });
-        this.kiZuletzt = erg.info || null;
+        this.kiZuletzt = erg.info || null; this.kiTempoPruefen();
         while (this.bewegen || this.groesse || this.zug) await kiSchlaf(150, ac.signal); // nicht mitten ins Ziehen
         const b2 = this.blockVon(job.id); if (!b2) return;
         // Einsetzen und Einpassen, solange der Kreis die Bubble noch verdeckt; erst dann erscheint der Inhalt
@@ -11313,6 +11687,17 @@ function kiState() {
    Bei jeder neuen Version (Datei VERSION) hier einen Eintrag ergänzen – build.sh bricht sonst ab.
    ============================================================ */
 const KAUZ_AENDERUNGEN = [
+  {
+    version: "1.2.0",
+    datum: "2026-12-15",
+    titel: "KAUZ 1.2 – Tabellen, Quellseiten, zwei KI-Modelle",
+    punkte: [
+      { gross: true, text: "Quellseiten: Wähle in einem PDF die Seiten, die deine Schüler lesen sollen – mit einem Klick stehen sie als eigene Seiten vorne im Arbeitsblatt, mit Kopf- und Fußzeile. Deine Aufgaben folgen dahinter. Geht auch mit einem Foto einer Buchseite." },
+      { gross: true, text: "Tabellen im Text: Über das Tabellen-Symbol in der Leiste einfügen, Zeilen und Spalten ergänzen, erste Zeile als Kopfzeile. Mit Tab springst du zur nächsten Zelle. Tabellen aus Word oder Webseiten bleiben beim Einfügen erhalten." },
+      { text: "Lösungszellen: Was in einer solchen Zelle steht, sehen die Schüler nicht – sie füllen sie aus. In der Lösung steht es rot drin." },
+      { gross: true, text: "Zwei KI-Modelle: Auf Rechnern mit eingebauter Grafik oder ohne Grafikeinheit nimmt KAUZ von selbst das kleinere, schnellere Modell (2,6 statt 4,2 GB). Ist die KI trotzdem langsam, schlägt KAUZ den Wechsel vor. Unter dem Zahnrad kannst du selbst wählen." },
+    ],
+  },
   {
     version: "1.1.2",
     datum: "2026-12-15",
@@ -11750,7 +12135,9 @@ document.addEventListener("alpine:init", () => {
 });
 
 // Für die Kurzprüfung (scripts/pruefen.cjs): reine Textfunktionen, die sonst im Modul verborgen sind
-globalThis.kauzIntern = Object.freeze({ qlZeichen, qlNutzText, kiSaetze, kiOhneVerweis, kiWunschAuszug });
+// Nur für Tests und Messreihen (scripts/pruefen.cjs, ki-test/): Helfer und der austauschbare KI-Motor
+globalThis.kauzIntern = Object.freeze({ fmSaeubern, qlZeichen, qlNutzText, kiSaetze, kiOhneVerweis, kiWunschAuszug, kiGemma, kiPrompt,
+  motorSetzen(m) { KI_MOTOR = m; } });
     </script>
     <script type="module">
 /*! Alpine.js 3.14.1 | MIT License | (c) Caleb Porzio and contributors | https://github.com/alpinejs/alpine */
