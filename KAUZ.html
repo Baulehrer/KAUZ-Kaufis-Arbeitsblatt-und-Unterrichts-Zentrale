@@ -2145,6 +2145,10 @@ kbd {
 .bs-typen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .bs-typen .bs-typ, .ql-neu .bs-typ { flex-direction: column; justify-content: center; gap: 3px; padding: 7px 3px; font-size: var(--fs-xs); }
 .bs-typ-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* In den Kacheln darf der Name zweizeilig werden („Multiple / Choice“, „Richtig/ Falsch“) statt über den Rand zu laufen */
+/* Lange Einzelwörter („Reihenfolge“) werden kleiner statt zerhackt: Schrift höchstens 17 % der Kachelbreite */
+.bs-typen .bs-typ, .ql-neu .bs-typ { container-type: inline-size; }
+.bs-typen .bs-typ-name, .ql-neu .bs-typ-name { max-width: 100%; white-space: normal; text-align: center; line-height: 1.15; font-size: min(1em, 17cqi); }
 
 /* ---------- Werkzeugleiste ---------- */
 .tb-zahl { padding: 0 6px; font-size: 12px; font-weight: 650; color: var(--color-text-muted); white-space: nowrap; }
@@ -6860,7 +6864,7 @@ var qrcode = function() {
 }));
     </script>
     <script type="module">
-const KAUZ_VERSION = "1.4.1", KAUZ_STAND = "2026-12-16T19:24:53Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
+const KAUZ_VERSION = "1.4.2", KAUZ_STAND = "2026-12-16T21:37:14Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
 const BS_BRIDGE_SKRIPT = "// ==UserScript==\n// @name         KAUZ-Bridge (YouTube-Transkripte)\n// @namespace    kauz-arbeitsblatt\n// @version      1.0.1\n// @description  Holt f\u00fcr KAUZ Titel und Transkript von YouTube-Videos \u2013 direkt aus deinem Browser, ohne fremde Dienste. Nur lesend.\n// @author       KAUZ \u2013 Kaufis Arbeitsblatt- & Unterrichts-Zentrale\n// @match        file:///*arbeitsblattassistent*\n// @match        file:///*KAUZ*\n// @match        file:///*kauz*\n// @match        http://localhost/*\n// @match        http://127.0.0.1/*\n// @connect      www.youtube.com\n// @connect      youtube.com\n// @grant        GM_xmlhttpRequest\n// @grant        GM.xmlHttpRequest\n// @sandbox      JavaScript\n// @run-at       document-start\n// @noframes\n// ==/UserScript==\n\n/*\n * Protokoll (postMessage im selben Fenster):\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-hallo\" }                 Bridge \u2192 KAUZ  { kauz: \"bridge-da\", version }\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-yt\", id, video }         Bridge \u2192 KAUZ  { kauz: \"bridge-yt-daten\", id, titel, kanal, text, sprache, auto }\n *                                                                          | { kauz: \"bridge-yt-fehler\", id, text }\n * Weg: Video-Seite (Titel, API-Schl\u00fcssel, Untertitelspuren) \u2192 Innertube-Player als Android-App (liefert\n * Untertitel-Links ohne PO-Token) \u2192 Untertitel-XML. F\u00e4llt einer aus, wird der n\u00e4chste versucht.\n */\n(function () {\n  const VERSION = \"1.0.1\";\n  // Ohne @grant (z. B. wenn oben noch \u201e@grant none\u201c aus der Tampermonkey-Vorlage steht) gibt es keine GM-Funktionen\n  const gm = typeof GM_xmlhttpRequest === \"function\" ? GM_xmlhttpRequest : typeof GM !== \"undefined\" && typeof GM.xmlHttpRequest === \"function\" ? GM.xmlHttpRequest : null;\n  const OHNE_RECHTE = \"Tampermonkey gibt der Bridge keine Rechte (GM_xmlhttpRequest fehlt). Meist steht im Skriptkopf noch \u201e@grant none\u201c aus der Vorlage. L\u00f6sung: Bridge in Tampermonkey l\u00f6schen und \u00fcber \u201eBridge installieren\u201c in KAUZ neu installieren\";\n  const holen = (url, o = {}) =>\n    new Promise((ok, nein) => {\n      if (!gm) return nein(new Error(OHNE_RECHTE));\n      gm({\n        url, method: o.method || \"GET\", headers: o.headers, data: o.body, anonymous: !!o.anonym, timeout: 30000,\n        onload: (r) => ok({ status: r.status, text: r.responseText }),\n        onerror: () => nein(new Error(\"YouTube nicht erreichbar \u2013 Internet oder Tampermonkey-Freigabe pr\u00fcfen\")),\n        ontimeout: () => nein(new Error(\"YouTube antwortet nicht (Zeit\u00fcberschreitung)\")),\n      });\n    });\n  const lokal = location.protocol === \"file:\" || location.origin === \"null\";\n  const senden = (m) => window.postMessage(m, lokal ? \"*\" : location.origin);\n\n  // JSON-Array/Objekt ab Position i herausschneiden (Klammern z\u00e4hlen, Strings beachten)\n  function jsonAb(t, i) {\n    let tiefe = 0, inStr = false;\n    for (let k = i; k < t.length; k++) {\n      const c = t[k];\n      if (inStr) { if (c === \"\\\\\") k++; else if (c === '\"') inStr = false; continue; }\n      if (c === '\"') inStr = true;\n      else if (c === \"[\" || c === \"{\") tiefe++;\n      else if ((c === \"]\" || c === \"}\") && --tiefe === 0) return t.slice(i, k + 1);\n    }\n    return null;\n  }\n  const entities = (s) => { const d = new DOMParser().parseFromString(\"<!doctype html><body>\" + s, \"text/html\"); return d.body.textContent || \"\"; };\n  function spurenAus(json) { return json?.captions?.playerCaptionsTracklistRenderer?.captionTracks || []; }\n  function besteSpur(spuren) {\n    const rang = (s) => (s.languageCode?.startsWith(\"de\") ? 0 : s.languageCode?.startsWith(\"en\") ? 2 : 4) + (s.kind === \"asr\" ? 1 : 0);\n    return [...spuren].sort((a, b) => rang(a) - rang(b))[0];\n  }\n  function xmlZuText(xml) {\n    // srv1: <text start dur>\u2026</text>   srv3: <p t d><s>\u2026</s></p>\n    let teile = [...xml.matchAll(/<text\\b[^>]*>([\\s\\S]*?)<\\/text>/g)].map((m) => m[1]);\n    if (!teile.length) teile = [...xml.matchAll(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, \"\"));\n    // YouTube kodiert doppelt (&amp;#39;) \u2192 zweimal entschl\u00fcsseln\n    return entities(entities(teile.join(\" \").replace(/<[^>]+>/g, \"\"))).replace(/\\[(Musik|Music|Applaus|Applause)\\]/gi, \" \").replace(/\\s+/g, \" \").trim();\n  }\n\n  async function transkript(video) {\n    const fehler = [];\n    let titel = \"\", kanal = \"\", key = \"\", webSpuren = [];\n    // 1) Video-Seite (mit deinen YouTube-Cookies \u2192 keine Zustimmungsseite)\n    try {\n      const r = await holen(\"https://www.youtube.com/watch?v=\" + video + \"&hl=de\");\n      const t = r.text;\n      key = t.match(/\"INNERTUBE_API_KEY\":\"([^\"]+)\"/)?.[1] || \"\";\n      const i = t.indexOf(\"ytInitialPlayerResponse\");\n      const j = i >= 0 ? t.indexOf(\"{\", i) : -1;\n      const pr = j >= 0 ? JSON.parse(jsonAb(t, j) || \"{}\") : {};\n      titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\";\n      webSpuren = spurenAus(pr);\n      if (pr.playabilityStatus?.status && pr.playabilityStatus.status !== \"OK\" && !titel) fehler.push(\"Video nicht verf\u00fcgbar (\" + (pr.playabilityStatus.reason || pr.playabilityStatus.status) + \")\");\n    } catch (e) { fehler.push(e.message); }\n    // 2) Innertube-Player als Android-App \u2192 Untertitel-Links ohne PO-Token\n    const versuche = [];\n    try {\n      const r = await holen(\"https://www.youtube.com/youtubei/v1/player?prettyPrint=false\" + (key ? \"&key=\" + key : \"\"), {\n        method: \"POST\", anonym: true, headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ context: { client: { clientName: \"ANDROID\", clientVersion: \"20.10.38\", hl: \"de\" } }, videoId: video }),\n      });\n      const pr = JSON.parse(r.text || \"{}\");\n      if (!titel) { titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\"; }\n      const s = besteSpur(spurenAus(pr)); if (s) versuche.push(s);\n    } catch (e) { fehler.push(\"Player: \" + e.message); }\n    const w = besteSpur(webSpuren); if (w) versuche.push(w);\n    const fehlerMit = (text) => Object.assign(new Error(text), { titel, kanal });\n    if (!versuche.length) {\n      if (!webSpuren.length && !fehler.length) throw fehlerMit(\"Zu diesem Video gibt es keine Untertitel \u2013 auch keine automatischen\");\n      throw fehlerMit(fehler.join(\" \u00b7 \") || \"Keine Untertitel gefunden\");\n    }\n    // 3) Untertitel laden\n    for (const spur of versuche) {\n      try {\n        const r = await holen(spur.baseUrl.replace(/&fmt=[^&]*/, \"\"), { anonym: true });\n        const text = xmlZuText(r.text || \"\");\n        if (text) return { titel, kanal, text, sprache: spur.languageCode || \"\", auto: spur.kind === \"asr\" };\n        fehler.push(\"leere Antwort\");\n      } catch (e) { fehler.push(e.message); }\n    }\n    throw fehlerMit(\"YouTube hat das Transkript nicht herausgegeben (\" + fehler.join(\" \u00b7 \") + \")\");\n  }\n\n  window.addEventListener(\"message\", async (e) => {\n    if (e.source !== window) return;\n    const d = e.data;\n    if (d?.kauz === \"bridge-hallo\") senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n    else if (d?.kauz === \"bridge-yt\" && /^[\\w-]{11}$/.test(d.video || \"\")) {\n      if (!gm) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: OHNE_RECHTE }); return; }\n      try { senden({ kauz: \"bridge-yt-daten\", id: d.id, ...(await transkript(d.video)) }); }\n      catch (err) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: err.message, titel: err.titel || \"\", kanal: err.kanal || \"\" }); }\n    }\n  });\n  senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n})();\n";
 /* ============================================================
    KAUZ – Arbeitsblatt-Editor: Seitenlayout, Kopf/Fuß, Schul-Design
@@ -7473,7 +7477,7 @@ const BS_TYPEN = [
   { id: "inhalt", label: "Inhaltsverzeichnis", kurz: "Inhalt", icon: "i-inhalt", h: 30, groesse: [3, 2], hinweis: "Oberthema groß, darunter die Unterthemen der Seiten mit Seitenzahl" },
   { id: "zuordnung", label: "Zuordnung", icon: "i-zuordnung", h: 170, groesse: [2, 2], hinweis: "Begriffe links und rechts verbinden – auch ungleich viele oder ohne Partner" },
   { id: "mc", label: "Multiple Choice", icon: "i-mc", h: 20, hinweis: "Frage mit 4 Antworten zum Ankreuzen – genau eine ist richtig; passt in ein Feld" },
-  { id: "rf", label: "Richtig/Falsch", kurz: "Richtig/Falsch", icon: "i-rf", h: 150, groesse: [3, 1], schnell: [[3, 1], [3, 2]], hinweis: "Aussagen ankreuzen: richtig oder falsch – auf Wunsch mit Linie zum Berichtigen" },
+  { id: "rf", label: "Richtig/Falsch", kurz: "Richtig/\u200bFalsch", icon: "i-rf", h: 150, groesse: [3, 1], schnell: [[3, 1], [3, 2]], hinweis: "Aussagen ankreuzen: richtig oder falsch – auf Wunsch mit Linie zum Berichtigen" },
   { id: "reihe", label: "Reihenfolge", icon: "i-reihe", h: 60, groesse: [2, 1], schnell: [[2, 1], [2, 2]], hinweis: "Arbeitsschritte in die richtige Reihenfolge nummerieren" },
   { id: "erklaeren", label: "Begriffe erklären", kurz: "Erklären", icon: "i-erklaeren", h: 230, groesse: [2, 2], schnell: [[2, 1], [2, 2]], hinweis: "Mehrere Begriffe mit eigenen Schreiblinien und Musterlösung" },
   { id: "kreuzwort", label: "Kreuzworträtsel", kurz: "Kreuzwort", icon: "i-kreuz", h: 330, groesse: [2, 2], hinweis: "Wörter mit Hinweisen – KAUZ baut das Gitter passend zur Größe" },
@@ -11785,6 +11789,17 @@ function kiMcAuswerten(a, d) {
   const rw = kiRechne(d?.rechnung), zr0 = kiMcZahl(richtig);
   // Stückzahlen (Säcke, Steine …) gibt es nur ganz: aufrunden – 8,64 Säcke kauft man nicht
   const stueck = /^(?:säcke?|sack|stück|stk\.?|steine?|paletten?|eimer|platten?|rollen?|dosen?|kartons?|bunde?)\b/i.test(kiMcEinheit(richtig));
+  // Werte, die in der Frage stehen („… für 0,72 m³ Beton?“), müssen in die Rechnung eingehen – sonst rechnet der Ausdruck
+  // etwas anderes aus (beobachtet: Frage nach 0,72 m³, Ausdruck „300 : 25“ → 12 Säcke statt 9)
+  if (rw !== null) {
+    const zahlen = (t) => (String(t).match(/\d+(?:[.,]\d+)?/g) || []).map((x) => Number(x.replace(",", ".")));
+    // ohne Bezeichnungen wie „C20/25“ oder „DIN 18560“
+    const inFrage = (frage.replace(/\p{L}+\d+(?:\/\d+)?|\b(?:DIN|EN|ISO)\s?\d+/gu, " ").match(/\d+(?:[.,]\d+)?/g) || []).map((x) => Number(x.replace(",", ".")));
+    const imAusdruck = new Set(zahlen(d.rechnung)), fehlt = inFrage.filter((z) => !imAusdruck.has(z));
+    if (fehlt.length) return { zuWenig: 0,
+      nochmal: `Deine Frage nennt ${fehlt.map(kiMcFormat).join(" und ")}, dein Rechenausdruck „${kiSauber(d.rechnung)}“ verwendet ${fehlt.length > 1 ? "diese Werte" : "diesen Wert"} aber nicht. Der Ausdruck muss genau das ausrechnen, wonach die Frage fragt. Schreibe die Aufgabe neu.`,
+      grund: "Die KI hat sich bei der Rechenaufgabe widersprochen. Bitte noch einmal füllen oder im Wunsch genauer sagen, was berechnet werden soll." };
+  }
   if (rw !== null && !Number.isNaN(zr0)) {
     const soll = stueck && !Number.isInteger(Number(rw.toFixed(6))) ? Math.ceil(rw) : rw;
     // Ausdruck und Antwort passen nicht zusammen: Ob sich die KI verrechnet hat oder der Ausdruck nicht zur Frage gehört,
@@ -11828,8 +11843,12 @@ function kiMcAuswerten(a, d) {
   }
   if (falsch.length < a.anzahl - 1) return null;                              // immer volle Antwortzahl (sonst neuer Versuch)
   // dieselbe Frage oder dieselbe Sache gibt es schon auf dem Blatt
-  const w = kiFrageWoerter(frage);
-  if ((a.schon || []).some((x) => kiAehnlich(kiFrageWoerter(x.frage), w) >= 0.5 || (x.richtig && kiMcSchluessel(x.richtig) === kiMcSchluessel(richtig)))) return null;
+  // Ähnlicher Wortlaut zählt nur bei gleicher Art der Antwort: „Wie viel Zement …?“ (kg) und „Wie viele Säcke Zement …?“ sind zwei Aufgaben
+  const w = kiFrageWoerter(frage), eRichtig = kiMcEinheit(richtig);
+  const doppelt = (a.schon || []).find((x) => (x.richtig && kiMcSchluessel(x.richtig) === kiMcSchluessel(richtig))
+    || (kiAehnlich(kiFrageWoerter(x.frage), w) >= 0.5 && (!x.richtig || kiMcEinheit(x.richtig) === eRichtig)));
+  if (doppelt) return { zuWenig: 0, nochmal: `Die Frage „${doppelt.frage}“ steht schon auf dem Arbeitsblatt. Frage nach etwas anderem aus den QUELLEN.`,
+    grund: "Die KI hat nur Fragen gefunden, die schon auf dem Blatt stehen. Im Wunsch sagen, wonach gefragt werden soll." };
   return { ...kiMcAnordnen({ frage, richtig, falsch: falsch.slice(0, a.anzahl - 1) }), begruendung: begr, mcRoh: { frage, richtig, falsch, gerechnet: rw !== null } };
 }
 
@@ -12016,7 +12035,8 @@ const kiGemma = {
     const quellen = kiTestOptionen().pruefNurQuellen ? p.messages[1].content.split("\n\nAUFTRAG:\n")[0] : p.messages[1].content;
     const messages = [p.messages[0], { role: "user", content: `${quellen}\n\nPRÜFAUFTRAG (statt des Auftrags oben – nichts schreiben, nur prüfen):\nDu bist jetzt eine andere, erfahrene Fachlehrkraft und prüfst ein Arbeitsblatt, das jemand anderes geschrieben hat, streng auf Fachfehler.\n${z.join("\n")}` }];
     fortschritt("pruefen", 0.1);
-    const r = await this.fragen(w, { ...p, messages, schema, kompakt: true, erwartet: n * 20 + 10, max: n * 60 + 60, tokenSchaetzung: 120 }, 0, signal, () => {});
+    const denken = !!kiTestOptionen().pruefDenken;
+    const r = await this.fragen(w, { ...p, messages, schema, kompakt: true, denken, erwartet: n * 20 + 10, max: n * 60 + 60 + (denken ? 2000 : 0), tokenSchaetzung: 120 }, 0, signal, () => {});
     erg.info?.versuche.push({ ...r, geprueft: n });
     // abgeschnittene Antwort (zu langer „grund“): die vollständigen Urteile trotzdem nehmen
     let d; try { d = JSON.parse(r.text); } catch {
@@ -12066,15 +12086,17 @@ const kiGemma = {
   },
   async fragen(w, p, temperatur, signal, fortschritt) {
     const t0 = performance.now(), dauer = Math.max(400, (p.tokenSchaetzung / this.lesetempo) * 1000);
-    let gelesen = false, n = 0, text = "", t = null;
+    let gelesen = false, n = 0, text = "", t = null, gedacht = "";
     const uhr = setInterval(() => { if (!gelesen) fortschritt("lesen", Math.min(0.95, (performance.now() - t0) / dauer)); }, 120);
     try {
       const it = await w.createChatCompletion({
         messages: p.messages, stream: true, max_tokens: p.max, temperature: temperatur, abortSignal: signal,
-        ...(p.kompakt ? { grammar: kiGrammatik(p.schema) } : { response_format: { type: "json_schema", json_schema: { name: "antwort", schema: p.schema, strict: true } } }),
-        chat_template_kwargs: { enable_thinking: false },
+        ...(p.kompakt && !p.denken ? { grammar: kiGrammatik(p.schema) } : { response_format: { type: "json_schema", json_schema: { name: "antwort", schema: p.schema, strict: true } } }),
+        chat_template_kwargs: { enable_thinking: !!p.denken },
       });
       for await (const c of it) {
+        const g = c.choices?.[0]?.delta?.reasoning_content;
+        if (g) { gedacht += g; if (!gelesen) { gelesen = true; fortschritt("lesen", 1); } }
         const d = c.choices?.[0]?.delta?.content;
         if (d) { if (!gelesen) { gelesen = true; fortschritt("lesen", 1); } text += d; n++; fortschritt("schreiben", Math.min(0.97, n / p.erwartet)); }
         if (c.timings) t = c.timings;
@@ -12083,7 +12105,7 @@ const kiGemma = {
     if (signal.aborted) throw kiAbbruchFehler();
     if (t?.prompt_n > 300 && t.prompt_per_second) this.lesetempo = t.prompt_per_second;
     if (t?.predicted_n > 40 && t.predicted_per_second) this.schreibtempo = [...this.schreibtempo.slice(-3), t.predicted_per_second];
-    return { text, dauer: Math.round(performance.now() - t0), tokenIn: t?.prompt_n, cache: t?.cache_n, tokenOut: t?.predicted_n, lesen: t?.prompt_per_second, schreiben: t?.predicted_per_second };
+    return { text, ...(gedacht ? { gedacht } : {}), dauer: Math.round(performance.now() - t0), tokenIn: t?.prompt_n, cache: t?.cache_n, tokenOut: t?.predicted_n, lesen: t?.prompt_per_second, schreiben: t?.predicted_per_second };
   },
 };
 let kiAmpelUhr = null;
@@ -12684,6 +12706,16 @@ function kiState() {
    Bei jeder neuen Version (Datei VERSION) hier einen Eintrag ergänzen – build.sh bricht sonst ab.
    ============================================================ */
 const KAUZ_AENDERUNGEN = [
+  {
+    version: "1.4.2",
+    datum: "2026-12-16",
+    titel: "KAUZ 1.4.2 – Rechenaufgaben und Bausteinleiste",
+    punkte: [
+      { gross: true, text: "Mehrere Rechenaufgaben zur selben Quelle: Fragst du erst nach der Zementmenge und dann nach der Anzahl Säcke, erkennt KAUZ das als zwei verschiedene Aufgaben und rechnet beide richtig." },
+      { text: "Rechenaufgaben: Nennt die Frage einen Wert (zum Beispiel „für 0,72 m³ Beton“), muss er auch in der Rechnung vorkommen – sonst lässt KAUZ die KI neu rechnen." },
+      { text: "Bausteinleiste: Lange Namen wie „Multiple Choice“ oder „Richtig/Falsch“ laufen nicht mehr über den Rand der Kachel." },
+    ],
+  },
   {
     version: "1.4.1",
     datum: "2026-12-16",
