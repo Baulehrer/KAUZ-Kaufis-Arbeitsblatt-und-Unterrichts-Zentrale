@@ -72,6 +72,8 @@ Drei Arbeitsblätter, komplett mit KAUZ gebaut: jeweils Vorder- und Rückseite, 
 - **Richtig oder falsch** – Aussagen ankreuzen, auf Wunsch mit einer Linie zum Berichtigen der falschen.
 - **Reihenfolge** – Arbeitsschritte nummerieren. KAUZ mischt sie so, dass möglichst keiner an seinem Platz steht.
 - **Begriffe erklären** – mehrere Begriffe mit eigenen Schreiblinien und Musterlösung.
+- **Rechenweg** – Zeile für Zeile: geg./ges., Formel als Bruch, Einsetzen, Ergebnis, rechts auf Wunsch Hilfen. KAUZ rechnet selbst, mit Einheiten, Umrechnen, Dreisatz, zusammengesetzten Flächen und U-Wert-Tabelle. Eine Formelsammlung mit über 120 Formeln und allen Umstellungen ist dabei; „Neue Zahlen“ macht Gruppe A und B.
+- **Diagramm** – Achsen mit Gitter, Linien und Punkte vorgeben oder von den Schülern einzeichnen lassen, auf Wunsch mit Wertetabelle.
 - **QR-Code** – ein Link als QR-Code mit Titel. Bei YouTube-Videos holt KAUZ, wenn möglich, gleich das Transkript zu den Quellen.
 - **Inhaltsverzeichnis** – für Skripte: das Oberthema groß, darunter die Seiten mit Seitenzahl, auf Wunsch mit den Aufgaben.
 
@@ -106,9 +108,11 @@ Ein Klick auf **„Lösung“** zeigt alle Lösungen in Rot: Lücken, Beschriftu
 
 - **Quellen:** PDF, Word, PowerPoint, Bilder (mit Texterkennung), Textdateien, Webseiten und YouTube-Videos (über das Transkript, wenn eines abrufbar ist). Einfach in die Seitenleiste ziehen.
 - **Eine Quelle auf ein leeres Feld ziehen** legt dort einen neuen Baustein an, der mit dieser Quelle verknüpft ist.
-- **KI auf Knopfdruck:** Die KI füllt Texte, Lückentexte, Aufgaben, Kreuzworträtsel, Suchsel, Zuordnungen, Multiple-Choice-Fragen, Richtig/Falsch-Aussagen, Reihenfolgen und Begriffe zum Erklären – **nur aus Ihren Quellen** und auf Deutsch. Ein kurzer Wunsch genügt, etwa „nur Begriffe zur Bewehrung“. Steht schon etwas im Feld, fragt KAUZ vorher nach.
+- **KI auf Knopfdruck:** Die KI füllt Texte, Lückentexte, Aufgaben, Kreuzworträtsel, Suchsel, Zuordnungen, Multiple-Choice-Fragen, Richtig/Falsch-Aussagen, Reihenfolgen, Begriffe zum Erklären, Rechenwege und Diagramme – **nur aus Ihren Quellen** und auf Deutsch. Ein kurzer Wunsch genügt, etwa „nur Begriffe zur Bewehrung“. Steht schon etwas im Feld, fragt KAUZ vorher nach.
 - **Die KI läuft auf Ihrem Rechner.** Ihre Unterlagen gehen nicht ins Internet. Das Sprachmodell wird einmal heruntergeladen und bleibt dann auf dem Gerät: **Gemma 4 E4B** (etwa 4,2 GB, genauer) oder auf schwächeren Rechnern **Gemma 4 E2B** (etwa 2,6 GB, schneller). KAUZ wählt das passende von selbst; ändern lässt es sich jederzeit.
 - **Genau prüfen (zuschaltbar):** Auf Wunsch prüft die KI ihr Ergebnis noch einmal an der Quelle – falsche Antworten, die eigentlich auch stimmen, werden ausgetauscht, falsche Aussagen fliegen raus, Zweifel stehen am Schild „Bitte prüfen“. Dauert je Aufgabe meist nur wenige Sekunden länger.
+- **Gründlich nachdenken (automatisch auf schnellen Rechnern):** Bei Multiple Choice, Richtig/Falsch und Reihenfolge denkt die KI erst nach – sauberere Fallen, eindeutigere Fragen, etwa 1 Minute je Aufgabe.
+- **Rechtschreibung online prüfen (zuschaltbar):** LanguageTool verbessert Grammatik, Groß- und Kleinschreibung und Kommas. Nur dafür geht der fertige Text an languagetool.org.
 - **Quellseiten fürs Blatt:** Zwei Seiten aus einem PDF oder Buch wählen – KAUZ setzt sie als eigene Seiten mit Kopf- und Fußzeile und Quellenangabe vor (oder hinter) Ihre Aufgaben.
 - **Lange PDFs?** Wählen Sie einfach die Seiten, mit denen die KI arbeiten soll – KAUZ zeigt, ob sie die Auswahl ganz lesen kann.
 - **Kann Ihr Rechner die KI, ist sie von selbst an.** Ohne KI geht alles genauso: Ein Klick auf „Manuell“ schaltet sie ab, und alle KI-Knöpfe verschwinden.
@@ -128,7 +132,7 @@ Ein Klick auf **„Lösung“** zeigt alle Lösungen in Rot: Lücken, Beschriftu
 
 - KAUZ läuft **im Browser auf Ihrem Gerät**. Arbeitsblätter, Quellen und Projekte werden an keinen Server geschickt.
 - Kein Konto, keine Cookies, kein Tracking. Auch die KI rechnet auf Ihrem Gerät.
-- Ins Internet geht KAUZ nur für die Schriften der Arbeitsblätter und die Update-Prüfung – und wenn Sie es selbst auslösen: Schul-Webseite erkennen, Link als Quelle, KI-Modell laden.
+- Ins Internet geht KAUZ nur für die Schriften der Arbeitsblätter und die Update-Prüfung – und wenn Sie es selbst auslösen: Schul-Webseite erkennen, Link als Quelle, KI-Modell laden und – falls eingeschaltet – die Rechtschreibprüfung.
 
 [Impressum & Datenschutzerklärung](https://kauz.baulehrer.de/impressum.html)
 
