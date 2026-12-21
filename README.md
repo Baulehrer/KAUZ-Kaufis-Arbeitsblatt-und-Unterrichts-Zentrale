@@ -80,7 +80,7 @@ Drei Arbeitsblätter, komplett mit KAUZ gebaut: jeweils Vorder- und Rückseite, 
 Bausteine lassen sich verschieben, vergrößern, verkleinern, zu einem großen verbinden und wieder zerlegen.
 Die Arbeitsaufträge für Rätsel, Zuordnungen und Bilder schreibt KAUZ selbst – in der **Sie**- oder **Du**-Form, ganz wie Sie es einstellen.
 
-**Klassenarbeit:** Ein Klick auf **„Punkte“** setzt an jede Aufgabe „___ / n P“ und in den Fuß „Punkte: ___ / Summe“ der Seite. Die Punkte schlägt KAUZ vor; Sie können sie ändern. Ein Feld „Prüfer“ gibt es für Kopf oder Fuß.
+**Klassenarbeit und Benotung:** Mit dem Schalter **„Benotung“** bekommt jede Aufgabe unten links „___ / n P“. Die Punkte ergeben sich aus der Aufgabe (je Kreuz, Lücke, Aussage … 1 Punkt); Sie können sie ändern, auch auf halbe Punkte. Der Baustein **„Notenspiegel“** zeigt, wie viele Punkte für welche Note nötig sind – nach IHK-Maßstab (1–6) oder Abitur-Maßstab (0–15 Notenpunkte) – und hat Felder für Gesamtpunkte und Note. „___ / n P“ (Summe der Seite) und „Prüfer: ___“ ziehen Sie nach Wunsch in Kopf oder Fuß.
 
 ![Bild beschriften: Ausschnitt wählen, Balken setzen, Zeigelinien ziehen](screenshots/bild-beschriften.png)
 
@@ -101,7 +101,7 @@ Ein Klick auf **„Lösung“** zeigt alle Lösungen in Rot: Lücken, Beschriftu
 - **Elf Schriften**, darunter Atkinson Hyperlegible, eine Schrift für Menschen mit Sehschwäche.
 - **Kastenfarben** für Aufgabe, Merke, Hinweis und Co. – auf Wunsch passend zur Schule.
 - **Hoch- und Querformat**, beliebig viele Seiten, Seiten duplizieren und umsortieren.
-- **Druckersicher oder randlos:** Mit „druckersicher“ schneidet kein Bürodrucker etwas ab.
+- **Druckersicher oder randlos** (Pfeil neben „Drucken / PDF“): Mit „druckersicher“ schneidet kein Bürodrucker etwas ab.
 - **Text zu lang?** KAUZ zeigt es sofort, verkleinert auf Wunsch die Schrift oder lässt den Rest in neue Felder weiterlaufen. Und vor dem Drucken warnt KAUZ, falls noch etwas nicht passt.
 
 ### Quellen und KI
