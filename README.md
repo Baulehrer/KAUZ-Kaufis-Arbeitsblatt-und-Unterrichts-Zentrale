@@ -123,7 +123,7 @@ Ein Klick auf **„Lösung“** zeigt alle Lösungen in Rot: Lücken, Beschriftu
 
 - **Alles wird laufend gespeichert.** Rückgängig und Wiederherstellen mit Strg+Z und Strg+Y.
 - **Projekte als „Titel.kauz.html“** speichern (Strg+S) und öffnen (Strg+O) – mit allen Bildern und Quellen (auch den Original-PDFs). Die Datei öffnet sich per Doppelklick in jedem Browser als Präsentation und druckt Schüler- oder Lehrerfassung. Ideal zum Weitergeben: Öffnet eine Kollegin Ihr Projekt in KAUZ, erscheint es im Design ihrer eigenen Schule.
-- **Präsentieren am Beamer:** Nach der Bearbeitungszeit zoomt KAUZ weich von Aufgabe zu Aufgabe und deckt die Lösungen Schritt für Schritt auf (Pfeiltasten oder Presenter). Eine Referentenansicht auf dem Laptop zeigt, was als Nächstes kommt. Fehler der KI lassen sich direkt in der Präsentation verbessern.
+- **Präsentieren am Beamer:** KAUZ zoomt weich durch das Blatt – im Modus „Alles“ Seite für Seite durch jeden Baustein, im Modus „Aufgaben“ von Aufgabe zu Aufgabe – und deckt die Lösungen Schritt für Schritt auf (Pfeiltasten oder Presenter). Frei zoomen und verschieben, mit Seitenzahl + Enter springen, QR-Codes per Klick öffnen, Bild schwarz oder weiß. Die Präsentation merkt sich, wo Sie aufgehört haben. Eine Referentenansicht auf dem Laptop zeigt, was als Nächstes kommt. Fehler der KI lassen sich direkt in der Präsentation verbessern.
 - **Updates kommen automatisch.** KAUZ sagt Bescheid, sobald eine neue Version da ist. Was neu ist, steht hinter der Versionsnummer oben links.
 - **Als App installierbar** und **ohne Internet** nutzbar.
 - **Vier Designs** für die Oberfläche, hell und dunkel.
