@@ -3829,7 +3829,7 @@ kbd {
               <svg class="icon-sm"><use href="#i-sidebar" /></svg>
             </button>
             <span class="tb-trenner"></span>
-<span class="tb-gruppe vl-knoepfe">
+            <span class="tb-gruppe vl-knoepfe">
               <button type="button" class="tb-btn" @click="rueckgaengig()" :disabled="!vlKannZurueck" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg class="icon-sm"><use href="#i-undo" /></svg></button>
               <button type="button" class="tb-btn" @click="wiederherstellen()" :disabled="!vlKannVor" title="Wiederherstellen (Strg+Y)" aria-label="Wiederherstellen"><svg class="icon-sm"><use href="#i-redo" /></svg></button>
             </span>
@@ -7861,7 +7861,7 @@ var qrcode = function() {
 }));
     </script>
     <script type="module">
-const KAUZ_VERSION = "2.0.0", KAUZ_STAND = "2026-12-22T12:00:45Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
+const KAUZ_VERSION = "2.0.1", KAUZ_STAND = "2026-12-23T15:01:30Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
 const BS_BRIDGE_SKRIPT = "// ==UserScript==\n// @name         KAUZ-Bridge (YouTube-Transkripte)\n// @namespace    kauz-arbeitsblatt\n// @version      1.0.1\n// @description  Holt f\u00fcr KAUZ Titel und Transkript von YouTube-Videos \u2013 direkt aus deinem Browser, ohne fremde Dienste. Nur lesend.\n// @author       KAUZ \u2013 Kaufis Arbeitsblatt- & Unterrichts-Zentrale\n// @match        file:///*arbeitsblattassistent*\n// @match        file:///*KAUZ*\n// @match        file:///*kauz*\n// @match        http://localhost/*\n// @match        http://127.0.0.1/*\n// @connect      www.youtube.com\n// @connect      youtube.com\n// @grant        GM_xmlhttpRequest\n// @grant        GM.xmlHttpRequest\n// @sandbox      JavaScript\n// @run-at       document-start\n// @noframes\n// ==/UserScript==\n\n/*\n * Protokoll (postMessage im selben Fenster):\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-hallo\" }                 Bridge \u2192 KAUZ  { kauz: \"bridge-da\", version }\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-yt\", id, video }         Bridge \u2192 KAUZ  { kauz: \"bridge-yt-daten\", id, titel, kanal, text, sprache, auto }\n *                                                                          | { kauz: \"bridge-yt-fehler\", id, text }\n * Weg: Video-Seite (Titel, API-Schl\u00fcssel, Untertitelspuren) \u2192 Innertube-Player als Android-App (liefert\n * Untertitel-Links ohne PO-Token) \u2192 Untertitel-XML. F\u00e4llt einer aus, wird der n\u00e4chste versucht.\n */\n(function () {\n  const VERSION = \"1.0.1\";\n  // Ohne @grant (z. B. wenn oben noch \u201e@grant none\u201c aus der Tampermonkey-Vorlage steht) gibt es keine GM-Funktionen\n  const gm = typeof GM_xmlhttpRequest === \"function\" ? GM_xmlhttpRequest : typeof GM !== \"undefined\" && typeof GM.xmlHttpRequest === \"function\" ? GM.xmlHttpRequest : null;\n  const OHNE_RECHTE = \"Tampermonkey gibt der Bridge keine Rechte (GM_xmlhttpRequest fehlt). Meist steht im Skriptkopf noch \u201e@grant none\u201c aus der Vorlage. L\u00f6sung: Bridge in Tampermonkey l\u00f6schen und \u00fcber \u201eBridge installieren\u201c in KAUZ neu installieren\";\n  const holen = (url, o = {}) =>\n    new Promise((ok, nein) => {\n      if (!gm) return nein(new Error(OHNE_RECHTE));\n      gm({\n        url, method: o.method || \"GET\", headers: o.headers, data: o.body, anonymous: !!o.anonym, timeout: 30000,\n        onload: (r) => ok({ status: r.status, text: r.responseText }),\n        onerror: () => nein(new Error(\"YouTube nicht erreichbar \u2013 Internet oder Tampermonkey-Freigabe pr\u00fcfen\")),\n        ontimeout: () => nein(new Error(\"YouTube antwortet nicht (Zeit\u00fcberschreitung)\")),\n      });\n    });\n  const lokal = location.protocol === \"file:\" || location.origin === \"null\";\n  const senden = (m) => window.postMessage(m, lokal ? \"*\" : location.origin);\n\n  // JSON-Array/Objekt ab Position i herausschneiden (Klammern z\u00e4hlen, Strings beachten)\n  function jsonAb(t, i) {\n    let tiefe = 0, inStr = false;\n    for (let k = i; k < t.length; k++) {\n      const c = t[k];\n      if (inStr) { if (c === \"\\\\\") k++; else if (c === '\"') inStr = false; continue; }\n      if (c === '\"') inStr = true;\n      else if (c === \"[\" || c === \"{\") tiefe++;\n      else if ((c === \"]\" || c === \"}\") && --tiefe === 0) return t.slice(i, k + 1);\n    }\n    return null;\n  }\n  const entities = (s) => { const d = new DOMParser().parseFromString(\"<!doctype html><body>\" + s, \"text/html\"); return d.body.textContent || \"\"; };\n  function spurenAus(json) { return json?.captions?.playerCaptionsTracklistRenderer?.captionTracks || []; }\n  function besteSpur(spuren) {\n    const rang = (s) => (s.languageCode?.startsWith(\"de\") ? 0 : s.languageCode?.startsWith(\"en\") ? 2 : 4) + (s.kind === \"asr\" ? 1 : 0);\n    return [...spuren].sort((a, b) => rang(a) - rang(b))[0];\n  }\n  function xmlZuText(xml) {\n    // srv1: <text start dur>\u2026</text>   srv3: <p t d><s>\u2026</s></p>\n    let teile = [...xml.matchAll(/<text\\b[^>]*>([\\s\\S]*?)<\\/text>/g)].map((m) => m[1]);\n    if (!teile.length) teile = [...xml.matchAll(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, \"\"));\n    // YouTube kodiert doppelt (&amp;#39;) \u2192 zweimal entschl\u00fcsseln\n    return entities(entities(teile.join(\" \").replace(/<[^>]+>/g, \"\"))).replace(/\\[(Musik|Music|Applaus|Applause)\\]/gi, \" \").replace(/\\s+/g, \" \").trim();\n  }\n\n  async function transkript(video) {\n    const fehler = [];\n    let titel = \"\", kanal = \"\", key = \"\", webSpuren = [];\n    // 1) Video-Seite (mit deinen YouTube-Cookies \u2192 keine Zustimmungsseite)\n    try {\n      const r = await holen(\"https://www.youtube.com/watch?v=\" + video + \"&hl=de\");\n      const t = r.text;\n      key = t.match(/\"INNERTUBE_API_KEY\":\"([^\"]+)\"/)?.[1] || \"\";\n      const i = t.indexOf(\"ytInitialPlayerResponse\");\n      const j = i >= 0 ? t.indexOf(\"{\", i) : -1;\n      const pr = j >= 0 ? JSON.parse(jsonAb(t, j) || \"{}\") : {};\n      titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\";\n      webSpuren = spurenAus(pr);\n      if (pr.playabilityStatus?.status && pr.playabilityStatus.status !== \"OK\" && !titel) fehler.push(\"Video nicht verf\u00fcgbar (\" + (pr.playabilityStatus.reason || pr.playabilityStatus.status) + \")\");\n    } catch (e) { fehler.push(e.message); }\n    // 2) Innertube-Player als Android-App \u2192 Untertitel-Links ohne PO-Token\n    const versuche = [];\n    try {\n      const r = await holen(\"https://www.youtube.com/youtubei/v1/player?prettyPrint=false\" + (key ? \"&key=\" + key : \"\"), {\n        method: \"POST\", anonym: true, headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ context: { client: { clientName: \"ANDROID\", clientVersion: \"20.10.38\", hl: \"de\" } }, videoId: video }),\n      });\n      const pr = JSON.parse(r.text || \"{}\");\n      if (!titel) { titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\"; }\n      const s = besteSpur(spurenAus(pr)); if (s) versuche.push(s);\n    } catch (e) { fehler.push(\"Player: \" + e.message); }\n    const w = besteSpur(webSpuren); if (w) versuche.push(w);\n    const fehlerMit = (text) => Object.assign(new Error(text), { titel, kanal });\n    if (!versuche.length) {\n      if (!webSpuren.length && !fehler.length) throw fehlerMit(\"Zu diesem Video gibt es keine Untertitel \u2013 auch keine automatischen\");\n      throw fehlerMit(fehler.join(\" \u00b7 \") || \"Keine Untertitel gefunden\");\n    }\n    // 3) Untertitel laden\n    for (const spur of versuche) {\n      try {\n        const r = await holen(spur.baseUrl.replace(/&fmt=[^&]*/, \"\"), { anonym: true });\n        const text = xmlZuText(r.text || \"\");\n        if (text) return { titel, kanal, text, sprache: spur.languageCode || \"\", auto: spur.kind === \"asr\" };\n        fehler.push(\"leere Antwort\");\n      } catch (e) { fehler.push(e.message); }\n    }\n    throw fehlerMit(\"YouTube hat das Transkript nicht herausgegeben (\" + fehler.join(\" \u00b7 \") + \")\");\n  }\n\n  window.addEventListener(\"message\", async (e) => {\n    if (e.source !== window) return;\n    const d = e.data;\n    if (d?.kauz === \"bridge-hallo\") senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n    else if (d?.kauz === \"bridge-yt\" && /^[\\w-]{11}$/.test(d.video || \"\")) {\n      if (!gm) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: OHNE_RECHTE }); return; }\n      try { senden({ kauz: \"bridge-yt-daten\", id: d.id, ...(await transkript(d.video)) }); }\n      catch (err) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: err.message, titel: err.titel || \"\", kanal: err.kanal || \"\" }); }\n    }\n  });\n  senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n})();\n";
 const PZ_PLAYER = "/* ============================================================\n   KAUZ \u2013 ZIP lesen und schreiben (Projektdatei .kauz, Word/PowerPoint-Dateien lesen)\n   Ohne Bibliothek: Packen/Entpacken \u00fcber die eingebauten (De)CompressionStreams (\u201edeflate-raw\u201c).\n   ============================================================ */\nconst ZIP_CRC = (() => {\n  const t = new Uint32Array(256);\n  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }\n  return t;\n})();\nfunction zipCrc(d) { let c = 0xffffffff; for (let i = 0; i < d.length; i++) c = ZIP_CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }\nconst zipStrom = async (daten, strom) => new Uint8Array(await new Response(new Blob([daten]).stream().pipeThrough(strom)).arrayBuffer());\n\n// dateien: [{ name, daten: Uint8Array | String | Blob, packen?: false }] \u2192 Blob\nasync function zipSchreiben(dateien) {\n  const enc = new TextEncoder(), teile = [], zentral = [], d = new Date();\n  const zeit = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);\n  const datum = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();\n  let pos = 0;\n  for (const f of dateien) {\n    const roh = f.daten instanceof Blob ? new Uint8Array(await f.daten.arrayBuffer()) : typeof f.daten === \"string\" ? enc.encode(f.daten) : f.daten;\n    const name = enc.encode(f.name), crc = zipCrc(roh);\n    let methode = 0, inhalt = roh;\n    if (f.packen !== false && roh.length > 128 && typeof CompressionStream === \"function\") {\n      const z = await zipStrom(roh, new CompressionStream(\"deflate-raw\"));\n      if (z.length < roh.length * 0.95) { inhalt = z; methode = 8; }\n    }\n    const k = new DataView(new ArrayBuffer(30));\n    k.setUint32(0, 0x04034b50, true); k.setUint16(4, 20, true); k.setUint16(6, 0x0800, true); k.setUint16(8, methode, true);\n    k.setUint16(10, zeit, true); k.setUint16(12, datum, true); k.setUint32(14, crc, true);\n    k.setUint32(18, inhalt.length, true); k.setUint32(22, roh.length, true); k.setUint16(26, name.length, true);\n    teile.push(k, name, inhalt);\n    const z = new DataView(new ArrayBuffer(46));\n    z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint16(10, methode, true);\n    z.setUint16(12, zeit, true); z.setUint16(14, datum, true); z.setUint32(16, crc, true);\n    z.setUint32(20, inhalt.length, true); z.setUint32(24, roh.length, true); z.setUint16(28, name.length, true); z.setUint32(42, pos, true);\n    zentral.push(z, name);\n    pos += 30 + name.length + inhalt.length;\n  }\n  const groesse = zentral.reduce((n, t) => n + t.byteLength, 0), e = new DataView(new ArrayBuffer(22));\n  e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true);\n  e.setUint32(12, groesse, true); e.setUint32(16, pos, true);\n  return new Blob([...teile, ...zentral, e], { type: \"application/zip\" });\n}\n\n// Blob \u2192 Map(Name \u2192 Uint8Array)\nasync function zipLesen(quelle) {\n  const buf = new Uint8Array(quelle instanceof Blob ? await quelle.arrayBuffer() : quelle);\n  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), dec = new TextDecoder();\n  let e = -1;\n  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }\n  if (e < 0) throw new Error(\"keine ZIP-Datei\");\n  const n = dv.getUint16(e + 10, true), out = new Map();\n  let p = dv.getUint32(e + 16, true);\n  for (let k = 0; k < n; k++) {\n    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error(\"Datei besch\u00e4digt\");\n    const methode = dv.getUint16(p + 10, true), gross = dv.getUint32(p + 20, true), lokal = dv.getUint32(p + 42, true);\n    const nl = dv.getUint16(p + 28, true), name = dec.decode(buf.subarray(p + 46, p + 46 + nl));\n    p += 46 + nl + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);\n    if (name.endsWith(\"/\")) continue;\n    const start = lokal + 30 + dv.getUint16(lokal + 26, true) + dv.getUint16(lokal + 28, true), daten = buf.subarray(start, start + gross);\n    if (methode === 0) out.set(name, daten);\n    else if (methode === 8) out.set(name, await zipStrom(daten, new DecompressionStream(\"deflate-raw\")));\n  }\n  return out;\n}\n/* ============================================================\n   KAUZ \u2013 Projektdatei \u201eTitel.kauz.html\u201c bauen und lesen (l\u00e4uft in KAUZ und in der Pr\u00e4sentation selbst)\n   Die Datei ist zugleich Pr\u00e4sentation, Druckvorlage (Sch\u00fcler- und Lehrerfassung) und Backup:\n     <style id=\"kauz-css\">                         Stile der Seiten + Pr\u00e4sentation\n     <template id=\"kauz-blatt\">                    fertig gesetzte Seiten (.ab-seiten), L\u00f6sung aus\n     <script type=\"application/json\" id=\"kauz-schritte\">  Etappen je Baustein\n     <script type=\"application/json\" id=\"kauz-info\">      Titel, Version, Stand\n     <script type=\"text/plain\" id=\"kauz-zip\">      Base64 der Projekt-ZIP (projekt.json, Quellen, Bilder) \u2013 das Backup\n     <script id=\"kauz-player\">                     Pr\u00e4sentation (zip.js + pz-datei.js + pz-player.js)\n   ============================================================ */\nconst PZ_FORMAT = \"kauz-datei\", PZ_ZU = \"<\" + \"/script>\"; // nie w\u00f6rtlich: der Code steht selbst in einem <script>\nfunction pzB64(u8) {\n  let s = \"\";\n  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));\n  return btoa(s);\n}\nfunction pzVonB64(s) {\n  const bin = atob(String(s || \"\").replace(/\\s+/g, \"\")), u8 = new Uint8Array(bin.length);\n  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);\n  return u8;\n}\nconst pzHtmlEsc = (t) => String(t ?? \"\").replace(/[&<>\"]/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\" })[c]);\n// JSON/Code in <script>: schlie\u00dfendes script-Tag und HTML-Kommentar-Anfang d\u00fcrfen darin nicht vorkommen\nconst pzJson = (x) => JSON.stringify(x).replace(/</g, \"\\\\u003c\");\nconst pzSkript = (t) => String(t).replace(/<\\/(script)/gi, \"<\\\\/$1\").replace(/<!-{2}/g, \"<\\\\!-\" + \"-\");\n\nfunction pzDateiBauen({ titel, css, blatt, schritte, info, zipB64, player }) {\n  return \"<!DOCTYPE html>\\n<html lang=\\\"de\\\" data-theme=\\\"fbs\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n\"\n    + \"<meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n\"\n    + `<meta name=\"generator\" content=\"KAUZ ${pzHtmlEsc(info?.version || \"\")}\">\\n`\n    + `<title>${pzHtmlEsc(titel || \"KAUZ\")}</title>\\n`\n    + `<style id=\"kauz-css\">\\n${String(css).replace(/<\\/(style)/gi, \"<\\\\/$1\")}\\n</style>\\n</head>\\n`\n    + `<body class=\"pz\">\\n<noscript>Diese KAUZ-Datei braucht JavaScript. Zum Bearbeiten in KAUZ \u00f6ffnen: https://kauz.baulehrer.de/</noscript>\\n`\n    + `<template id=\"kauz-blatt\">${blatt}</template>\\n`\n    + `<script type=\"application/json\" id=\"kauz-schritte\">${pzJson(schritte)}${PZ_ZU}\\n`\n    + `<script type=\"application/json\" id=\"kauz-info\">${pzJson({ format: PZ_FORMAT, ...info })}${PZ_ZU}\\n`\n    + `<script type=\"text/plain\" id=\"kauz-zip\">${zipB64}${PZ_ZU}\\n`\n    + `<script id=\"kauz-player\">\\n${pzSkript(player)}\\n${PZ_ZU}\\n</body>\\n</html>\\n`;\n}\n\n// Text einer .kauz.html \u2192 { info, zip (Uint8Array) }; null, wenn es keine KAUZ-Datei ist\nfunction pzDateiLesen(text) {\n  const info = String(text).match(/<script type=\"application\\/json\" id=\"kauz-info\">([\\s\\S]*?)<\\/script>/);\n  const zip = String(text).match(/<script type=\"text\\/plain\" id=\"kauz-zip\">([A-Za-z0-9+/=\\s]*)<\\/script>/);\n  if (!info || !zip) return null;\n  let i = null; try { i = JSON.parse(info[1]); } catch { return null; }\n  if (i?.format !== PZ_FORMAT) return null;\n  return { info: i, zip: pzVonB64(zip[1]) };\n}\n/* ============================================================\n   KAUZ \u2013 Pr\u00e4sentation (l\u00e4uft in der Datei \u201eTitel.kauz.html\u201c; Datei-Aufbau: pz-datei.js)\n   \u00dcbersicht aller Seiten \u2192 weicher Zoom (van Wijk/Nuij) an den ersten Baustein \u2192 jede Etappe einzeln aufdecken \u2192\n   weich hinaus und zum n\u00e4chsten Baustein. Referentenansicht im zweiten Fenster (postMessage), Korrekturen im\n   Bearbeiten-Modus (in projekt.json der eingebetteten ZIP; hat KAUZ die Pr\u00e4sentation ge\u00f6ffnet, gehen sie sofort zur\u00fcck).\n   Zwei Modi: \u201eAlles\u201c (jede Seite, dann jeder Baustein) und \u201eAufgaben\u201c (nur Bausteine mit L\u00f6sung).\n   Die Stelle, an der man aufgeh\u00f6rt hat, merkt sich die Datei unter \u201ekauz.pz.<Titel>\u201c im localStorage \u2013 im Blob-Fenster\n   aus KAUZ (dort gesperrt) \u00fcbernimmt KAUZ das Merken (pz-pos). Keine IndexedDB.\n   ============================================================ */\n(() => {\n  \"use strict\";\n  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];\n  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };\n  const esc = (t) => String(t ?? \"\").replace(/[&<>\"]/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\" })[c]);\n  const TPL = $(\"#kauz-blatt\"), DATEN = JSON.parse($(\"#kauz-schritte\").textContent), INFO = JSON.parse($(\"#kauz-info\").textContent);\n  const BL = DATEN.bloecke || []; // Bausteine mit L\u00f6sung und ihre Etappen (aus KAUZ)\n  const IST_REF = location.hash === \"#referent\";\n  // L: alle Bausteine in Lesereihenfolge (wird aus dem Blatt gelesen, Aufgaben sind die Eintr\u00e4ge aus BL); N = L.length\n  let L = [], N = 0, SEITEN = 0;\n  // B: aktueller Baustein in L (-1 Start, N Ende); R: aufgedeckte Etappen je Baustein; ueb: Kamera auf \u00dcbersicht;\n  // p: ganze Seite p zeigen (vor dem Baustein B), sonst -1\n  const S = { B: -1, R: [], ueb: true, p: -1 };\n  let modus = \"alles\", dunkel = \"\"; // dunkel: \"\" | \"schwarz\" | \"weiss\"\n  let refUrl = \"\", bearbeiten = false, geaendert = false, gespeichert = true, kauz = null, refFenster = null, handle = null;\n  const geaenderteBloecke = new Set();\n  const gesamtEtappen = BL.reduce((n, b) => n + b.schritte.length, 0);\n\n  /* ---------------- B\u00fchne: Seiten + Kamera ---------------- */\n  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);\n  // Zoom-Pfad nach van Wijk & Nuij (\u201eSmooth and efficient zooming and panning\u201c), v = { x, y, w } (Mitte, sichtbare Breite)\n  function zoomPfad(a, b) {\n    const rho = 1.4, dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy, d1 = Math.sqrt(d2);\n    if (d1 < 1e-6 * Math.max(a.w, 1)) {\n      const S = Math.abs(Math.log(b.w / a.w)) / rho, k = Math.sign(Math.log(b.w / a.w));\n      return { S, f: (s) => ({ x: a.x + dx * (S ? s / S : 1), y: a.y + dy * (S ? s / S : 1), w: a.w * Math.exp(k * rho * s) }) };\n    }\n    const b0 = (b.w * b.w - a.w * a.w + rho ** 4 * d2) / (2 * a.w * rho * rho * d1), b1 = (b.w * b.w - a.w * a.w - rho ** 4 * d2) / (2 * b.w * rho * rho * d1);\n    const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), S = (r1 - r0) / rho;\n    return { S, f: (s) => { const u = (a.w / (rho * rho)) * (Math.cosh(r0) * Math.tanh(rho * s + r0) - Math.sinh(r0)); return { x: a.x + (u * dx) / d1, y: a.y + (u * dy) / d1, w: (a.w * Math.cosh(r0)) / Math.cosh(rho * s + r0) }; } };\n  }\n  class Buehne {\n    constructor(huelle, loesung = false) {\n      this.h = huelle; this.welt = el(\"div\", \"pz-welt\"); this.welt.append(document.importNode(TPL.content, true)); huelle.append(this.welt);\n      this.seiten = $(\".ab-seiten\", this.welt); this.loesung = loesung;\n      const n = $$(\".ab-page-wrap\", this.seiten).length;\n      this.welt.style.setProperty(\"--pz-sp\", String(n <= 4 ? n : Math.ceil(n / 2)));\n      if (loesung) this.seiten.classList.add(\"mit-loesung\");\n      this.kam = null; this.tok = 0; this.ziel = null;\n      new ResizeObserver(() => { if (this.ziel) this.setze(this.passend(this.ziel)); }).observe(huelle);\n    }\n    get W() { return this.h.clientWidth || 1; }\n    get H() { return this.h.clientHeight || 1; }\n    block(id) { return $(`[data-block=\"${id}\"]`, this.seiten); }\n    rechteck(e) {\n      const r = e.getBoundingClientRect(), w = this.welt.getBoundingClientRect(), s = this.kam?.s || 1;\n      return { x: (r.left - w.left) / s, y: (r.top - w.top) / s, w: r.width / s, h: r.height / s };\n    }\n    gesamt() { const r = this.rechteck(this.seiten); const m = Math.max(r.w, r.h) * 0.03; return { x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m }; }\n    seite(id) { const b = this.block(id); return b ? this.rechteck(b.closest(\".ab-page-wrap\") || b) : this.gesamt(); }\n    seiteNr(p) { const w = $$(\".ab-page-wrap\", this.seiten)[p]; return w ? this.rechteck(w) : this.gesamt(); }\n    // frei zoomen: Faktor f um den Bildschirmpunkt (cx, cy); der Punkt darunter landet bei (nx, ny)\n    zoomUm(f, cx, cy, nx = cx, ny = cy) {\n      const k = this.kam; if (!k) return;\n      this.tok++; this.ziel = null;\n      const r = this.h.getBoundingClientRect(), wx = k.x + (cx - r.left - this.W / 2) / k.s, wy = k.y + (cy - r.top - this.H / 2) / k.s;\n      const w = Math.max(40, Math.min(k.w * f, this.gesamt().w * 3)), s = this.W / w;\n      this.setze({ x: wx - (nx - r.left - this.W / 2) / s, y: wy - (ny - r.top - this.H / 2) / s, w });\n    }\n    // Ziel f\u00fcr Baustein i bei Etappe k: der Baustein (nicht zu klein); ist er hoch, ein Fenster um die Etappe\n    zielBaustein(i, k) {\n      const b = L[i], be = b && this.block(b.id); if (!be) return this.gesamt();\n      const p = this.seite(b.id), r = this.rechteck(be), m = Math.min(p.w, p.h) * 0.025;\n      let x = r.x - m, y = r.y - m, w = r.w + 2 * m, h = r.h + 2 * m;\n      const mw = p.w * 0.5, mh = p.h * 0.3, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));\n      if (w < mw) { x = clamp(x - (mw - w) / 2, p.x, p.x + p.w - mw); w = mw; }\n      if (h < mh) { y = clamp(y - (mh - h) / 2, p.y, p.y + p.h - mh); h = mh; }\n      const hFen = w * (this.H / this.W) * 1.05;\n      // Hohe Aufgabe: ein Fenster um die aktuelle Etappe \u2013 aber nur, wenn die Schrift beim ganzen Baustein zu klein w\u00e4re\n      // (Grundschrift \u2248 3,7 mm; unter \u2248 20 px am Bildschirm). Sonst schnitte ein breites Fenster auch kleine Aufgaben oben ab.\n      // Bausteine ohne Etappen (Text, Bild, QR) immer ganz zeigen\n      const sGanz = Math.min((this.W * 0.93) / w, (this.H * 0.93) / h), schrift = (p.w / 210) * 3.7 * sGanz;\n      if (b.schritte.length && r.h + 2 * m > hFen * 1.25 && schrift < 20) {\n        const e = b.schritte.length ? $(`[data-pz~=\"${b.id}:${Math.max(0, Math.min(k, b.schritte.length - 1))}\"]`, this.seiten) : null;\n        const er = e ? this.rechteck(e) : { y: y, h: 0 };\n        y = clamp(er.y + er.h / 2 - hFen / 2, y, y + h - hFen); h = hFen;\n      }\n      return { x, y, w, h };\n    }\n    passend(r, rand = 0.035) {\n      const s = Math.min((this.W * (1 - 2 * rand)) / r.w, (this.H * (1 - 2 * rand)) / r.h);\n      return { x: r.x + r.w / 2, y: r.y + r.h / 2, w: this.W / s };\n    }\n    setze(v) {\n      const s = this.W / v.w;\n      this.welt.style.transform = `translate(${this.W / 2 - v.x * s}px, ${this.H / 2 - v.y * s}px) scale(${s})`;\n      this.kam = { ...v, s };\n    }\n    async fahre(ziele, sofort = false) {\n      const tok = ++this.tok;\n      this.ziel = ziele.at(-1);\n      if (!this.kam || sofort) { this.setze(this.passend(this.ziel)); return; }\n      this.welt.style.willChange = \"transform\";\n      for (const z of ziele) {\n        const a = this.kam, b = this.passend(z), p = zoomPfad(a, b);\n        if (!(p.S > 0.004) && Math.hypot(a.x - b.x, a.y - b.y) < a.w * 0.002) { this.setze(b); continue; }\n        const dauer = Math.max(450, Math.min(1500, (p.S || 0.5) * 480)), t0 = performance.now();\n        await new Promise((fertig) => {\n          const schritt = (jetzt) => {\n            if (tok !== this.tok) return fertig();\n            const t = Math.min(1, (jetzt - t0) / dauer);\n            this.setze(t < 1 ? p.f(ease(t) * p.S) : b);\n            if (t < 1) requestAnimationFrame(schritt); else fertig();\n          };\n          requestAnimationFrame(schritt);\n        });\n        if (tok !== this.tok) return;\n      }\n      this.welt.style.willChange = \"\"; // danach neu rastern \u2192 scharfe Schrift\n    }\n    // Aufdeck-Zustand \u00fcbernehmen; neu = Elemente kurz aufleuchten lassen\n    aufdecken(R, neu = true) {\n      L.forEach((b, i) => {\n        const be = this.block(b.id); if (!be || !b.schritte.length) return;\n        for (const e of $$(\"[data-pz]\", be)) {\n          const auf = e.dataset.pz.split(\" \").some((t) => { const [id, k] = t.split(\":\"); return id === b.id && +k < R[i]; });\n          if (auf === e.classList.contains(\"pz-auf\")) continue;\n          e.classList.toggle(\"pz-auf\", auf);\n          if (auf && neu) { e.classList.add(\"pz-neu\"); setTimeout(() => e.classList.remove(\"pz-neu\"), 1600); }\n        }\n      });\n    }\n  }\n\n  /* ---------------- Alle Bausteine aus dem Blatt ---------------- */\n  const TYP_NAME = { text: \"Text\", bild: \"Bild\", qr: \"QR-Code\", inhalt: \"Inhaltsverzeichnis\", noten: \"Notenspiegel\", mc: \"Multiple Choice\", rf: \"Richtig/Falsch\",\n    reihe: \"Reihenfolge\", erklaeren: \"Begriffe erkl\u00e4ren\", rechnung: \"Rechenweg\", diagramm: \"Diagramm\", zuordnung: \"Zuordnung\", kreuzwort: \"Kreuzwortr\u00e4tsel\", suchsel: \"Suchsel\" };\n  function titelVon(e) {\n    const typ = ([...e.classList].find((c) => c.startsWith(\"typ-\")) || \"\").slice(4), name = TYP_NAME[typ] || \"Baustein\";\n    const t1 = (x) => (x?.textContent || \"\").replace(/\\s+/g, \" \").trim();\n    const kopf = t1($(\".ab-kasten-kopf > span\", e)), qr = typ === \"qr\" ? t1($(\".ab-qr-titel\", e)) : \"\", ueb = t1($(\"h2, h3\", e));\n    const t = kopf || (qr ? name + \" \u00b7 \" + qr : \"\") || ueb || (typ === \"text\" ? t1($(\".ab-text\", e)) : \"\") || name;\n    return t.length > 60 ? t.slice(0, 58) + \"\u2026\" : t;\n  }\n  // Lesereihenfolge: Seite f\u00fcr Seite, oben \u2192 unten, links \u2192 rechts (wie die Aufgaben in KAUZ)\n  function alleBausteine(seiten) {\n    const out = [], wraps = $$(\".ab-page-wrap\", seiten);\n    wraps.forEach((w, p) => {\n      const wr = w.getBoundingClientRect(), tol = wr.height / 80 || 3;\n      $$(\"[data-block]\", w).filter((e) => !e.parentElement.closest(\"[data-block]\")).map((e) => ({ e, r: e.getBoundingClientRect() }))\n        .sort((a, b) => (Math.abs(a.r.top - b.r.top) > tol ? a.r.top - b.r.top : a.r.left - b.r.left))\n        .forEach(({ e }) => {\n          const id = e.dataset.block, t = BL.find((b) => b.id === id);\n          out.push(t ? Object.assign(t, { seite: p }) : { id, seite: p, typ: \"\", titel: titelVon(e), schritte: [] });\n        });\n    });\n    for (const b of BL) if (!out.includes(b)) out.push(b); // sollte nicht vorkommen\n    SEITEN = wraps.length;\n    return out;\n  }\n  const imModus = (i) => modus === \"alles\" || L[i].schritte.length > 0;\n  const naechster = (i) => { for (let j = i + 1; j < N; j++) if (imModus(j)) return j; return N; };\n  const voriger = (i) => { for (let j = i - 1; j >= 0; j--) if (imModus(j)) return j; return -1; };\n  const imBlock = () => S.B >= 0 && S.B < N && !S.ueb && S.p < 0;\n\n  /* ---------------- Ablauf ---------------- */\n  const kopie = (s) => ({ B: s.B, R: [...s.R], ueb: s.ueb, p: s.p });\n  let bewegt = false; // schon gebl\u00e4ttert? Dann keine gemerkte Stelle mehr \u00fcbernehmen\n  function aktion(a, arg) {\n    if (IST_REF) { senden(window.opener, { kauz: \"pz-aktion\", a, arg }); return; }\n    bewegt = true;\n    // Bild schwarz/wei\u00df: jede Taste und jeder Klick holt erst das Bild zur\u00fcck (und bl\u00e4ttert nicht unsichtbar weiter)\n    if (dunkel && a !== \"schwarz\" && a !== \"weiss\") { dunkel = \"\"; zeigen(kopie(S)); senden(refFenster, stand()); return; }\n    const alt = kopie(S);\n    const start = () => { S.B = -1; S.ueb = true; S.p = -1; };\n    const zuBlock = (i) => { if (i < 0) return start(); S.B = i; S.ueb = false; S.p = -1; };\n    // vorw\u00e4rts zu j: im Modus \u201eAlles\u201c zeigt eine neue Seite sich zuerst ganz\n    const vor = (j) => {\n      if (j >= N) { S.B = N; S.ueb = true; S.p = -1; return; }\n      const neueSeite = modus === \"alles\" && (S.B < 0 || S.B >= N || L[S.B].seite !== L[j].seite);\n      S.B = j; S.ueb = false; S.p = neueSeite ? L[j].seite : -1;\n    };\n    if (a === \"weiter\" || a === \"alles\") {\n      if (S.ueb && S.B >= 0 && S.B < N) S.ueb = false;\n      else if (S.p >= 0) { S.p = -1; if (S.B >= N) S.ueb = true; }\n      else if (S.B >= N) return;\n      else if (S.B < 0) { if (naechster(-1) < N) vor(naechster(-1)); }\n      else if (imModus(S.B) && S.R[S.B] < L[S.B].schritte.length) S.R[S.B] = a === \"alles\" ? L[S.B].schritte.length : S.R[S.B] + 1;\n      else vor(naechster(S.B));\n    } else if (a === \"zurueck\") {\n      if (S.B < 0) return;\n      if (S.B >= N) zuBlock(voriger(N));\n      else if (S.ueb) S.ueb = false;\n      else if (S.p >= 0) zuBlock(voriger(S.B));\n      else if (imModus(S.B) && S.R[S.B] > 0) S.R[S.B]--;\n      else if (modus === \"alles\" && (voriger(S.B) < 0 || L[voriger(S.B)].seite !== L[S.B].seite)) S.p = L[S.B].seite; // erst wieder die ganze Seite\n      else zuBlock(voriger(S.B));\n    } else if (a === \"sprung\") zuBlock(arg);\n    else if (a === \"seite\") {\n      const j = L.findIndex((b, i) => b.seite >= arg && imModus(i));\n      S.B = j < 0 ? N : j; S.ueb = false; S.p = arg;\n    }\n    else if (a === \"uebersicht\") { if (S.B >= 0 && S.B < N) S.ueb = !S.ueb; else if (S.p >= 0) { S.p = -1; S.ueb = true; } }\n    else if (a === \"anfang\") { start(); S.R.fill(0); }\n    else if (a === \"ende\") { S.B = N; S.ueb = true; S.p = -1; L.forEach((b, i) => (S.R[i] = b.schritte.length)); }\n    else if (a === \"schwarz\" || a === \"weiss\") dunkel = dunkel === a ? \"\" : a;\n    else if (a === \"modus\") {\n      modus = arg === \"alles\" || arg === \"aufgaben\" ? arg : modus === \"alles\" ? \"aufgaben\" : \"alles\";\n      if (modus === \"aufgaben\" && S.p >= 0) S.p = -1;\n      modusAnzeigen();\n      melde(modus === \"alles\" ? \"<b>Alles</b>: jede Seite, dann jeder Baustein der Reihe nach.\" : \"<b>Nur Aufgaben</b>: von Aufgabe zu Aufgabe, L\u00f6sung Schritt f\u00fcr Schritt.\");\n    }\n    zeigen(alt);\n    senden(refFenster, stand());\n    merken();\n  }\n  const stand = () => ({ kauz: \"pz-stand\", S, dunkel, modus });\n  // Kamera aus dem Zustand: \u00dcbersicht, ganze Seite oder Baustein (bei hohen Bausteinen der Ausschnitt um die letzte Etappe)\n  function kameraZiel(bu, s) {\n    if (s.ueb) return bu.gesamt();\n    if (s.p >= 0) return bu.seiteNr(s.p);\n    if (s.B < 0 || s.B >= N) return bu.gesamt();\n    return bu.zielBaustein(s.B, Math.max(0, s.R[s.B] - 1));\n  }\n  function fahrt(bu, alt, s, sofort) {\n    const ziel = kameraZiel(bu, s);\n    // Baustein gewechselt: erst weich hinaus (Seite bzw. alle Seiten), dann hinein\n    if (alt && !alt.ueb && !s.ueb && alt.p < 0 && s.p < 0 && alt.B !== s.B && alt.B >= 0 && alt.B < N && s.B >= 0 && s.B < N) {\n      const via = L[alt.B].seite === L[s.B].seite ? bu.seite(L[alt.B].id) : bu.gesamt();\n      return bu.fahre([via, ziel], sofort);\n    }\n    return bu.fahre([ziel], sofort);\n  }\n\n  /* ---------------- Stelle merken ---------------- */\n  const POS_KEY = \"kauz.pz.\" + (INFO.titel || document.title || \"\");\n  function posDaten() {\n    return { v: 1, modus, B: S.B >= N ? \"ende\" : S.B >= 0 ? L[S.B].id : \"\", p: S.p, ueb: S.ueb, zeit: Date.now(),\n      R: Object.fromEntries(L.map((b, i) => [b.id, S.R[i]]).filter((x) => x[1])) };\n  }\n  function merken() {\n    if (IST_REF) return;\n    const d = posDaten();\n    try { localStorage.setItem(POS_KEY, JSON.stringify(d)); return; } catch {}\n    senden(kauz, { kauz: \"pz-pos\", key: POS_KEY, pos: d }); // Blob-Fenster aus KAUZ: KAUZ merkt es sich\n  }\n  function posAnwenden(d) {\n    if (!d || d.v !== 1 || bewegt || !N) return;\n    if (d.modus === \"alles\" || d.modus === \"aufgaben\") modus = d.modus;\n    L.forEach((b, i) => { S.R[i] = Math.max(0, Math.min(b.schritte.length, +d.R?.[b.id] || 0)); });\n    const i = L.findIndex((b) => b.id === d.B);\n    if (d.B === \"ende\") { S.B = N; S.ueb = true; S.p = -1; }\n    else if (i >= 0) { S.B = i; S.ueb = !!d.ueb; S.p = Number.isInteger(d.p) && d.p < SEITEN && d.p >= -1 ? d.p : -1; }\n    modusAnzeigen(); zeigen(null, true); senden(refFenster, stand());\n    if (S.B >= 0 || S.R.some((r) => r)) {\n      const wo = S.B >= N ? \"am Ende\" : S.B >= 0 ? \"Seite \" + ((S.p >= 0 ? S.p : L[S.B].seite) + 1) + (S.p >= 0 ? \"\" : \" \u00b7 \" + esc(L[S.B].titel)) : \"am Anfang\";\n      melde(\"Weiter, wo du aufgeh\u00f6rt hast: <b>\" + wo + \"</b>. <b>Pos1</b> startet von vorn.\", true);\n    }\n  }\n\n  /* ---------------- Oberfl\u00e4che ---------------- */\n  const app = el(\"div\", \"pz-app\" + (IST_REF ? \" is-ref\" : \"\"));\n  document.body.append(app);\n  let haupt, vorschau = null;\n  const leiste = el(\"div\", \"pz-leiste\"), fortschritt = el(\"div\", \"pz-fortschritt\", \"<i></i>\"), meldung = el(\"div\", \"pz-meldung\");\n  const decke = el(\"div\", \"pz-schwarz\"), hinweis = el(\"div\", \"pz-hinweis\"), hilfe = el(\"div\", \"pz-hilfe\");\n  const knopf = (text, titel, fn, cls = \"\") => { const k = el(\"button\", \"pz-k \" + cls, text); k.type = \"button\"; k.title = titel; k.addEventListener(\"click\", (e) => { e.stopPropagation(); k.blur(); fn(e); }); return k; };\n\n  hilfe.innerHTML = `<div class=\"pz-hilfe-karte\"><h2>Tasten</h2><dl>\n    <dt>\u2192 \u00b7 Leertaste \u00b7 Bild \u2193 \u00b7 Enter</dt><dd>weiter (n\u00e4chste Seite, n\u00e4chster Baustein oder Schritt)</dd>\n    <dt>\u2190 \u00b7 Bild \u2191 \u00b7 R\u00fccktaste</dt><dd>zur\u00fcck</dd>\n    <dt>Shift + \u2192</dt><dd>ganzen Baustein aufdecken</dd>\n    <dt>M</dt><dd>Modus: <b>Alles</b> (jede Seite, jeder Baustein) \u00b7 <b>Aufgaben</b> (nur L\u00f6sungen)</dd>\n    <dt>Zahl + Enter</dt><dd>zu Seite \u2026 springen (z. B. 1 2 Enter)</dd>\n    <dt>O \u00b7 Esc</dt><dd>\u00dcbersicht</dd><dt>Pos1 \u00b7 Ende</dt><dd>von vorn \u00b7 alles aufgedeckt</dd>\n    <dt>B \u00b7 . \u00b7 W</dt><dd>Bild schwarz \u00b7 wei\u00df (jede Taste holt es zur\u00fcck)</dd><dt>F</dt><dd>Vollbild</dd>\n    <dt>L</dt><dd>Link bzw. Video des Bausteins \u00f6ffnen</dd>\n    ${IST_REF ? \"\" : \"<dt>R</dt><dd>Referentenansicht (zweites Fenster)</dd><dt>E</dt><dd>L\u00f6sungen bearbeiten</dd><dt>Strg + S</dt><dd>Datei speichern</dd><dt>Strg + P</dt><dd>Sch\u00fclerfassung drucken</dd>\"}\n    <dt>Mausrad \u00b7 + \u2212</dt><dd>frei zoomen</dd><dt>Ziehen</dt><dd>verschieben (am Tablet: zwei Finger zoomen)</dd>\n    <dt>Klick</dt><dd>auf Baustein: dorthin \u00b7 auf QR-Code im Baustein: \u00f6ffnen</dd></dl>\n    <p class=\"pz-klein\">KAUZ ${esc(INFO.version || \"\")} \u00b7 Die Pr\u00e4sentation merkt sich, wo du warst, und macht beim n\u00e4chsten \u00d6ffnen dort weiter.\n    Diese Datei ist auch das Projekt-Backup: in KAUZ \u00fcber \u201e\u00d6ffnen\u201c laden.</p>\n    <button type=\"button\" class=\"pz-k is-primaer\" data-zu>Schlie\u00dfen</button></div>`;\n  hilfe.addEventListener(\"click\", (e) => { if (e.target === hilfe || e.target.closest(\"[data-zu]\")) hilfe.classList.remove(\"is-an\"); });\n\n  if (!IST_REF) {\n    const buehne = el(\"div\", \"pz-buehne\"); app.append(buehne);\n    haupt = new Buehne(buehne);\n    const druck = el(\"div\", \"pz-menue-anker\"), menue = el(\"div\", \"pz-menue\");\n    menue.append(\n      knopf(\"Sch\u00fclerfassung\", \"ohne L\u00f6sungen (auch Strg+P)\", () => drucken(\"schueler\")),\n      knopf(\"Lehrerfassung\", \"mit allen L\u00f6sungen in Rot\", () => drucken(\"lehrer\")),\n      knopf(\"Beide nacheinander\", \"erst ohne, dann mit L\u00f6sung \u2013 im Druckdialog lassen sich die Seiten w\u00e4hlen\", () => drucken(\"beide\")));\n    druck.append(knopf(\"Drucken \u25be\", \"Sch\u00fcler- oder Lehrerfassung drucken\", () => menue.classList.toggle(\"is-an\")), menue);\n    document.addEventListener(\"click\", () => menue.classList.remove(\"is-an\"));\n    leiste.append(\n      knopf(\"\u2039\", \"zur\u00fcck (\u2190)\", () => aktion(\"zurueck\"), \"is-pfeil\"),\n      knopf(\"\u203a\", \"weiter (\u2192)\", () => aktion(\"weiter\"), \"is-pfeil\"),\n      el(\"span\", \"pz-trenner\"),\n      modusSchalter(),\n      knopf(\"\u00dcbersicht\", \"alle Seiten (O)\", () => aktion(\"uebersicht\")),\n      linkKnopf(),\n      knopf(\"Schwarz\", \"Bild schwarz (B) \u2013 jede Taste holt es zur\u00fcck\", () => aktion(\"schwarz\")),\n      knopf(\"Referent\", \"Referentenansicht im zweiten Fenster (R)\", referentOeffnen),\n      knopf(\"Vollbild\", \"Vollbild (F)\", vollbild),\n      ...(\"getScreenDetails\" in window ? [knopf(\"Auf Beamer\", \"Vollbild auf dem zweiten Bildschirm\", aufBeamer)] : []),\n      el(\"span\", \"pz-trenner\"),\n      knopf(\"Bearbeiten\", \"L\u00f6sungen korrigieren (E)\", () => bearbeitenUm(), \"pz-k-edit\"),\n      druck,\n      knopf(\"Speichern\", \"Datei mit Korrekturen speichern (Strg+S)\", () => speichern(), \"pz-k-speichern\"),\n      knopf(\"?\", \"Tasten\", () => hilfe.classList.toggle(\"is-an\"), \"is-rund\"));\n  } else {\n    document.title = \"Referent \u2013 \" + document.title;\n    const kopf = el(\"div\", \"pz-ref-kopf\");\n    kopf.innerHTML = `<b class=\"pz-ref-titel\">${esc(INFO.titel || document.title)}</b><span class=\"pz-ref-etappe\"></span><span class=\"pz-ref-zeit\" title=\"Klick: Zeit zur\u00fccksetzen\"></span><span class=\"pz-ref-uhr\"></span>`;\n    kopf.append(knopf(\"\u2039\", \"zur\u00fcck\", () => aktion(\"zurueck\"), \"is-pfeil\"), knopf(\"\u203a\", \"weiter\", () => aktion(\"weiter\"), \"is-pfeil\"), modusSchalter(),\n      knopf(\"\u00dcbersicht\", \"\u00dcbersicht\", () => aktion(\"uebersicht\")), linkKnopf(), knopf(\"Schwarz\", \"Bild schwarz (B)\", () => aktion(\"schwarz\")), knopf(\"?\", \"Tasten\", () => hilfe.classList.toggle(\"is-an\"), \"is-rund\"));\n    const jetzt = el(\"div\", \"pz-buehne pz-ref-jetzt\"), seite = el(\"div\", \"pz-ref-seite\");\n    seite.innerHTML = `<div class=\"pz-ref-naechst\"><small>Als N\u00e4chstes</small><p></p></div>`;\n    const vb = el(\"div\", \"pz-buehne pz-ref-vorschau\"), liste = el(\"ol\", \"pz-ref-liste\");\n    seite.append(vb, liste);\n    app.append(kopf, jetzt, seite);\n    haupt = new Buehne(jetzt); vorschau = new Buehne(vb, true);\n    let start = Date.now();\n    $(\".pz-ref-zeit\", kopf).addEventListener(\"click\", () => { start = Date.now(); });\n    const uhr = () => {\n      const d = Math.floor((Date.now() - start) / 1000);\n      $(\".pz-ref-zeit\", kopf).textContent = \"\u23f1 \" + Math.floor(d / 60) + \":\" + String(d % 60).padStart(2, \"0\");\n      $(\".pz-ref-uhr\", kopf).textContent = new Date().toLocaleTimeString(\"de\", { hour: \"2-digit\", minute: \"2-digit\" });\n    };\n    uhr(); setInterval(uhr, 1000);\n  }\n  app.append(leiste, fortschritt, decke, hinweis, meldung, hilfe);\n  if (IST_REF) leiste.remove();\n  decke.innerHTML = IST_REF ? \"<span>Beamer ist <b></b> \u2013 Klick oder B holt das Bild zur\u00fcck</span>\" : \"\";\n  decke.addEventListener(\"click\", (e) => { e.stopPropagation(); aktion(dunkel || \"schwarz\"); });\n\n  // Alle Bausteine aus dem gesetzten Blatt (beide Fenster lesen dieselbe Reihenfolge)\n  L = alleBausteine(haupt.seiten); N = L.length; S.R = L.map(() => 0);\n  hinweis.innerHTML = N ? \"Weiter mit <b>\u2192</b>, Leertaste oder Presenter \u00b7 <b>M</b>: nur Aufgaben / alles \u00b7 <b>?</b>: alle Tasten\" : \"Dieses Blatt ist leer.\";\n  // Referent: Liste der Bausteine im aktuellen Modus\n  function refListe() {\n    const liste = $(\".pz-ref-liste\"); if (!liste) return;\n    liste.replaceChildren();\n    L.forEach((b, i) => {\n      if (!imModus(i)) return;\n      const li = el(\"li\", b.schritte.length ? \"is-aufgabe\" : \"\", `<span>${esc(b.titel)}</span><small></small>`);\n      li.dataset.i = i; li.title = \"Seite \" + (b.seite + 1);\n      li.addEventListener(\"click\", () => aktion(\"sprung\", i)); liste.append(li);\n    });\n  }\n  function modusSchalter() {\n    const g = el(\"span\", \"pz-modus\");\n    g.append(knopf(\"Alles\", \"Jede Seite und jeden Baustein der Reihe nach zeigen (M)\", () => aktion(\"modus\", \"alles\"), \"pz-m-alles\"),\n      knopf(\"Aufgaben\", \"Nur Aufgaben \u2013 L\u00f6sung Schritt f\u00fcr Schritt (M)\", () => aktion(\"modus\", \"aufgaben\"), \"pz-m-aufgaben\"));\n    return g;\n  }\n  function modusAnzeigen() {\n    $$(\".pz-m-alles\").forEach((k) => k.classList.toggle(\"is-an\", modus === \"alles\"));\n    $$(\".pz-m-aufgaben\").forEach((k) => k.classList.toggle(\"is-an\", modus === \"aufgaben\"));\n    refListe();\n  }\n  // Link bzw. Video im aktuellen Baustein (QR-Code, Link im Text)\n  function linkKnopf() { return knopf(\"Link \u00f6ffnen \u2197\", \"Link bzw. Video dieses Bausteins in neuem Tab \u00f6ffnen (L)\", linkOeffnen, \"pz-k-link\"); }\n  const aktLink = () => (imBlock() ? $(\"a[href]\", haupt.block(L[S.B].id) || document.createElement(\"i\")) : null);\n  function linkOeffnen() {\n    const a = aktLink();\n    if (!a) { melde(\"In diesem Baustein ist kein Link.\"); return; }\n    window.open(a.href, \"_blank\", \"noopener\");\n  }\n\n  let meldTimer = 0;\n  function melde(text, lang = false) { meldung.innerHTML = text; meldung.classList.add(\"is-an\"); clearTimeout(meldTimer); meldTimer = setTimeout(() => meldung.classList.remove(\"is-an\"), lang ? 6000 : 2600); }\n\n  let linkGezeigt = false;\n  function zeigen(alt, sofort = false) {\n    haupt.aufdecken(S.R, !sofort);\n    fahrt(haupt, alt, S, sofort);\n    decke.classList.toggle(\"is-an\", !!dunkel); decke.classList.toggle(\"is-weiss\", dunkel === \"weiss\");\n    if (IST_REF) { const t = $(\"b\", decke); if (t) t.textContent = dunkel === \"weiss\" ? \"wei\u00df\" : \"schwarz\"; }\n    hinweis.classList.toggle(\"is-an\", S.B < 0 && !IST_REF && !dunkel);\n    // Fortschritt im aktuellen Modus: Etappen der Aufgaben, sonst je Baustein ein Schritt\n    let n = 0, d = 0;\n    L.forEach((b, i) => {\n      if (!imModus(i)) return;\n      if (b.schritte.length) { n += b.schritte.length; d += S.R[i]; }\n      else { n++; if (S.B >= N || i < S.B || (i === S.B && imBlock())) d++; }\n    });\n    $(\"i\", fortschritt).style.width = (n ? (100 * d) / n : 0) + \"%\";\n    $$(\"[data-block]\", haupt.seiten).forEach((b) => b.classList.toggle(\"pz-aktiv\", imBlock() && b.dataset.block === L[S.B].id));\n    const link = aktLink();\n    document.body.classList.toggle(\"pz-hat-link\", !!link);\n    if (link && !linkGezeigt && !IST_REF && !sofort) { linkGezeigt = true; melde(\"Dieser Baustein hat einen Link: <b>Klick auf den QR-Code</b> oder <b>L</b> \u00f6ffnet ihn.\"); }\n    if (IST_REF) refZeigen();\n  }\n  // Referent: was kommt als N\u00e4chstes? Vorschau mit L\u00f6sung, die n\u00e4chste Etappe hervorgehoben\n  function refZeigen() {\n    let text, bi = -1, k = -1;\n    const titel = (i) => \"<b>\" + esc(L[i].titel) + \"</b>\";\n    if (naechster(-1) >= N) text = modus === \"aufgaben\" ? \"Keine Aufgaben mit L\u00f6sung \u2013 Modus \u201eAlles\u201c zeigt alle Bausteine.\" : \"Keine Bausteine\";\n    else if (S.B < 0) { bi = naechster(-1); text = \"Start: \" + (modus === \"alles\" ? \"Seite \" + (L[bi].seite + 1) + \", dann \" : \"\") + titel(bi); }\n    else if (S.ueb && S.B >= N) text = \"Ende \u2013 alles aufgedeckt\";\n    else if (S.ueb) { bi = S.B; text = \"Zur\u00fcck zu \" + (S.p >= 0 ? \"Seite \" + (S.p + 1) : titel(S.B)); }\n    else if (S.p >= 0) { bi = S.B < N ? S.B : -1; text = \"Seite \" + (S.p + 1) + \" \u2013 als N\u00e4chstes: \" + (bi >= 0 ? titel(bi) : \"\u00dcbersicht\"); }\n    else if (S.B >= N) text = \"Ende \u2013 alles aufgedeckt\";\n    else if (imModus(S.B) && S.R[S.B] < L[S.B].schritte.length) {\n      bi = S.B; k = S.R[S.B];\n      text = esc(L[bi].titel) + \" \u2013 Schritt \" + (k + 1) + \" von \" + L[bi].schritte.length + \":<br><b class=\\\"pz-gross\\\">\" + esc(L[bi].schritte[k].t) + \"</b>\";\n    } else {\n      const j = naechster(S.B);\n      if (j < N) { bi = j; text = (modus === \"alles\" && L[j].seite !== L[S.B].seite ? \"N\u00e4chste Seite (\" + (L[j].seite + 1) + \"), dann \" : \"N\u00e4chster Baustein: \") + titel(j); }\n      else text = \"Danach: \u00dcbersicht \u2013 alles aufgedeckt\";\n    }\n    $(\".pz-ref-naechst p\").innerHTML = text;\n    $$(\".pz-naechst\", vorschau.seiten).forEach((e) => e.classList.remove(\"pz-naechst\"));\n    if (bi >= 0) {\n      if (k >= 0) $$(`[data-pz~=\"${L[bi].id}:${k}\"]`, vorschau.seiten).forEach((e) => e.classList.add(\"pz-naechst\"));\n      else vorschau.block(L[bi].id)?.classList.add(\"pz-naechst\");\n      vorschau.fahre([vorschau.zielBaustein(bi, Math.max(0, k))]);\n    } else vorschau.fahre([vorschau.gesamt()]);\n    const fertig = S.R.reduce((n, r) => n + r, 0), imM = L.map((_, i) => i).filter(imModus), pos = imM.indexOf(S.B);\n    const seite = S.p >= 0 ? S.p : S.B >= 0 && S.B < N ? L[S.B].seite : -1;\n    $(\".pz-ref-etappe\").textContent = (seite >= 0 ? \"Seite \" + (seite + 1) + \" / \" + SEITEN + \" \u00b7 \" : \"\") + (pos >= 0 ? \"Baustein \" + (pos + 1) + \" / \" + imM.length + \" \u00b7 \" : \"\") + \"Etappe \" + fertig + \" / \" + gesamtEtappen;\n    $$(\".pz-ref-liste li\").forEach((li) => {\n      const i = +li.dataset.i, n = L[i].schritte.length;\n      li.classList.toggle(\"is-akt\", i === S.B); li.classList.toggle(\"is-fertig\", n ? S.R[i] >= n : i < S.B);\n      $(\"small\", li).textContent = n ? S.R[i] + \"/\" + n : \"S. \" + (L[i].seite + 1);\n    });\n    $(\".pz-ref-liste li.is-akt\")?.scrollIntoView({ block: \"nearest\" });\n  }\n\n  /* ---------------- Fenster: Referent, KAUZ ---------------- */\n  function senden(w, d) { try { if (w && !w.closed) w.postMessage(d, \"*\"); } catch {} }\n  function referentOeffnen() {\n    if (refFenster && !refFenster.closed) { refFenster.focus(); return; }\n    // Von KAUZ ge\u00f6ffnet (blob:): fremde Blob-Adressen darf dieses Fenster nicht \u00f6ffnen \u2192 eigene aus dem aktuellen Stand\n    let url = location.href.split(\"#\")[0];\n    if (location.protocol === \"blob:\") { if (refUrl) URL.revokeObjectURL(refUrl); refUrl = url = URL.createObjectURL(new Blob([dateiText($(\"#kauz-zip\").textContent.trim())], { type: \"text/html\" })); }\n    refFenster = window.open(url + \"#referent\", \"kauz-referent\", \"popup,width=1280,height=800\");\n    if (!refFenster) melde(\"Der Browser hat das Fenster blockiert \u2013 bitte Pop-ups f\u00fcr diese Datei erlauben.\", true);\n    else melde(\"Referentenansicht ge\u00f6ffnet. Dieses Fenster auf den Beamer ziehen und <b>F</b> dr\u00fccken.\", true);\n  }\n  window.addEventListener(\"message\", (e) => {\n    const d = e.data; if (typeof d?.kauz !== \"string\") return;\n    if (IST_REF) {\n      if (e.source !== window.opener) return;\n      if (d.kauz === \"pz-stand\") {\n        const alt = kopie(S); Object.assign(S, { B: d.S.B, R: [...d.S.R], ueb: d.S.ueb, p: d.S.p ?? -1 }); dunkel = d.dunkel || \"\";\n        if (d.modus && d.modus !== modus) { modus = d.modus; modusAnzeigen(); }\n        zeigen(alt);\n      }\n      else if (d.kauz === \"pz-dom\") domErsetzen(d.id, d.html, d.schritte);\n      return;\n    }\n    if (d.kauz === \"pz-ref-hallo\") {\n      refFenster = e.source;\n      for (const id of geaenderteBloecke) senden(refFenster, domNachricht(id));\n      senden(refFenster, stand());\n    } else if (d.kauz === \"pz-aktion\" && e.source === refFenster) aktion(d.a, d.arg);\n    else if (d.kauz === \"pz-kauz\" && e.source === window.opener) {\n      kauz = e.source;\n      if (d.pos && !bewegt) posAnwenden(d.pos); // gemerkte Stelle aus KAUZ (Blob-Fenster d\u00fcrfen selbst nichts speichern)\n      else melde(\"Mit KAUZ verbunden \u2013 Korrekturen gehen direkt zur\u00fcck ins Projekt.\");\n    }\n  });\n  const domNachricht = (id) => ({ kauz: \"pz-dom\", id, html: haupt.block(id)?.innerHTML || \"\", schritte: BL.find((b) => b.id === id)?.schritte });\n  function domErsetzen(id, html, schritte) {\n    for (const bu of [haupt, vorschau]) { const b = bu?.block(id); if (b) b.innerHTML = html; }\n    const bl = BL.find((b) => b.id === id); if (bl && schritte) bl.schritte = schritte;\n    $$(\".pz-auf, .pz-neu, [contenteditable], [data-pz-e]\", vorschau.seiten).forEach((e) => { e.classList.remove(\"pz-auf\", \"pz-neu\"); e.removeAttribute(\"contenteditable\"); });\n    zeigen(kopie(S), true);\n  }\n  function vollbild() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }\n  async function aufBeamer() {\n    try {\n      const sd = await window.getScreenDetails(), anderer = sd.screens.find((x) => x !== sd.currentScreen);\n      if (!anderer) { melde(\"Kein zweiter Bildschirm gefunden.\"); return; }\n      await document.documentElement.requestFullscreen({ screen: anderer });\n    } catch { melde(\"Das ging nicht \u2013 Fenster auf den Beamer ziehen und F dr\u00fccken.\"); }\n  }\n\n  /* ---------------- Tasten, Maus ---------------- */\n  // Seitenzahl tippen (wie in PowerPoint): Ziffern sammeln, Enter oder kurze Pause springt\n  let nrPuffer = \"\", nrTimer = 0;\n  function seiteTippen(z) {\n    nrPuffer = (nrPuffer + z).replace(/^0+/, \"\").slice(-3); if (!nrPuffer) return;\n    melde(\"Seite <b>\" + nrPuffer + \"</b> \u2026 (Enter)\"); clearTimeout(nrTimer); nrTimer = setTimeout(seiteSpringen, 1400);\n  }\n  function seiteSpringen() {\n    clearTimeout(nrTimer); const n = +nrPuffer - 1; nrPuffer = \"\";\n    if (n >= 0 && n < SEITEN) { aktion(\"seite\", n); melde(\"Seite <b>\" + (n + 1) + \"</b> von \" + SEITEN); }\n    else melde(\"Seite \" + (n + 1) + \" gibt es nicht \u2013 das Blatt hat \" + SEITEN + (SEITEN === 1 ? \" Seite.\" : \" Seiten.\"));\n  }\n  const zoomMitte = (f) => { const r = haupt.h.getBoundingClientRect(); haupt.zoomUm(f, r.left + haupt.W / 2, r.top + haupt.H / 2); };\n  document.addEventListener(\"keydown\", (e) => {\n    if (e.target.isContentEditable || /^(input|textarea)$/i.test(e.target.tagName)) return;\n    const k = e.key, strg = e.ctrlKey || e.metaKey;\n    if (strg && k.toLowerCase() === \"s\") { e.preventDefault(); if (!IST_REF) speichern(); return; }\n    if (strg || e.altKey) return;\n    if (/^[0-9]$/.test(k)) { e.preventDefault(); seiteTippen(k); return; }\n    if (k === \"Enter\" && nrPuffer) { e.preventDefault(); seiteSpringen(); return; }\n    let a = null;\n    if ([\"ArrowRight\", \"ArrowDown\", \" \", \"PageDown\", \"Enter\"].includes(k)) a = e.shiftKey && k === \"ArrowRight\" ? \"alles\" : \"weiter\";\n    else if ([\"ArrowLeft\", \"ArrowUp\", \"PageUp\", \"Backspace\"].includes(k)) a = \"zurueck\";\n    else if (k === \"Home\") a = \"anfang\";\n    else if (k === \"End\") a = \"ende\";\n    else if (k === \"o\" || k === \"O\" || (k === \"Escape\" && !hilfe.classList.contains(\"is-an\"))) a = \"uebersicht\";\n    else if (k === \"b\" || k === \"B\" || k === \".\") a = \"schwarz\";\n    else if (k === \"w\" || k === \"W\" || k === \",\") a = \"weiss\";\n    else if (k === \"m\" || k === \"M\") a = \"modus\";\n    else if (k === \"l\" || k === \"L\") { if (dunkel) a = dunkel; else { linkOeffnen(); return; } }\n    else if (k === \"+\" || k === \"=\") { if (!dunkel) { zoomMitte(0.8); return; } a = dunkel; }\n    else if (k === \"-\" || k === \"_\") { if (!dunkel) { zoomMitte(1.25); return; } a = dunkel; }\n    else if (k === \"f\" || k === \"F\") { vollbild(); e.preventDefault(); return; }\n    else if ((k === \"r\" || k === \"R\") && !IST_REF) { referentOeffnen(); return; }\n    else if ((k === \"e\" || k === \"E\") && !IST_REF) { bearbeitenUm(); return; }\n    else if (k === \"?\" || k === \"h\" || k === \"H\") { hilfe.classList.toggle(\"is-an\"); return; }\n    else if (k === \"Escape\") { hilfe.classList.remove(\"is-an\"); return; }\n    if (a) { e.preventDefault(); aktion(a); }\n  });\n  // Leiste nur bei Mausbewegung\n  let leisteTimer = 0;\n  document.addEventListener(\"pointermove\", () => { app.classList.add(\"zeige-leiste\"); clearTimeout(leisteTimer); leisteTimer = setTimeout(() => { if (!leiste.matches(\":hover\")) app.classList.remove(\"zeige-leiste\"); }, 2500); });\n  // Ziehen verschiebt das Bild, zwei Finger zoomen (Tablet); die n\u00e4chste Taste f\u00e4hrt wieder an die richtige Stelle\n  const zeiger = new Map(); let gezogen = false;\n  haupt.h.addEventListener(\"pointerdown\", (e) => {\n    if (bearbeiten || (e.pointerType === \"mouse\" && e.button !== 0)) return;\n    if (!zeiger.size) gezogen = false;\n    zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });\n  });\n  haupt.h.addEventListener(\"pointermove\", (e) => {\n    const z = zeiger.get(e.pointerId); if (!z || !haupt.kam) return;\n    if (!gezogen) {\n      if (zeiger.size < 2 && Math.hypot(e.clientX - z.x0, e.clientY - z.y0) < 6) return;\n      gezogen = true; app.classList.add(\"is-zieht\");\n      try { haupt.h.setPointerCapture(e.pointerId); } catch {}\n    }\n    const andere = [...zeiger].find(([id]) => id !== e.pointerId)?.[1];\n    if (andere) {\n      const d0 = Math.hypot(z.x - andere.x, z.y - andere.y), d1 = Math.hypot(e.clientX - andere.x, e.clientY - andere.y);\n      if (d0 > 4 && d1 > 4) haupt.zoomUm(d0 / d1, (z.x + andere.x) / 2, (z.y + andere.y) / 2, (e.clientX + andere.x) / 2, (e.clientY + andere.y) / 2);\n    } else haupt.zoomUm(1, z.x, z.y, e.clientX, e.clientY);\n    z.x = e.clientX; z.y = e.clientY;\n  });\n  const loslassen = (e) => { zeiger.delete(e.pointerId); if (!zeiger.size) app.classList.remove(\"is-zieht\"); };\n  haupt.h.addEventListener(\"pointerup\", loslassen); haupt.h.addEventListener(\"pointercancel\", loslassen);\n  // Klick: Baustein anspringen; QR-Code/Link im aktuellen Baustein \u00f6ffnen (Strg+Klick immer); auf einer Seite in der \u00dcbersicht: Seite zeigen\n  haupt.h.addEventListener(\"click\", (e) => {\n    if (gezogen) { gezogen = false; e.preventDefault(); return; } // war ein Ziehen, kein Klick\n    if (bearbeiten) { if (e.target.closest(\"a[href]\")) e.preventDefault(); return; }\n    const be = e.target.closest(\"[data-block]\"), i = be ? L.findIndex((b) => b.id === be.dataset.block) : -1;\n    const a = e.target.closest(\"a[href]\");\n    if (a && (e.ctrlKey || e.metaKey || i < 0 || (i === S.B && imBlock()))) return; // \u00f6ffnet sich im neuen Tab\n    if (a) e.preventDefault(); // erst hinzoomen, der n\u00e4chste Klick \u00f6ffnet\n    if (i >= 0 && (i !== S.B || !imBlock())) { aktion(\"sprung\", i); return; }\n    const w = e.target.closest(\".ab-page-wrap\"), p = w ? $$(\".ab-page-wrap\", haupt.seiten).indexOf(w) : -1;\n    if (i < 0 && p >= 0 && (S.ueb || S.B < 0 || S.B >= N)) { aktion(\"seite\", p); return; }\n    if (i >= 0 || S.B < 0) aktion(\"weiter\");\n  });\n  // Mausrad: frei zoomen um den Mauszeiger\n  haupt.h.addEventListener(\"wheel\", (e) => {\n    e.preventDefault(); if (!haupt.kam) return;\n    haupt.zoomUm(Math.exp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), e.clientX, e.clientY);\n  }, { passive: false });\n\n  /* ---------------- Drucken ---------------- */\n  let druckArt = \"schueler\", druckAuf = [], druckKopie = null;\n  function drucken(art) { druckArt = art; window.print(); }\n  window.addEventListener(\"beforeprint\", () => {\n    document.body.classList.add(\"pz-druckt\");\n    druckAuf = $$(\".pz-auf\", haupt.seiten); druckAuf.forEach((e) => e.classList.remove(\"pz-auf\", \"pz-neu\"));\n    haupt.seiten.classList.toggle(\"mit-loesung\", druckArt === \"lehrer\");\n    document.body.classList.toggle(\"pz-beide\", druckArt === \"beide\");\n    if (druckArt === \"beide\") {\n      druckKopie = el(\"div\", \"pz-druck\"); druckKopie.append(haupt.seiten.cloneNode(true));\n      const s = $(\".ab-seiten\", druckKopie); s.classList.add(\"mit-loesung\"); $$(\".pz-auf, [data-pz-e]\", s).forEach((e) => { e.classList.remove(\"pz-auf\"); e.removeAttribute(\"data-pz-e\"); });\n      app.append(druckKopie);\n    }\n  });\n  window.addEventListener(\"afterprint\", () => {\n    druckAuf.forEach((e) => e.classList.add(\"pz-auf\")); druckAuf = [];\n    haupt.seiten.classList.toggle(\"mit-loesung\", bearbeiten);\n    document.body.classList.remove(\"pz-beide\", \"pz-druckt\"); druckKopie?.remove(); druckKopie = null; druckArt = \"schueler\";\n  });\n\n  /* ---------------- Bearbeiten ---------------- */\n  let PJ = null, ZIP = null;\n  async function projekt() {\n    if (!PJ) {\n      ZIP = await zipLesen(pzVonB64($(\"#kauz-zip\").textContent));\n      PJ = JSON.parse(new TextDecoder().decode(ZIP.get(\"projekt.json\")));\n    }\n    return PJ;\n  }\n  const blockDaten = (id) => { for (const s of PJ.dok.seiten) for (const b of s.bloecke) if (b.id === id) return b; return null; };\n  const schrittVon = (e) => { for (const t of (e.dataset.pz || \"\").split(\" \")) { const [id, k] = t.split(\":\"), i = L.findIndex((b) => b.id === id); if (i >= 0) return { i, k: +k, s: L[i].schritte[+k] }; } return null; };\n  function editMarken() {\n    $$(\"[data-pz-e]\", haupt.seiten).forEach((e) => e.removeAttribute(\"data-pz-e\"));\n    for (const e of $$(\"[data-pz]\", haupt.seiten)) {\n      const s = schrittVon(e); if (!s?.s?.e) continue;\n      if (s.s.e.f === \"rf\") $$(\".rf-box, .rf-ber\", e).forEach((x) => (x.dataset.pzE = \"1\"));\n      else if (s.s.e.f === \"mc\") $$(\".mc-antwort\", e.closest(\"[data-block]\")).forEach((x) => (x.dataset.pzE = \"1\"));\n      else e.dataset.pzE = \"1\";\n    }\n  }\n  function bearbeitenUm(an = !bearbeiten) {\n    bearbeiten = an;\n    document.body.classList.toggle(\"pz-bearbeiten\", an);\n    haupt.seiten.classList.toggle(\"mit-loesung\", an);\n    if (an) { editMarken(); melde(\"Bearbeiten: umrandete L\u00f6sung anklicken und \u00e4ndern. Richtig/Falsch und Multiple Choice: anderes K\u00e4stchen anklicken. <b>E</b> beendet.\", true); }\n    else { document.activeElement?.blur?.(); $$(\"[data-pz-e]\", haupt.seiten).forEach((e) => e.removeAttribute(\"data-pz-e\")); }\n  }\n  haupt.h.addEventListener(\"pointerdown\", (e) => {\n    if (!bearbeiten || e.button !== 0) return;\n    const t = e.target;\n    if (t.closest(\"[contenteditable]\")) return;\n    const mc = t.closest(\".mc-antwort[data-pz-e]\"), box = t.closest(\".rf-box[data-pz-e]\"), ziel = t.closest(\"[data-pz-e]\");\n    e.preventDefault();\n    if (mc) return mcSetzen(mc);\n    if (box) return rfUmschalten(box);\n    if (ziel) return textBearbeiten(ziel);\n    if (t.closest(\"[data-pz]\")) melde(\"Diese L\u00f6sung h\u00e4ngt am Aufbau des R\u00e4tsels \u2013 bitte in KAUZ \u00e4ndern.\");\n  });\n  function textBearbeiten(e) {\n    const vorher = e.textContent;\n    e.contentEditable = \"plaintext-only\"; if (e.contentEditable !== \"plaintext-only\") e.contentEditable = \"true\";\n    e.focus();\n    const r = document.createRange(); r.selectNodeContents(e); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);\n    const ende = (ok) => {\n      e.removeEventListener(\"keydown\", taste); e.removeEventListener(\"blur\", weg);\n      e.removeAttribute(\"contenteditable\");\n      const neu = e.textContent.replace(/\\s+/g, \" \").trim();\n      if (!ok || neu === vorher.trim()) { e.textContent = vorher; return; }\n      e.textContent = neu;\n      textUebernehmen(e, neu);\n    };\n    const taste = (k) => { k.stopPropagation(); if (k.key === \"Enter\") { k.preventDefault(); ende(true); e.blur(); } else if (k.key === \"Escape\") { k.preventDefault(); ende(false); e.blur(); } };\n    const weg = () => ende(true);\n    e.addEventListener(\"keydown\", taste); e.addEventListener(\"blur\", weg);\n  }\n  async function aendern(i, fn) {\n    await projekt();\n    const id = L[i].id, b = blockDaten(id); if (!b) return;\n    fn(b); delete b.kiPruefen; delete b.kiZweifel;\n    geaendert = true; gespeichert = false; geaenderteBloecke.add(id);\n    document.body.classList.add(\"pz-ungespeichert\");\n    senden(kauz, { kauz: \"pz-korrektur\", block: JSON.parse(JSON.stringify(b)) });\n    senden(refFenster, domNachricht(id));\n    melde(kauz ? \"Ge\u00e4ndert und an KAUZ \u00fcbertragen.\" : \"Ge\u00e4ndert \u2013 <b>Strg+S</b> speichert die Datei.\");\n  }\n  function textUebernehmen(e, neu) {\n    const rf = e.closest(\".rf-zeile\"), s = schrittVon(rf || e); if (!s?.s?.e) return;\n    const f = s.s.e;\n    if (f.f === \"luecke\") e.dataset.w = neu;\n    aendern(s.i, (b) => {\n      const html = (art, n) => { const t = document.createElement(\"template\"); t.innerHTML = b.html || \"\"; const x = $$(art, t.content)[n]; if (x) { x.textContent = neu; if (art === \".ab-luecke\") x.dataset.w = neu; } b.html = t.innerHTML; };\n      if (f.f === \"luecke\") { html(\".ab-luecke\", f.n); s.s.t = neu; }\n      else if (f.f === \"zl\") { html(\"td.ab-zl\", f.n); s.s.t = neu; }\n      else if (f.f === \"sfLoesung\") { b.sfLoesung = neu; s.s.t = neu; }\n      else if (f.f === \"sfTeile\") { b.sfTeile = { ...(b.sfTeile || {}), [f.k]: neu }; s.s.t = neu; }\n      else if (f.f === \"erk\") { b.begriffe[f.i].l = neu; s.s.t = b.begriffe[f.i].w + \": \" + neu; }\n      else if (f.f === \"balken\") { b.balken[f.i].text = neu; s.s.t = neu; }\n      else if (f.f === \"rf\") { b.aussagen[f.i].k = neu; s.s.t = rfText(b, f.i); }\n    });\n  }\n  const rfText = (b, i) => { const a = b.aussagen[i]; return (i + 1) + \". \" + (a.r ? \"richtig\" : \"falsch\") + (!a.r && a.k ? \" \u2013 \" + a.k : \"\"); };\n  function rfUmschalten(box) {\n    const z = box.closest(\".rf-zeile\"), s = schrittVon(z); if (!s) return;\n    const r = box.classList.contains(\"is-r\"); if (z.classList.contains(r ? \"is-r\" : \"is-f\")) return;\n    z.classList.toggle(\"is-r\", r); z.classList.toggle(\"is-f\", !r);\n    aendern(s.i, (b) => {\n      const a = b.aussagen[s.s.e.i]; a.r = r;\n      const ber = $(\".rf-ber\", z); if (ber) ber.textContent = r ? \"\" : a.k || \"\";\n      s.s.t = rfText(b, s.s.e.i);\n    });\n  }\n  function mcSetzen(li) {\n    const be = li.closest(\"[data-block]\"), alt = $(\".mc-antwort.is-richtig\", be); if (li === alt || !alt) return;\n    const s = schrittVon(alt); if (!s) return;\n    alt.classList.remove(\"is-richtig\"); li.classList.add(\"is-richtig\");\n    li.dataset.pz = alt.dataset.pz; delete alt.dataset.pz; alt.classList.remove(\"pz-auf\");\n    haupt.aufdecken(S.R, false);\n    const nr = $$(\".mc-antwort\", be).indexOf(li);\n    s.s.t = (\"ABCDEF\"[nr] || \"\") + \") \" + ($(\".mc-text\", li)?.textContent || \"\");\n    aendern(s.i, (b) => { b.richtig = +li.dataset.mcI; });\n  }\n\n  /* ---------------- Speichern ---------------- */\n  function sauberesBlatt() {\n    const k = haupt.seiten.cloneNode(true);\n    k.classList.remove(\"mit-loesung\");\n    $$(\".pz-auf, .pz-neu, .pz-aktiv, .pz-naechst\", k).forEach((e) => e.classList.remove(\"pz-auf\", \"pz-neu\", \"pz-aktiv\", \"pz-naechst\"));\n    $$(\"[contenteditable], [data-pz-e]\", k).forEach((e) => { e.removeAttribute(\"contenteditable\"); e.removeAttribute(\"data-pz-e\"); });\n    return k.outerHTML;\n  }\n  const dateiText = (b64) => pzDateiBauen({ titel: INFO.titel || document.title, css: $(\"#kauz-css\").textContent, blatt: sauberesBlatt(), schritte: DATEN,\n    info: { ...INFO, geaendert: new Date().toISOString() }, zipB64: b64, player: $(\"#kauz-player\").textContent });\n  async function speichern() {\n    if (IST_REF) return;\n    try {\n      let b64 = $(\"#kauz-zip\").textContent.trim();\n      if (geaendert && ZIP) {\n        ZIP.set(\"projekt.json\", new TextEncoder().encode(JSON.stringify({ ...PJ, gespeichert: new Date().toISOString() }, null, 1)));\n        const blob = await zipSchreiben([...ZIP].map(([name, daten]) => ({ name, daten, packen: !/\\.(png|jpe?g|webp|gif|pdf|docx|pptx|odt|zip)$/i.test(name) })));\n        b64 = pzB64(new Uint8Array(await blob.arrayBuffer()));\n        $(\"#kauz-zip\").textContent = b64;\n      }\n      const blob = new Blob([dateiText(b64)], { type: \"text/html\" }), name = INFO.datei || (INFO.titel || \"KAUZ\") + \".kauz.html\";\n      if (window.showSaveFilePicker) {\n        if (!handle) handle = await showSaveFilePicker({ suggestedName: name, types: [{ description: \"KAUZ-Datei\", accept: { \"text/html\": [\".html\"] } }], id: \"kauz-projekt\" });\n        const w = await handle.createWritable(); await w.write(blob); await w.close();\n      } else {\n        const a = document.createElement(\"a\"); a.href = URL.createObjectURL(blob); a.download = name; a.click();\n        setTimeout(() => URL.revokeObjectURL(a.href), 10000);\n      }\n      gespeichert = true; document.body.classList.remove(\"pz-ungespeichert\");\n      melde(\"Gespeichert. In KAUZ \u00f6ffnen, um weiterzuarbeiten.\");\n    } catch (e) { if (e.name !== \"AbortError\") melde(\"Speichern ging nicht: \" + esc(e.message), true); }\n  }\n  window.addEventListener(\"beforeunload\", (e) => { if (!gespeichert && !kauz) { e.preventDefault(); e.returnValue = \"\"; } });\n\n  /* ---------------- Start ---------------- */\n  document.fonts?.ready.then(() => requestAnimationFrame(() => zeigen(null, true)));\n  modusAnzeigen();\n  zeigen(null, true);\n  if (!IST_REF) { let d = null; try { d = JSON.parse(localStorage.getItem(POS_KEY) || \"null\"); } catch {} if (d) posAnwenden(d); }\n  if (IST_REF) senden(window.opener, { kauz: \"pz-ref-hallo\" });\n  else if (window.opener) senden(window.opener, { kauz: \"pz-hallo\", key: POS_KEY });\n  window.addEventListener(\"pagehide\", merken);\n  // Probe-Zugriff f\u00fcr die Kurzpr\u00fcfung (scripts/pruefen.cjs)\n  window.kauzPraesentation = { S, BL, get L() { return L; }, get modus() { return modus; }, get dunkel() { return dunkel; }, aktion, bearbeitenUm, sauberesBlatt, projekt: () => projekt(), get geaendert() { return geaendert; } };\n})();\n";
 const PZ_CSS = "/* ============================================================\n   KAUZ \u2013 Pr\u00e4sentation (pz-player.js): B\u00fchne, Leiste, Referentenansicht, Etappen aufdecken, Druck\n   ============================================================ */\nhtml, body.pz { margin: 0; height: 100%; }\nbody.pz { background: #1c1d22; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, \"Segoe UI\", sans-serif; color: #e8e8ec; }\n.pz-buehne { position: fixed; inset: 0; overflow: hidden; touch-action: none; }\n.pz-welt { position: absolute; left: 0; top: 0; transform-origin: 0 0; }\n.pz-welt .ab-seiten {\n  display: grid; grid-template-columns: repeat(var(--pz-sp, 2), auto); gap: 16mm; padding: 0; margin: 0;\n  width: max-content; min-width: 0; align-items: center; justify-items: center; color: #1d1d1f;\n}\n.pz-welt .ab-page-wrap { box-shadow: 0 10px 50px rgb(0 0 0 / 0.5); background: #fff; }\n.pz-welt [data-block] { transition: box-shadow 0.4s; }\n.pz-welt a[href] { cursor: pointer; }\n\n/* ---------- Etappen aufdecken (am Bildschirm gilt das Druckbild: L\u00f6sungen verborgen) ---------- */\n.pz .is-lt .ab-luecke, .pz .kw-z b, .pz .rh-box b, .pz .sf-loesung, .pz .bd-balken > span, .pz .rf-ber, .pz .mc-text { transition: color 0.35s; }\n.pz .ab-seiten .is-lt .ab-luecke.pz-auf { color: var(--ab-loesung) !important; }\n.pz .ab-seiten .ab-text td.ab-zl.pz-auf, .pz .ab-seiten .ab-text td.ab-zl.pz-auf * { color: var(--ab-loesung) !important; }\n.pz .ab-seiten .sf-loesung.pz-auf { color: var(--ab-loesung) !important; }\n.pz .ab-seiten .erk-loes.pz-auf { visibility: visible !important; opacity: 1; }\n.pz .ab-seiten .rf-zeile.pz-auf .rf-ber { visibility: visible !important; color: var(--ab-loesung); }\n.pz .rf-zeile.pz-auf.is-r .rf-box.is-r::before, .pz .rf-zeile.pz-auf.is-r .rf-box.is-r::after,\n.pz .rf-zeile.pz-auf.is-f .rf-box.is-f::before, .pz .rf-zeile.pz-auf.is-f .rf-box.is-f::after,\n.pz .mc-antwort.pz-auf .mc-kreis::before, .pz .mc-antwort.pz-auf .mc-kreis::after {\n  content: \"\"; position: absolute; left: 50%; top: 50%; width: 0.6mm; height: 5mm; border-radius: 0.3mm; background: var(--ab-loesung); transform: translate(-50%, -50%) rotate(45deg);\n}\n.pz .rf-zeile.pz-auf.is-r .rf-box.is-r::after, .pz .rf-zeile.pz-auf.is-f .rf-box.is-f::after, .pz .mc-antwort.pz-auf .mc-kreis::after { transform: translate(-50%, -50%) rotate(-45deg); }\n.pz .mc-antwort.pz-auf .mc-text { color: var(--ab-loesung); font-weight: 600; }\n.pz .rh-box.pz-auf b { color: var(--ab-loesung); }\n.pz .kw-z.pz-auf b { color: var(--ab-loesung); }\n.pz .ss-loesung:has(.pz-auf), .pz .zu-linien:has(.pz-auf) { display: block; }\n.pz .ab-seiten:not(.mit-loesung) :is(.ss-loesung, .zu-linien) line:not(.pz-auf) { display: none; }\n.pz .ab-seiten .bd-balken > span.pz-auf { color: var(--ab-loesung) !important; }\n.pz .ab-seiten:not(.mit-loesung) .ab-loesung-marke { display: none; }\n/* Aufleuchten beim Aufdecken */\n@keyframes pz-glanz { 0% { background-color: rgb(255 210 0 / 0.6); box-shadow: 0 0 0 1.2mm rgb(255 210 0 / 0.6); } 100% { background-color: transparent; box-shadow: 0 0 0 1.2mm rgb(255 210 0 / 0); } }\n@keyframes pz-ein { from { opacity: 0; } }\n.pz-neu:not(line) { animation: pz-glanz 1.5s ease-out; }\nline.pz-neu { animation: pz-ein 0.7s ease-out; }\n/* Referent: n\u00e4chste Etappe in der Vorschau */\n.pz-naechst:not(line) { outline: 0.7mm solid #f59e0b; outline-offset: 0.4mm; border-radius: 0.6mm; }\nline.pz-naechst { stroke: #f59e0b !important; stroke-opacity: 1 !important; }\n\n/* ---------- Leiste, Hinweise ---------- */\n.pz-leiste {\n  position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 12px); z-index: 20; display: flex; align-items: center; gap: 4px;\n  padding: 6px; border-radius: 14px; background: rgb(28 29 34 / 0.88); backdrop-filter: blur(10px); box-shadow: 0 6px 30px rgb(0 0 0 / 0.4);\n  opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;\n}\n.zeige-leiste .pz-leiste, .pz-leiste:hover, .pz-leiste:focus-within { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }\n.pz-k { border: 0; border-radius: 9px; padding: 7px 12px; background: transparent; color: #e8e8ec; font: 600 14px/1.2 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }\n.pz-k:hover { background: rgb(255 255 255 / 0.1); }\n.pz-k.is-pfeil { font-size: 22px; line-height: 0.9; padding: 4px 13px 8px; }\n.pz-k.is-rund { width: 32px; padding: 7px 0; border-radius: 50%; }\n.pz-k.is-primaer { background: #c8102e; color: #fff; }\n.pz-trenner { width: 1px; height: 22px; margin: 0 4px; background: rgb(255 255 255 / 0.15); }\n.pz-bearbeiten .pz-k-edit { background: #2563eb; color: #fff; }\n.pz-ungespeichert .pz-k-speichern { background: #b54708; color: #fff; }\n.pz-menue-anker { position: relative; }\n.pz-menue { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); display: none; flex-direction: column; padding: 6px; border-radius: 12px; background: #2a2b31; box-shadow: 0 6px 30px rgb(0 0 0 / 0.4); }\n.pz-menue.is-an { display: flex; }\n.pz-menue .pz-k { text-align: left; }\n.pz-fortschritt { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 15; background: rgb(255 255 255 / 0.06); }\n.pz-fortschritt i { display: block; height: 100%; width: 0; background: #c8102e; transition: width 0.4s; }\n.pz-schwarz { position: fixed; inset: 0; z-index: 30; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.4s; }\n.pz-schwarz.is-an { opacity: 1; pointer-events: auto; }\n.pz-hinweis {\n  position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 12; padding: 8px 16px; border-radius: 999px;\n  background: rgb(28 29 34 / 0.85); color: #fff; font-size: 15px; opacity: 0; transition: opacity 0.4s; pointer-events: none;\n}\n.pz-hinweis.is-an { opacity: 1; }\n.pz-meldung {\n  position: fixed; left: 50%; top: 18px; transform: translate(-50%, -10px); z-index: 40; max-width: min(640px, 90vw); padding: 10px 16px; border-radius: 12px;\n  background: #2a2b31; color: #fff; box-shadow: 0 6px 30px rgb(0 0 0 / 0.4); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;\n}\n.pz-meldung.is-an { opacity: 1; transform: translate(-50%, 0); }\n.pz-hilfe { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: rgb(0 0 0 / 0.55); }\n.pz-hilfe.is-an { display: grid; }\n.pz-hilfe-karte { width: min(520px, 92vw); padding: 22px 26px; border-radius: 16px; background: #2a2b31; box-shadow: 0 10px 50px rgb(0 0 0 / 0.5); }\n.pz-hilfe h2 { margin: 0 0 12px; font-size: 18px; }\n.pz-hilfe dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0 0 14px; }\n.pz-hilfe dt { font-weight: 700; white-space: nowrap; }\n.pz-hilfe dd { margin: 0; color: #c4c4cc; }\n.pz-klein { font-size: 12.5px; color: #a1a1aa; }\n\n/* ---------- Bearbeiten ---------- */\n.pz-bearbeiten [data-pz-e] { outline: 0.45mm dashed #2563eb; outline-offset: 0.3mm; cursor: text; }\n.pz-bearbeiten .rf-box[data-pz-e], .pz-bearbeiten .mc-antwort[data-pz-e] { cursor: pointer; }\n.pz-bearbeiten [contenteditable] { outline: 0.6mm solid #2563eb !important; background: #eef4ff; color: var(--ab-loesung) !important; }\n.pz-bearbeiten .is-lt .ab-luecke[contenteditable]::after { content: none; }\n\n/* ---------- Referentenansicht ---------- */\n.is-ref .pz-ref-kopf {\n  position: fixed; left: 0; right: 0; top: 0; height: 52px; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 0 14px;\n  background: #121317; border-bottom: 1px solid rgb(255 255 255 / 0.08);\n}\n.pz-ref-titel { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pz-ref-etappe, .pz-ref-uhr { color: #c4c4cc; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.pz-ref-zeit { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }\n.is-ref .pz-ref-jetzt { inset: 52px 36% 0 0; }\n.pz-ref-seite { position: fixed; top: 52px; right: 0; bottom: 0; width: 36%; display: flex; flex-direction: column; gap: 10px; padding: 12px; box-sizing: border-box; background: #16171b; border-left: 1px solid rgb(255 255 255 / 0.08); }\n.pz-ref-naechst { flex: none; padding: 12px 14px; border-radius: 12px; background: #24252b; }\n.pz-ref-naechst small { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #f59e0b; }\n.pz-ref-naechst p { margin: 0; font-size: 16px; }\n.pz-gross { display: inline-block; margin-top: 4px; font-size: 24px; color: #fff; }\n.pz-ref-seite .pz-ref-vorschau { position: relative; inset: auto; flex: 1 1 0; min-height: 160px; border-radius: 12px; background: #0d0e11; }\n.pz-ref-liste { flex: 0 1 auto; max-height: 32%; overflow: auto; margin: 0; padding: 0; list-style: none; counter-reset: pz; }\n.pz-ref-liste li { display: flex; gap: 8px; padding: 6px 10px; border-radius: 8px; cursor: pointer; counter-increment: pz; }\n.pz-ref-liste li::before { content: counter(pz) \".\"; color: #a1a1aa; }\n.pz-ref-liste li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pz-ref-liste li small { color: #a1a1aa; font-variant-numeric: tabular-nums; }\n.pz-ref-liste li:hover { background: rgb(255 255 255 / 0.06); }\n.pz-ref-liste li.is-akt { background: #c8102e; color: #fff; }\n.pz-ref-liste li.is-akt::before, .pz-ref-liste li.is-akt small { color: #fff; }\n.pz-ref-liste li.is-fertig:not(.is-akt) span { color: #a1a1aa; }\n\n/* ---------- Druck: Seiten im Fluss wie in KAUZ ---------- */\n.pz-druck { display: none; }\n.pz-druckt *, .pz-druckt *::before, .pz-druckt *::after { transition: none !important; animation: none !important; }\n@media print {\n  *, *::before, *::after { transition: none !important; animation: none !important; }\n  html, body.pz { height: auto; overflow: visible !important; background: #fff !important; }\n  .pz-leiste, .pz-fortschritt, .pz-schwarz, .pz-hinweis, .pz-meldung, .pz-hilfe, .pz-ref-kopf, .pz-ref-seite { display: none !important; }\n  .pz-buehne { position: static !important; overflow: visible !important; }\n  .pz-welt { position: static !important; transform: none !important; }\n  .pz-welt .ab-seiten, .pz-druck .ab-seiten { display: block !important; gap: 0 !important; padding: 0 !important; }\n  .pz-welt .ab-page-wrap { box-shadow: none !important; }\n  .pz-druck { display: block; }\n  .pz-beide .pz-welt .ab-page-wrap:last-of-type { break-after: page; }\n  .pz-naechst, [data-pz-e] { outline: none !important; }\n}\n.pz .ab-seiten .rw-loes.pz-auf, .pz .ab-seiten .dg-loes.pz-auf { visibility: visible !important; opacity: 1; }\n\n/* ---------- Modus, Link, Schwarz/Wei\u00df, Ziehen ---------- */\n.pz-modus { display: inline-flex; gap: 2px; padding: 2px; border-radius: 11px; background: rgb(255 255 255 / 0.07); }\n.pz-modus .pz-k { padding: 5px 10px; }\n.pz-modus .pz-k.is-an { background: #c8102e; color: #fff; }\n.pz-k-link { display: none; }\n.pz-hat-link .pz-k-link { display: inline-block; background: #1d4ed8; color: #fff; }\n.pz-schwarz.is-weiss { background: #fff; }\n.is-zieht .pz-buehne { cursor: grabbing; }\n/* Referent: Schwarz/Wei\u00df nur als Hinweis \u00fcber der B\u00fchne \u2013 die eigene Ansicht bleibt bedienbar */\n.is-ref .pz-schwarz { inset: 52px 36% 0 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.78); color: #fff; font-size: 18px; cursor: pointer; }\n.is-ref .pz-schwarz.is-weiss { background: rgb(255 255 255 / 0.85); color: #111; }\n.is-ref .pz-ref-kopf .pz-modus .pz-k { padding: 5px 9px; }\n.pz-ref-liste li:not(.is-aufgabe) span { color: #c4c4cc; }\n.pz-ref-liste li.is-akt:not(.is-aufgabe) span { color: #fff; }\n/* schmale Beamer (1024 px): Leiste darf umbrechen */\n.pz-leiste { max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }\n";
@@ -7869,7 +7869,6 @@ const PZ_CSS = "/* ============================================================\
    KAUZ – Arbeitsblatt-Editor: Seitenlayout, Kopf/Fuß, Schul-Design
    ============================================================ */
 const AB_PROFIL_KEY = "kauz.profil", AB_DOK_KEY = "kauz.dok", AB_UI_KEY = "kauz.ui";
-const AB_RAENDER = { schmal: 12, normal: 18, breit: 25 };
 const AB_STILE = [
   { id: "verlauf", label: "Verlauf", hinweis: "Farbband im sanften Verlauf mit Glanz – der Klassiker, modern" },
   { id: "aurora", label: "Aurora", hinweis: "Helle Fläche mit weich verlaufenden Farbwolken" },
@@ -7968,6 +7967,21 @@ function abLies(key, def) {
   try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ? { ...def, ...v } : def; } catch { return def; }
 }
 const abEsc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/* ---------------- Änderungen melden ----------------
+   dok, profil und ui werden je von einem Effekt einmal ganz durchlaufen (das meldet jede Änderung, auch tief drinnen).
+   Wer darauf reagieren will – Speichern im Browser, Rückgängig, „ungespeichert“ –, meldet sich hier an und bekommt
+   den Namen dessen, was sich geändert hat. So kostet ein Tastendruck einen Durchlauf statt drei JSON.stringify. */
+const abAenderung = new Set();
+function abBeruehre(x) {
+  if (x === null || typeof x !== "object") return;
+  if (Array.isArray(x)) { for (let i = 0; i < x.length; i++) abBeruehre(x[i]); return; }
+  for (const k of Object.keys(x)) abBeruehre(x[k]);
+}
+// Text eines reaktiven Objekts ohne den Umweg über den Proxy (deutlich schneller, gleiches Ergebnis)
+const abJson = (x) => JSON.stringify(Alpine.raw(x));
+// Tiefe Kopie (auch von reaktiven Objekten; structuredClone verträgt keine Proxys)
+const abKopie = (x) => JSON.parse(abJson(x));
 
 /* ---------------- Farben ---------------- */
 const abCtx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -8179,7 +8193,7 @@ function abState() {
     profil: abLies(AB_PROFIL_KEY, structuredClone(AB_PROFIL_DEFAULT)),
     dok: abLies(AB_DOK_KEY, AB_DOK_DEFAULT()),
     ui: abLies(AB_UI_KEY, { offen: { quellen: true, bausteine: true, blatt: true }, zoom: "fit", mini: false, ki: "manuell" }),
-    bubbles: AB_BUBBLES, raender: AB_RAENDER, stile: AB_STILE, schriften: AB_SCHRIFTEN, schriftWahl: false, stilWahl: false, kastenWahl: null,
+    bubbles: AB_BUBBLES, stile: AB_STILE, schriften: AB_SCHRIFTEN, schriftWahl: false, stilWahl: false, kastenWahl: null,
     logoRatio: 3,
     canvasBreite: 900,
     drag: null, dragOverSlot: null, pick: null, logoOver: false, seiteDrag: null, seiteOver: null, feldEdit: null,
@@ -8199,18 +8213,21 @@ function abState() {
       if (!AB_SCHRIFTEN.some((f) => f.id === this.profil.schrift)) this.profil.schrift = "archivo-narrow";
       Alpine.effect(() => abLadeSchrift(this.profil.schrift));
       if (!this.dok.seiten?.length) this.dok.seiten = AB_DOK_DEFAULT().seiten;
+      // Im Browser sichern: nur, was sich geändert hat (das Profil mit Logo nicht bei jedem Tastendruck im Text)
       let t = 0;
+      const offen = { profil: false, dok: false, ui: false }, schluessel = { profil: AB_PROFIL_KEY, dok: AB_DOK_KEY, ui: AB_UI_KEY };
       const schreiben = () => {
         clearTimeout(t); t = 0;
         if (this.abVeraltet) return; // ein anderes Fenster hat neuer gespeichert – nichts überschreiben
         try {
-          localStorage.setItem(AB_PROFIL_KEY, JSON.stringify(this.profil));
-          localStorage.setItem(AB_DOK_KEY, JSON.stringify(this.dok));
-          localStorage.setItem(AB_UI_KEY, JSON.stringify(this.ui));
+          for (const n in offen) if (offen[n]) { localStorage.setItem(schluessel[n], abJson(this[n])); offen[n] = false; }
         } catch (e) { this.pjMelde?.("Speichern im Browser fehlgeschlagen (Speicher voll?) – bitte das Projekt als Datei sichern (Strg+S).", true); }
       };
-      const speichern = () => { clearTimeout(t); t = setTimeout(schreiben, 300); };
-      Alpine.effect(() => { JSON.stringify(this.profil); JSON.stringify(this.dok); JSON.stringify(this.ui); speichern(); });
+      for (const n of ["profil", "dok", "ui"]) Alpine.effect(() => {
+        abBeruehre(this[n]);
+        offen[n] = true; clearTimeout(t); t = setTimeout(schreiben, 300);
+        for (const f of abAenderung) f(n);
+      });
       // Tab schließen oder wechseln: noch Wartendes sofort sichern
       const sofort = () => { if (t) schreiben(); };
       window.addEventListener("pagehide", sofort);
@@ -8229,6 +8246,9 @@ function abState() {
       const ro = new ResizeObserver(([e]) => { this.canvasBreite = e.contentRect.width; });
       ro.observe(this.$refs.canvas);
     },
+
+    // Warten, bis Alpine alles eingetragen und der Browser zweimal gezeichnet hat (danach stimmen Messungen)
+    abFrisch() { return new Promise((r) => this.$nextTick(() => requestAnimationFrame(() => requestAnimationFrame(r)))); },
 
     /* ---------- Menü ---------- */
     toggleAcc(id) { this.ui.offen[id] = !this.ui.offen[id]; },
@@ -8367,7 +8387,7 @@ function abState() {
     feldTaste(e) { if (e.key === "Enter") { e.preventDefault(); this.feldSpeichern(); } else if (e.key === "Escape") { e.stopPropagation(); this.feldEdit = null; } },
     // Kopie mit neuen IDs – sonst träfen Markieren, Verschieben, KI und Quellen auch den Baustein der Originalseite
     dupliziereSeite(i) {
-      const k = JSON.parse(JSON.stringify(this.dok.seiten[i]));
+      const k = abKopie(this.dok.seiten[i]);
       k.id = abId(); for (const b of k.bloecke) b.id = abId();
       this.dok.seiten.splice(i + 1, 0, k);
     },
@@ -9436,7 +9456,6 @@ function rtState() {
       clearTimeout(rtTimer[b.id]);
       rtTimer[b.id] = setTimeout(() => this.rtAnordnen(s, b), 120);
     },
-    rtFrisch() { return new Promise((r) => this.$nextTick(() => requestAnimationFrame(() => requestAnimationFrame(r)))); },
     async rtAnordnen(s, b) {
       const key = this.rtSchluessel(s, b);
       rtLaeuft[b.id] = key;
@@ -9458,13 +9477,13 @@ function rtState() {
         const min = RT_KW_MIN * RT_MM;
         // erst alle Hinweise setzen und messen: so viel Platz brauchen sie höchstens
         b.kw = { key: "", sp: 0, ze: 0, liste: woerter.map((x, i) => ({ ...x, x: 0, y: 0, r: i % 2 ? "s" : "w", nr: i + 1 })), fehlt: [] };
-        await this.rtFrisch(); if (!aktuell()) return;
+        await this.abFrisch(); if (!aktuell()) return;
         let hl = listeH(), gut = null;
         for (let runde = 0; runde < 5; runde++) {
           const maxSp = Math.floor(W / min), maxZe = Math.floor((H - hl) / min);
           const erg = maxSp >= 2 && maxZe >= 2 ? kwErzeuge(woerter, maxSp, maxZe, seed) : { sp: 0, ze: 0, liste: [], fehlt: woerter.map((x) => x.w) };
           b.kw = { key: "", ...erg };
-          await this.rtFrisch(); if (!aktuell()) return;
+          await this.abFrisch(); if (!aktuell()) return;
           const echt = listeH();
           if (erg.ze * min + echt <= H + 1) {
             if (!gut || erg.liste.length > gut.liste.length) gut = erg;
@@ -9475,7 +9494,7 @@ function rtState() {
         b.kw = { key, ...(gut || leer) };
       } else {
         b.ss = { key: "", sp: 0, ze: 0, gitter: [], liste: woerter.map((x) => ({ ...x })), fehlt: [] };
-        await this.rtFrisch(); if (!aktuell()) return;
+        await this.abFrisch(); if (!aktuell()) return;
         const hl = b.liste === false ? 0 : listeH();
         const zelle = Math.min(RT_MAX * RT_MM, Math.max(RT_SS_MIN * RT_MM, W / 14));
         const sp = Math.max(4, Math.floor(W / zelle)), ze = Math.max(3, Math.floor((H - hl) / zelle));
@@ -9754,7 +9773,6 @@ function afRfVerteilen(paare) {
   while (falsch.size < Math.min(k, n - 1 || 1)) falsch.add(Math.floor(Math.random() * n));
   return paare.map((p, i) => falsch.has(i) ? { t: p.verf, r: false, k: p.fakt } : { t: p.fakt, r: true, k: "" });
 }
-const AF_PUNKTE_SLOTS = ["fussM", "fussL", "fussR", "kopfM"];
 // Notenschlüssel: [Note, Mindestanteil in %, Zusatz]. IHK: üblicher Prüfungsmaßstab (100–92 = 1, 91–81 = 2 …);
 // Abitur: KMK-Tabelle (Anlage 1, Fassung 2021) mit der Schulnote dahinter. Grenzen werden „strikt“ aufgerundet.
 const NS_SKALEN = {
@@ -9844,29 +9862,13 @@ function afState() {
     // Summe einer Seite (Fortsetzungen eines Textes zählen nicht doppelt)
     punkteSeite(s) { return s.bloecke.filter((b) => bsIstAufgabe(b)).reduce((n, b) => n + this.punkteVon(b), 0); },
     punkteGesamt() { return this.dok.seiten.reduce((n, s) => n + this.punkteSeite(s), 0); },
-    // Einschalten: „Punkte“ kommt in den Fuß (in die Mitte; das Datum wandert in die freie Kopfmitte) – Ausschalten stellt es zurück
-    punkteUmschalten() {
-      const sl = this.profil.slots, setze = (slot, neu) => { tausch.push({ slot, alt: sl[slot] || null, neu }); sl[slot] = neu; }, tausch = [];
-      if (!this.dok.punkte) {
-        this.dok.punkte = true;
-        if (Object.values(sl).includes("punkte")) return;
-        const frei = AF_PUNKTE_SLOTS.find((k) => !sl[k]);
-        if (frei && frei !== "kopfM") setze(frei, "punkte");
-        else { if (sl.fussM && !sl.kopfM) setze("kopfM", sl.fussM); setze("fussM", "punkte"); }
-        this.dok.punkteTausch = tausch;
-      } else {
-        this.dok.punkte = false;
-        for (const x of [...(this.dok.punkteTausch || [])].reverse()) if (sl[x.slot] === x.neu) sl[x.slot] = x.alt;
-        delete this.dok.punkteTausch;
-      }
-    },
     // Benotung im Seitenmenü: Punkte an den Aufgaben – Kopf und Fuß bleiben unverändert (Punkte/Prüfer zieht man selbst hinein).
     // Aus: ein Notenspiegel kommt weg und an seinen Platz zurück, wenn man wieder einschaltet
     benotungUmschalten() {
       const an = !this.dok.punkte;
       if (!an) {
         const alt = [];
-        for (const s of this.dok.seiten) for (const b of [...s.bloecke]) if (b.typ === "noten") { alt.push({ seite: s.id, b: JSON.parse(JSON.stringify(b)) }); this.loescheBlock(s, b); }
+        for (const s of this.dok.seiten) for (const b of [...s.bloecke]) if (b.typ === "noten") { alt.push({ seite: s.id, b: abKopie(b) }); this.loescheBlock(s, b); }
         if (alt.length) this.dok.notenAlt = alt; else delete this.dok.notenAlt;
       }
       this.dok.punkte = an;
@@ -10022,7 +10024,6 @@ function dgAusgleich(p, grad) {
 
 // Textbreite in mm (Blattschrift ist meist schmal – gemessen an einer normalen, das gibt etwas Luft)
 function dgBreite(t, fs) { sfMessCtx.font = `${(fs * 96) / 25.4}px Arial, Helvetica, sans-serif`; return (sfMessCtx.measureText(String(t)).width * 25.4) / 96; }
-const dgEsc = (t) => abEsc(String(t ?? ""));
 
 // Das ganze Diagramm als SVG (W × H in mm)
 function dgSvg(dg, W, H, uid = "x") {
@@ -10066,10 +10067,10 @@ function dgSvg(dg, W, H, uid = "x") {
   };
   const kx = jede(ax.striche, px1 - px0, (st) => dgBreite(st.t, fs) + 1.2, dg.x?.art === "teilung");
   const ky = jede(ay.striche, py1 - py0, () => fs * 1.05, dg.y?.art === "teilung");
-  ax.striche.forEach((st, i) => { if (i % kx === 0) s += `<text class="dg-zahl" x="${r(X(st.p))}" y="${r(py1 + fs * 1.15)}" text-anchor="middle">${dgEsc(st.t)}</text>`; });
-  ay.striche.forEach((st, i) => { if (i % ky === 0) s += `<text class="dg-zahl" x="${r(px0 - 1.2)}" y="${r(Y(st.p) + fs * 0.35)}" text-anchor="end">${dgEsc(st.t)}</text>`; });
-  if (xTitel) s += `<text class="dg-titel" x="${r((px0 + px1) / 2)}" y="${r(H - fs * 0.3)}" text-anchor="middle">${dgEsc(xTitel)}</text>`;
-  if (yTitel) s += `<text class="dg-titel" transform="translate(${r(fs * 0.95)} ${r((py0 + py1) / 2)}) rotate(-90)" text-anchor="middle">${dgEsc(yTitel)}</text>`;
+  ax.striche.forEach((st, i) => { if (i % kx === 0) s += `<text class="dg-zahl" x="${r(X(st.p))}" y="${r(py1 + fs * 1.15)}" text-anchor="middle">${abEsc(st.t)}</text>`; });
+  ay.striche.forEach((st, i) => { if (i % ky === 0) s += `<text class="dg-zahl" x="${r(px0 - 1.2)}" y="${r(Y(st.p) + fs * 0.35)}" text-anchor="end">${abEsc(st.t)}</text>`; });
+  if (xTitel) s += `<text class="dg-titel" x="${r((px0 + px1) / 2)}" y="${r(H - fs * 0.3)}" text-anchor="middle">${abEsc(xTitel)}</text>`;
+  if (yTitel) s += `<text class="dg-titel" transform="translate(${r(fs * 0.95)} ${r((py0 + py1) / 2)}) rotate(-90)" text-anchor="middle">${abEsc(yTitel)}</text>`;
   // Linien und Punkte; belegt: Kästen der schon gesetzten Linien-Namen (damit sich gleiche Endpunkte nicht überdecken)
   const belegt = [];
   (dg.reihen || []).forEach((rh, i) => {
@@ -10092,7 +10093,7 @@ function dgSvg(dg, W, H, uid = "x") {
     if (rh.punkte !== false || v === "keine") g += `<path class="dg-kreuz" d="${pts.map((p) => `M${r(p.x - 1)} ${r(p.y - 1)}l2 2m0 -2l-2 2`).join("")}"/>`;
     for (const p of pts) if (p.t) {
       const rechtsRaus = p.x + 1.6 + dgBreite(p.t, fs * 0.9) > px1;
-      g += `<text class="dg-wert" x="${r(rechtsRaus ? p.x - 1.6 : p.x + 1.6)}" y="${r(Math.max(py0 + fs, p.y - 1.4))}" text-anchor="${rechtsRaus ? "end" : "start"}" font-size="${r(fs * 0.9)}">${dgEsc(p.t)}</text>`;
+      g += `<text class="dg-wert" x="${r(rechtsRaus ? p.x - 1.6 : p.x + 1.6)}" y="${r(Math.max(py0 + fs, p.y - 1.4))}" text-anchor="${rechtsRaus ? "end" : "start"}" font-size="${r(fs * 0.9)}">${abEsc(p.t)}</text>`;
     }
     const name = String(rh.name || "").trim();
     if (rh.beschriften && name) {
@@ -10112,7 +10113,7 @@ function dgSvg(dg, W, H, uid = "x") {
         wahl = kand.find(frei) || wahl;
       }
       belegt.push(wahl);
-      g += `<text class="dg-name" x="${r(wahl.x)}" y="${r(wahl.y)}" text-anchor="${wahl.ende ? "end" : "start"}">${dgEsc(name)}</text>`;
+      g += `<text class="dg-name" x="${r(wahl.x)}" y="${r(wahl.y)}" text-anchor="${wahl.ende ? "end" : "start"}">${abEsc(name)}</text>`;
     }
     s += `<g class="dg-reihe${loes ? " dg-loes" : ""}" data-reihe="${i}">${g}</g>`;
   });
@@ -10123,9 +10124,9 @@ function dgSvg(dg, W, H, uid = "x") {
 function dgTabelleHtml(dg) {
   const rh = (dg?.reihen || [])[dg?.tabelle ?? -1]; if (!rh) return "";
   const w = dgWerte(rh.werte); if (!w.length) return "";
-  const zelle = (t) => `<td>${dgEsc(String(t).replace(".", ","))}</td>`;
-  return `<table class="dg-tab"><tr><th>${dgEsc(dg.x?.titel || "x")}</th>${w.map((p) => zelle(p.x)).join("")}</tr>`
-    + `<tr><th>${dgEsc(dg.y?.titel || "y")}</th>${w.map((p) => zelle(dgZahlText(p.y))).join("")}</tr></table>`;
+  const zelle = (t) => `<td>${abEsc(String(t).replace(".", ","))}</td>`;
+  return `<table class="dg-tab"><tr><th>${abEsc(dg.x?.titel || "x")}</th>${w.map((p) => zelle(p.x)).join("")}</tr>`
+    + `<tr><th>${abEsc(dg.y?.titel || "y")}</th>${w.map((p) => zelle(dgZahlText(p.y))).join("")}</tr></table>`;
 }
 
 /* ---------------- Alpine-Teil ---------------- */
@@ -10155,7 +10156,7 @@ function dgState() {
 
     /* ---------- Dialog ---------- */
     dgOeffnen(s, b, neu = false) {
-      const dg = JSON.parse(JSON.stringify(b.dg || dgNeu()));
+      const dg = abKopie(b.dg || dgNeu());
       for (const rh of dg.reihen) rh.k = ++dgK;
       this.dgDialog = { seite: s.id, id: b.id, neu, dg };
     },
@@ -10187,7 +10188,7 @@ function dgState() {
     },
     dgUebernehmen() {
       const d = this.dgDialog, { b } = this.dgBlock(); this.dgDialog = null; if (!b) return;
-      const dg = JSON.parse(JSON.stringify(d.dg));
+      const dg = abKopie(d.dg);
       for (const rh of dg.reihen) delete rh.k;
       b.dg = dg;
     },
@@ -11186,7 +11187,7 @@ function rwSammlungRechnung(e, ges = "", { du = false, umstellen = true, nur = "
       const { name, genus } = e.r.art === "dreisatz" ? rwGroesse(e, g.z) : {};
       return { ...g, ...(name ? { name, genus } : {}), ...(fest ? { fest: true } : {}) };
     });
-    const r = JSON.parse(JSON.stringify(e.r)), text = e.x || "";
+    const r = abKopie(e.r), text = e.x || "";
     return { text: du ? rwDu(text) : text, gegeben, schritte: [], gegges: false, ...r, quelle: e.id };
   }
   const bsp = rwBeispiel(e.bsp), schritteBasis = e.f.map(([z, f, einheit, anz]) => ({ z, f, e: einheit || "", ...(anz ? { anz } : {}) }));
@@ -11492,11 +11493,11 @@ function rwState() {
 
     /* ---------- Dialog ---------- */
     rwOeffnen(s, b, neu = false) {
-      const zeilen = (b.zeilen?.length ? JSON.parse(JSON.stringify(b.zeilen)) : [
+      const zeilen = (b.zeilen?.length ? abKopie(b.zeilen) : [
         { l: "", teile: [rwTeil("linie")], e: "", hilfe: "(Einheit umwandeln)" },
         { l: "", teile: [rwTeil("bruch"), rwTeil("bruch"), rwTeil("linie")], e: "", hilfe: "(Formel, einsetzen, Ergebnis)" },
       ]).map((z) => ({ ...z, k: ++rwK, teile: (z.teile || []).map((t) => ({ ...t, k: ++rwK })) }));
-      const r = JSON.parse(JSON.stringify(b.rechnung || { text: "", gegeben: [{}, {}], schritte: [{}], gegges: false, antwort: false }));
+      const r = abKopie(b.rechnung || { text: "", gegeben: [{}, {}], schritte: [{}], gegges: false, antwort: false });
       r.antwortText ??= ""; r.genau = !!r.genau;
       r.gegeben = r.gegeben.map((g) => ({ z: "", w: "", e: "", in: "", fest: false, ...g, k: ++rwK }));
       r.schritte = r.schritte.map((x) => ({ z: "", f: "", e: "", nk: "", ...x, k: ++rwK }));
@@ -11564,7 +11565,7 @@ function rwState() {
     // Eintrag übernehmen (ges = gesuchte Größe einer Umstellung); Häkchen wie geg./ges. und Antwortzeile bleiben
     rwSammlungNehmen(e, ges = "") {
       const d = this.rwDialog; if (!d) return;
-      const alt = d.r, neu = e.eigen ? JSON.parse(JSON.stringify(e.rechnung)) : rwSammlungRechnung(e, ges, { du: this.profil.anrede === "du" });
+      const alt = d.r, neu = e.eigen ? abKopie(e.rechnung) : rwSammlungRechnung(e, ges, { du: this.profil.anrede === "du" });
       d.r = rwArtVorbereiten({
         art: "formel", ...neu, gegges: alt.gegges, antwort: alt.antwort || !!neu.antwortText || !!neu.antwort, genau: alt.genau, antwortText: neu.antwortText || "",
         gegeben: neu.gegeben.map((g) => ({ z: "", w: "", e: "", in: "", fest: false, ...g, k: ++rwK })),
@@ -11837,7 +11838,8 @@ function qlZeilen(t) {
     .replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 }
 const qlTitelAus = (t) => { const w = String(t || "").trim().split(/\s+/).slice(0, 6).join(" "); return w.length > 48 ? w.slice(0, 46) + " …" : w || "Text"; };
-const qlGroesse = (n) => (n > 1e6 ? (n / 1e6).toLocaleString("de", { maximumFractionDigits: 1 }) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB");
+const QL_MB_FORMAT = new Intl.NumberFormat("de", { maximumFractionDigits: 1 });
+const qlGroesse = (n) => (n > 1e6 ? QL_MB_FORMAT.format(n / 1e6) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB");
 const QL_ARTEN = { text: "Text", link: "Webseite", youtube: "YouTube-Video", pdf: "PDF", bild: "Bild", docx: "Word-Datei", pptx: "PowerPoint", odt: "OpenOffice-Text", datei: "Textdatei" };
 function qlDateiTyp(f) {
   const n = (f.name || "").toLowerCase(), m = f.type || "";
@@ -12247,7 +12249,7 @@ function qlState() {
       }, 250);
     },
     async quelleSpeichern(e) {
-      try { const { schritt, ...rest } = JSON.parse(JSON.stringify(e)); await qlDbPut(rest); } catch (err) { console.warn("Quelle speichern:", err); }
+      try { const { schritt, ...rest } = abKopie(e); await qlDbPut(rest); } catch (err) { console.warn("Quelle speichern:", err); }
     },
     async quellenDateien(liste) {
       this.qlHinweis = "";
@@ -12423,7 +12425,7 @@ function qlState() {
     /* ---------- Dialog ---------- */
     quelleNeu(typ) { this.quelleDialog = { id: null, typ, titel: "", url: "", text: "", neu: true }; },
     quelleOeffnen(e) {
-      this.quelleDialog = { ...JSON.parse(JSON.stringify(e)), neu: false, vorschau: "" };
+      this.quelleDialog = { ...abKopie(e), neu: false, vorschau: "" };
       if (e.typ === "bild") qlDateiHol(e.id).then((b) => { if (b && this.quelleDialog?.id === e.id) this.quelleDialog.vorschau = URL.createObjectURL(b); }).catch(() => {});
     },
     quelleSchliessen() {
@@ -12484,7 +12486,7 @@ function qlState() {
     async quelleDuplizieren() {
       const d = this.quelleDialog, e = d && this.quellen.find((x) => x.id === d.id); if (!e) return;
       this.quelleSchliessen();
-      const { id, schritt, ...rest } = JSON.parse(JSON.stringify(e));
+      const { id, schritt, ...rest } = abKopie(e);
       const k = this.quelleAnlegen({ ...rest, titel: (d.titel.trim() || e.titel) + " (Kopie)", text: e.status === "laedt" ? e.text : d.text, erstellt: Date.now() });
       if (e.datei) { const blob = await qlDateiHol(e.id).catch(() => null); if (blob) await qlDateiPut(k.id, blob).catch(() => {}); }
       this.quelleOeffnen(k);
@@ -13052,16 +13054,21 @@ const pjAscii = (t) => String(t || "").replace(/[äÄöÖüÜß]/g, (c) => ({ ä
   .normalize("NFKD").replace(/[^\w.-]+/g, "-").replace(/-{2,}/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "quelle";
 const pjName = (t) => (String(t || "").trim() || "KAUZ-Projekt").replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, " ").slice(0, 80);
 const PJ_TYP = { description: "KAUZ-Datei", accept: { "text/html": [".html"] } };
-let pjHandle = null, pjTimer = 0, pjZuletzt = 0; // pjZuletzt: Änderungszeit der Datei nach unserem letzten Speichern/Öffnen // Datei-Handle nicht reaktiv halten (Alpine-Proxy verträgt keine nativen Objekte)
+let pjHandle = null, pjTimer = 0, pjPruefTimer = 0, pjZuletzt = 0; // pjZuletzt: Änderungszeit der Datei nach unserem letzten Speichern/Öffnen // Datei-Handle nicht reaktiv halten (Alpine-Proxy verträgt keine nativen Objekte)
 
 function pjState() {
   return {
     pjStand: abLies(PJ_KEY, { stand: "" }).stand, // Fingerabdruck beim letzten Speichern/Öffnen
+    ungespeichert: false, // seit dem letzten Speichern/Öffnen geändert (Punkt am Knopf „Speichern“)
     pjDateiName: "",
     pjMenue: false,
     pjMeldung: null, // { text, fehler }
 
     pjInit() {
+      const planen = () => { clearTimeout(pjPruefTimer); pjPruefTimer = setTimeout(() => this.pjPruefen(), 250); };
+      abAenderung.add((was) => { if (was === "dok") planen(); });
+      Alpine.effect(() => { for (const q of this.quellen) { q.id; q.titel; q.text?.length; } planen(); });
+      this.pjPruefen();
       window.addEventListener("keydown", (e) => {
         if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
         const k = e.key.toLowerCase();
@@ -13069,12 +13076,14 @@ function pjState() {
         else if (k === "o") { e.preventDefault(); this.projektOeffnen(); }
       });
     },
-    pjFingerabdruck() { return pjHash(JSON.stringify(this.dok) + "|" + this.quellen.map((q) => q.id + ":" + q.titel + ":" + (q.text || "").length).join(",")); },
-    get ungespeichert() {
+    pjFingerabdruck() { return pjHash(abJson(this.dok) + "|" + this.quellen.map((q) => q.id + ":" + q.titel + ":" + (q.text || "").length).join(",")); },
+    pjUngespeichertJetzt() {
       if (!this.pjStand && !this.quellen.length && this.dok.seiten.every((s) => !s.bloecke.length)) return false; // leeres, neues Projekt
       return this.pjFingerabdruck() !== this.pjStand;
     },
-    pjMerken() { this.pjStand = this.pjFingerabdruck(); try { localStorage.setItem(PJ_KEY, JSON.stringify({ stand: this.pjStand })); } catch {} },
+    // Punkt am Knopf „Speichern“: kurz nach der letzten Änderung neu prüfen (nicht bei jedem Tastendruck das ganze Projekt)
+    pjPruefen() { clearTimeout(pjPruefTimer); pjPruefTimer = 0; const u = this.pjUngespeichertJetzt(); if (this.ungespeichert !== u) this.ungespeichert = u; },
+    pjMerken() { this.pjStand = this.pjFingerabdruck(); this.ungespeichert = false; try { localStorage.setItem(PJ_KEY, JSON.stringify({ stand: this.pjStand })); } catch {} },
     pjMelde(text, fehler = false) { this.pjMeldung = { text, fehler }; clearTimeout(pjTimer); pjTimer = setTimeout(() => (this.pjMeldung = null), fehler ? 7000 : text.length > 60 ? 6000 : 2500); },
 
     /* ---------- Speichern ---------- */
@@ -13082,7 +13091,7 @@ function pjState() {
       const dateien = [], quellen = [];
       for (const q of this.quellen) {
         const basis = q.id + "-" + pjAscii(q.titel);
-        const e = JSON.parse(JSON.stringify(q)); delete e.text; delete e.schritt;
+        const e = abKopie(q); delete e.text; delete e.schritt;
         if (q.text) { e.textDatei = "texte/" + basis + ".txt"; dateien.push({ name: e.textDatei, daten: q.text }); }
         const blob = q.datei ? await qlDateiHol(q.id).catch(() => null) : null;
         if (blob) {
@@ -13132,7 +13141,7 @@ function pjState() {
     },
 
     /* ---------- Öffnen ---------- */
-    pjVerwerfenOk(frage) { return !this.ungespeichert || confirm(frage + " Das aktuelle Projekt ist nicht gespeichert – Änderungen gehen verloren."); },
+    pjVerwerfenOk(frage) { return !this.pjUngespeichertJetzt() || confirm(frage + " Das aktuelle Projekt ist nicht gespeichert – Änderungen gehen verloren."); },
     async projektOeffnen() {
       this.pjMenue = false;
       if (!window.showOpenFilePicker) { this.$refs.pjDatei.click(); return; }
@@ -13168,8 +13177,7 @@ function pjState() {
       }
       await bdDbLeeren().catch(() => {});
       for (const x of p.bilder || []) if (x?.id && z.has(x.pfad)) await bdDbPut(x.id, new Blob([z.get(x.pfad)], { type: x.mime || "" }));
-      this.bdUrlsLeeren(); this.bdEdit = null; this.imDialog = null;
-      this.markiert = []; this.typWahl = null; this.karte = null; this.ueberlauf = {}; this.quelleSchliessen(); this.woerterDialog = null;
+      this.pjOberflaecheLeeren();
       const dok = { ...AB_DOK_DEFAULT(), ...p.dok };
       bsPruefen(dok);
       vlAbgleich(this.dok, dok); // statt ersetzen: gleiche Bausteine (gleiche Datei erneut geöffnet) sonst veraltet angezeigt
@@ -13180,13 +13188,18 @@ function pjState() {
       return true;
     },
 
+    // Vor einem anderen Projekt: Auswahl, offene Dialoge und Bild-Adressen des alten weg
+    pjOberflaecheLeeren() {
+      this.bdUrlsLeeren(); this.bdEdit = null; this.imDialog = null;
+      this.markiert = []; this.typWahl = null; this.karte = null; this.ueberlauf = {}; this.quelleSchliessen(); this.woerterDialog = null;
+    },
+
     /* ---------- Neu ---------- */
     async projektNeu() {
       this.pjMenue = false;
       if (!this.pjVerwerfenOk("Neues Projekt anlegen?")) return;
       await qlDbLeeren().catch(() => {});
-      await bdDbLeeren().catch(() => {}); this.bdUrlsLeeren(); this.bdEdit = null; this.imDialog = null;
-      this.markiert = []; this.typWahl = null; this.karte = null; this.ueberlauf = {}; this.quelleSchliessen(); this.woerterDialog = null;
+      await bdDbLeeren().catch(() => {}); this.pjOberflaecheLeeren();
       this.quellen = []; this.dok = AB_DOK_DEFAULT();
       pjHandle = null; pjZuletzt = 0; this.pjDateiName = "";
       this.pjMerken(); this.verlaufNeu();
@@ -13333,7 +13346,7 @@ function pzState() {
       for (const s of this.dok.seiten) {
         const b = s.bloecke.find((x) => x.id === neu.id); if (!b) continue;
         for (const k of Object.keys(b)) if (!(k in neu) && ["kiPruefen", "kiZweifel"].includes(k)) delete b[k];
-        for (const k of ["html", "sfLoesung", "sfTeile", "begriffe", "aussagen", "richtig", "balken"]) if (k in neu) b[k] = JSON.parse(JSON.stringify(neu[k]));
+        for (const k of ["html", "sfLoesung", "sfTeile", "begriffe", "aussagen", "richtig", "balken"]) if (k in neu) b[k] = abKopie(neu[k]);
         if ("html" in b) b.html = bsHtmlSicher(b.html);
         this.pjMelde("Korrektur aus der Präsentation übernommen");
         this.$nextTick(() => this.ulAlleMessen?.());
@@ -13604,7 +13617,6 @@ function fmSaeubern(html) {
   for (const t of out.querySelectorAll("table")) if (!t.querySelector("td, th")) t.remove();
   return out.innerHTML;
 }
-const fmEsc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 
 /* ---------------- Überlauf: Text, der nicht in seinen Baustein passt ---------------- */
@@ -13681,19 +13693,25 @@ const UL_PROBE = ("Beton ist ein künstlicher Stein aus Zement, Gesteinskörnung
   "und bildet feine Kristalle, welche die Körner fest miteinander verbinden. Die Festigkeit hängt vor allem vom Wasserzementwert ab: " +
   "Je weniger Wasser im Verhältnis zum Zement, desto fester und dichter wird der Beton. Frischer Beton muss gut verdichtet und " +
   "mehrere Tage feucht gehalten werden, damit keine Risse entstehen.").split(" ");
-function ulKapazitaet(el) {
+// Unsichtbarer Zwilling eines Textfelds zum Ausmessen: gleiche Klassen, Stile, Lage und Größe
+function ulZwilling(el) {
   const k = document.createElement("div");
   k.className = el.className; k.style.cssText = el.style.cssText;
   Object.assign(k.style, { position: "absolute", visibility: "hidden", pointerEvents: "none", flex: "none", left: el.offsetLeft + "px", top: el.offsetTop + "px", width: el.offsetWidth + "px", height: el.offsetHeight + "px" });
   el.parentElement.appendChild(k);
+  return k;
+}
+// Größtes m (0 … 800), bei dem der Inhalt fuellen(m) noch ohne Überlauf in den Zwilling k passt (Binärsuche)
+function ulMeiste(k, fuellen) {
   let lo = 0, hi = 800;
-  while (lo < hi) {
-    const m = (lo + hi + 1) >> 1;
-    k.textContent = Array.from({ length: m }, (_, i) => UL_PROBE[i % UL_PROBE.length]).join(" ");
-    if (k.scrollHeight - k.clientHeight > 2) hi = m - 1; else lo = m;
-  }
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; fuellen(m); if (k.scrollHeight - k.clientHeight > 2) hi = m - 1; else lo = m; }
+  return lo;
+}
+function ulKapazitaet(el) {
+  const k = ulZwilling(el);
+  const n = ulMeiste(k, (m) => { k.textContent = Array.from({ length: m }, (_, i) => UL_PROBE[i % UL_PROBE.length]).join(" "); });
   k.remove();
-  return lo < 20 ? lo : Math.floor(lo / 5) * 5;
+  return n < 20 ? n : Math.floor(n / 5) * 5;
 }
 
 /* ---------------- Alpine-Teil ---------------- */
@@ -13714,7 +13732,10 @@ function fmState() {
 
     fmInit() {
       try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch {}
-      document.addEventListener("selectionchange", () => this.fmLesen());
+      // Beim Tippen feuert selectionchange mehrmals je Taste – die Knöpfe einmal je Bild nachführen reicht, und zwar
+      // gleich nach dem Zeichnen: So erscheint der getippte Buchstabe ohne Wartezeit, die Leiste folgt ein Bild später
+      let geplant = 0;
+      document.addEventListener("selectionchange", () => { geplant ||= requestAnimationFrame(() => setTimeout(() => { geplant = 0; this.fmLesen(); })); });
       document.fonts?.ready.then(() => this.ulAlleMessen());
       // Später geladene Schriften (Schriftwechsel, Projekt öffnen) ändern die Textlänge → neu messen
       document.fonts?.addEventListener?.("loadingdone", () => this.$nextTick(() => this.ulAlleMessen()));
@@ -13892,7 +13913,7 @@ function fmState() {
     ulText(b) { const n = this.ueberlauf[b.id]; return n + (n === 1 ? " Zeile" : " Zeilen") + " verdeckt"; },
     // Nach einer Änderung warten, bis Alpine und das Layout nachgezogen haben, dann neu messen
     async ulFrisch(b) {
-      await this.$nextTick(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await this.abFrisch();
       const el = ulEl(b); if (el) this.ulMessen(el, b);
     },
     ulMenueAuf(s, b, e) {
@@ -14051,7 +14072,7 @@ function fmState() {
       if (!html && !text) return;
       e.preventDefault();
       const el = e.currentTarget;
-      document.execCommand("insertHTML", false, html ? fmSaeubern(html) : fmEsc(text).replace(/\r?\n/g, "<br>"));
+      document.execCommand("insertHTML", false, html ? fmSaeubern(html) : abEsc(text).replace(/\r?\n/g, "<br>"));
       this.textSpeichern(el, b); this.fmLesen();
     },
   };
@@ -14291,7 +14312,7 @@ function vlState() {
       // Strg+Z/Y, die Knöpfe selbst und reine Umschalttasten zählen nicht als Zutun (mehrmals Rückgängig hintereinander bleibt ein Sprung)
       const kein = (e) => e.target?.closest?.(".vl-knoepfe") || ["Control", "Meta", "Shift", "Alt"].includes(e.key) || ((e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key || ""));
       for (const t of ["keydown", "pointerdown", "input", "drop", "paste"]) window.addEventListener(t, (e) => { if (!kein(e)) vlNachSprung = false; }, true);
-      Alpine.effect(() => { JSON.stringify(this.dok); JSON.stringify(this.profil); clearTimeout(vlTimer); vlTimer = setTimeout(() => this.vlMerken(), VL_RUHE_MS); });
+      abAenderung.add((was) => { if (was === "ui") return; clearTimeout(vlTimer); vlTimer = setTimeout(() => this.vlMerken(), VL_RUHE_MS); });
       window.addEventListener("keydown", (e) => {
         if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
         const k = e.key.toLowerCase(), zurueck = k === "z" && !e.shiftKey, vor = k === "y" || (k === "z" && e.shiftKey);
@@ -14303,7 +14324,7 @@ function vlState() {
     },
     vlSchnapp() {
       // gleicher Text → alten String weiterverwenden (das Logo im Profil steckt sonst in jedem Schritt neu im Speicher)
-      const d = JSON.stringify(this.dok), p = JSON.stringify(this.profil), alt = vlStapel[vlPos];
+      const d = abJson(this.dok), p = abJson(this.profil), alt = vlStapel[vlPos];
       return { dok: alt && alt.dok === d ? alt.dok : d, profil: alt && alt.profil === p ? alt.profil : p };
     },
     vlStand() { this.vlKannZurueck = vlPos > 0; this.vlKannVor = vlPos < vlStapel.length - 1; },
@@ -14331,8 +14352,8 @@ function vlState() {
       const ziel = vlPos + d; if (ziel < 0 || ziel >= vlStapel.length) return;
       vlPos = ziel;
       const s = vlStapel[vlPos];
-      if (s.dok !== JSON.stringify(this.dok)) vlAbgleich(this.dok, JSON.parse(s.dok));
-      if (s.profil !== JSON.stringify(this.profil)) vlAbgleich(this.profil, JSON.parse(s.profil));
+      if (s.dok !== abJson(this.dok)) vlAbgleich(this.dok, JSON.parse(s.dok));
+      if (s.profil !== abJson(this.profil)) vlAbgleich(this.profil, JSON.parse(s.profil));
       vlNachSprung = true;
       // Auswahl und Dialoge, die sich auf verschwundene Bausteine beziehen, schließen
       const ids = new Set(this.dok.seiten.flatMap((x) => x.bloecke.map((b) => b.id)));
@@ -14355,6 +14376,10 @@ function vlState() {
    Der Motor ist austauschbar (KI_MOTOR: laden, entladen, erzeugen; optional stand, besorgen, loeschen, typen):
    – kiGemma: Gemma 4 E4B und E2B (QAT) über wllama/WebGPU; einmal heruntergeladen, gespeichert in IndexedDB
    – kiProbe: Probebetrieb ohne Modell (index.html?ki=probe), setzt Inhalte aus der Quelle zusammen – für Tests
+   Dateien (in dieser Reihenfolge gebaut): ki-motor.js (Gerät prüfen, Probebetrieb, Modelle laden und speichern) ·
+   ki-auftrag.js (Prompt, Antwortformat, Auswertung und Prüfregeln je Baustein) · ki-gemma.js (Motor für das echte Modell) ·
+   ki-platz.js (Platz im Baustein messen, Text einpassen) · ki.js (Alpine-Teil: Schalter, Karte, Warteschlange) ·
+   ki-rechnen.js (Rechenwege und Diagramme).
    ============================================================ */
 const KI_TYPEN = new Set(["text", "zuordnung", "mc", "rf", "reihe", "erklaeren", "kreuzwort", "suchsel", "rechnung", "diagramm"]); // füllbar (nicht: Inhaltsverzeichnis, QR-Code)
 const KI_PHASEN = { lesen: [0, 0.3], schreiben: [0.3, 0.95], pruefen: [0.95, 1] }; // Anteil der Phasen am Kreis
@@ -14533,7 +14558,9 @@ const KI_TEIL = 64 * 2 ** 20;
 const kiTeile = (m) => Math.ceil(m.groesse / KI_TEIL);
 const kiTeilName = (m, i) => m.datei + "#" + String(i).padStart(3, "0");
 const kiTeilGroesse = (m, i) => Math.min(m.groesse, (i + 1) * KI_TEIL) - i * KI_TEIL;
-const kiGB = (n) => (n / 1e9).toLocaleString("de", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+// Formatierer einmal anlegen: toLocaleString mit Optionen baut sonst bei jedem Aufruf einen neuen (spürbar in Gettern)
+const KI_GB_FORMAT = new Intl.NumberFormat("de", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const kiGB = (n) => KI_GB_FORMAT.format(n / 1e9);
 // Welches Modell passt? Ohne Grafikeinheit, mit wenig Arbeitsspeicher oder schwacher (eingebauter) Grafik das kleine.
 // Der Browser verrät keinen Grafikspeicher – Hersteller/Bauart sind der beste Anhaltspunkt; zu langsam → Hinweis nach dem Füllen.
 function kiModellAuto(g) { return g.cpu || g.schwach ? KI_MODELLE.e2b : KI_MODELLE.e4b; }
@@ -15217,7 +15244,8 @@ function kiRechne(t) {
   const summe = () => { let v = produkt(); while (s[i] === "+" || s[i] === "-") { const o = s[i++], w = produkt(); v = o === "+" ? v + w : v - w; } return v; };
   try { const v = summe(); return i === s.length && Number.isFinite(v) ? v : null; } catch { return null; }
 }
-const kiMcFormat = (z) => z.toLocaleString("de-DE", { maximumFractionDigits: Math.abs(z) < 0.1 ? 4 : Math.abs(z) < 10 ? 2 : 1 });
+const KI_MC_FORMAT = [4, 2, 1].map((n) => new Intl.NumberFormat("de-DE", { maximumFractionDigits: n }));
+const kiMcFormat = (z) => KI_MC_FORMAT[Math.abs(z) < 0.1 ? 0 : Math.abs(z) < 10 ? 1 : 2].format(z);
 const kiMcRechenWunsch = (a) => /rechen|rechn|wie viele|wie viel\b/i.test(a.wunsch || "");
 const KI_FRAGEWORT = new Set(["welche", "welcher", "welches", "warum", "wozu", "wieso", "weshalb", "wodurch", "womit", "wieviel", "viele", "gilt", "beträgt", "versteht", "nennt", "bezeichnet"]);
 const kiFrageWoerter = (t) => new Set([...kiSatzWoerter(t)].filter((w) => !KI_FRAGEWORT.has(w)));
@@ -15449,6 +15477,7 @@ function kiAfPlatz(b, leer) {
   return { anzahl, kandidaten: anzahl + 2, zeichen: Math.max(50, Math.min(260, Math.floor(linien * (W / 10) * 3.5 * 0.9))) };
 }
 
+/* ---------- Motor „kiGemma“: das echte Sprachmodell (Gemma 4 E4B/E2B) über wllama im Browser (Teil von ki-motor.js) ---------- */
 const kiGemma = {
   get name() { return KI_MODELL.name; },
   modell: null,                 // das geladene (KI_MODELL kann inzwischen ein anderes sein)
@@ -15638,7 +15667,6 @@ const kiGemma = {
 // Sampling neben der Temperatur (Testschalter kauz.ki.test → {"sampling": {...}} überschreibt)
 const KI_SAMPLING = {};
 let kiAmpelUhr = null;
-const KI_ROT_KEY = "kauz.kiRotGesehen"; // Grund, zu dem der Hinweis „KI hier nicht möglich“ schon einmal kam
 let KI_MOTOR = /[?&]ki=probe\b/.test(location.search) ? kiProbe : kiGemma;
 
 /* ---------- Platz messen: wie ulKapazitaet, aber mit Absätzen, Lücken (doppelt breit, höhere Zeilen) und Wortspeicher ---------- */
@@ -15652,10 +15680,7 @@ function kiKapazitaet(el, { absaetze = 1, luecken = 0, speicher = false } = {}) 
     ws.innerHTML = UL_PROBE.filter((w) => w.length > 5).slice(0, luecken).map((w) => "<span>" + abEsc(w.replace(/[.,:]/g, "")) + "</span>").join("");
     el.after(ws);
   }
-  const k = document.createElement("div");
-  k.className = el.className; k.style.cssText = el.style.cssText;
-  Object.assign(k.style, { position: "absolute", visibility: "hidden", pointerEvents: "none", flex: "none", left: el.offsetLeft + "px", top: el.offsetTop + "px", width: el.offsetWidth + "px", height: el.offsetHeight + "px" });
-  el.parentElement.appendChild(k);
+  const k = ulZwilling(el);
   const bauen = (m) => {
     const pro = Math.ceil(m / absaetze), alle = luecken ? Math.max(2, Math.round(m / luecken)) : 0;
     let html = "";
@@ -15665,10 +15690,9 @@ function kiKapazitaet(el, { absaetze = 1, luecken = 0, speicher = false } = {}) 
     }).join(" ") + "</p>";
     return html;
   };
-  let lo = 0, hi = 800;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; k.innerHTML = bauen(m); if (k.scrollHeight - k.clientHeight > 2) hi = m - 1; else lo = m; }
+  const n = ulMeiste(k, (m) => { k.innerHTML = bauen(m); });
   k.remove(); ws?.remove();
-  return lo;
+  return n;
 }
 
 /* ---------- Platz eines Rätsels bzw. einer Zuordnung: wie viele Einträge, wie lang (grob – das Einpassen prüft genau) ---------- */
@@ -15735,7 +15759,10 @@ function kiOhneLetztenSatz(html) {
   return t.innerHTML;
 }
 
-/* ---------- Alpine-Teil ---------- */
+/* ============================================================
+   KAUZ – KI-Modus, Alpine-Teil: Schalter „Von Hand | Mit KI“, KI-Karte am Baustein, Warteschlange, Fortschritt.
+   Motor, Aufträge und Platz-Messung: ki-motor.js, ki-auftrag.js, ki-gemma.js, ki-platz.js (Überblick in ki-motor.js).
+   ============================================================ */
 let kiLaeuft = false, kiLadeAbbruch = null;
 const kiAbbruch = new Map(); // Baustein-ID → AbortController der laufenden Erzeugung
 // Hilfe „KI einschalten“: je Browser Schritte für Windows (mit Video) und Hinweise für andere Systeme
@@ -16206,7 +16233,7 @@ function kiState() {
     },
     // Füllmenge: Text bis zum Rand, aber ohne Überlauf; Rätsel nur mit Wörtern, die ins Gitter passen (Ersatz rückt nach)
     async kiEinpassen(b, signal, a, ersatz = []) {
-      const frisch = () => new Promise((ok) => this.$nextTick(() => requestAnimationFrame(() => requestAnimationFrame(ok))));
+      const frisch = () => this.abFrisch();
       if (b.typ === "text") {
         for (let runde = 0; runde < 3; runde++) {
           for (let i = 0; i < 60; i++) {
@@ -16547,7 +16574,7 @@ function kiRwVorlage(a) {
   const rw = a.rw; if (!rw) return null;
   const e = rw.eigen ? { eigen: true, titel: rw.titel, rechnung: rw.eigen } : RW_SAMMLUNG.find((x) => x.id === rw.id);
   if (!e) return null;
-  const r = e.eigen ? JSON.parse(JSON.stringify(e.rechnung)) : rwSammlungRechnung(e, rw.ges || "", { du: a.anrede === "du", nur: kiRwGesucht(e, a.wunsch || "") });
+  const r = e.eigen ? abKopie(e.rechnung) : rwSammlungRechnung(e, rw.ges || "", { du: a.anrede === "du", nur: kiRwGesucht(e, a.wunsch || "") });
   return { e, r };
 }
 // Ziel als Text: „die Fläche A in m²“
@@ -16837,6 +16864,15 @@ function kiDgProbe(a) {
    ============================================================ */
 const KAUZ_AENDERUNGEN = [
   {
+    version: "2.0.1",
+    datum: "2026-12-23",
+    titel: "KAUZ 2.0.1 – Video mit Musik, Schreiben flüssiger",
+    punkte: [
+      { gross: true, text: "Das Einführungsvideo hat jetzt Ton: eigens komponierte Musik und leise Klänge zu Klicks, Tippen und Kapiteln." },
+      { text: "Schreiben auf dem Blatt geht flüssiger: KAUZ merkt sich beim Tippen nur noch, was sich wirklich geändert hat – das spürt man besonders bei großen Projekten und auf älteren Rechnern." },
+    ],
+  },
+  {
     version: "2.0.0",
     datum: "2026-12-22",
     titel: "KAUZ 2.0 – einfacher für alle",
@@ -17093,7 +17129,8 @@ function upNeuer(a, b) {
   return false;
 }
 const upIstWeb = () => /^https?:$/.test(location.protocol);
-const upDatum = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }); };
+const UP_DATUM_FORMAT = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric" });
+const upDatum = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : UP_DATUM_FORMAT.format(d); };
 
 // Version eines wartenden Service Workers erfragen (gleiche Version → still umschalten, kein Hinweis)
 function upSwVersion(sw) {
@@ -17460,7 +17497,9 @@ function wkState() {
    KAUZ – Kaufis Arbeitsblatt- & Unterrichts-Zentrale
    Shell: Theme + Einstellungen. Editor: ab.js (Seite, Kopf/Fuß), bausteine.js (Raster), raetsel.js, mc.js (Multiple Choice), aufgaben.js (Richtig/Falsch, Reihenfolge, Erklären, Punkte), diagramm.js, rechenweg.js,
    quellen.js, bild.js (Bild-Baustein, Import-Dialog), projekt.js (.kauz.html), praesentation.js + pz-datei.js + pz-player.js (Präsentation in der Datei), format.js (Textformat, Überlauf), zip.js,
-   verlauf.js (Rückgängig), ki.js (KI-Modus), update.js (Version, Updates, Web-App), tour.js (Einführung), willkommen.js (Startseite).
+   verlauf.js (Rückgängig), ki-motor.js … ki.js (KI-Modus, Überblick in ki-motor.js), update.js (Version, Updates, Web-App), tour.js (Einführung), willkommen.js (Startseite).
+   Oberfläche: src/html/1-symbole … 9-start.html · Stile: app.css, ab-seite.css, ab-bausteine.css, ab-inhalte.css, ab-bild-aufgaben.css, tour.css.
+   Änderungen an dok/profil/ui meldet ab.js (abAenderung) – Speichern im Browser, Rückgängig und „ungespeichert“ hängen sich dort an.
    Bibliothek & KI-Chat liegen archiviert in src/archiv/.
    ============================================================ */
 const THEMES = [

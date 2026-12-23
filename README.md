@@ -19,7 +19,7 @@ Lässt sich als App installieren und funktioniert danach auch ohne Internet. Lie
 
 [![Video: KAUZ in 3½ Minuten – alle wichtigen Funktionen im Überblick](video/kauz-einfuehrung.webp)](video/kauz-einfuehrung.mp4)
 
-Das Video zeigt echte Bedienung: Startseite, Schule einrichten, Bausteine anlegen, Lösung, Drucken, Klassenarbeit, KI und Präsentation.
+Das Video zeigt echte Bedienung: Startseite, Schule einrichten, Bausteine anlegen, Lösung, Drucken, Klassenarbeit, KI und Präsentation – mit Untertiteln und eigens komponierter Musik.
 Es läuft auch direkt in KAUZ – auf der Startseite unter „Video“.
 
 ---
