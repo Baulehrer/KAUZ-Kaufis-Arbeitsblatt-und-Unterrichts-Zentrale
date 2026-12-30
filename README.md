@@ -126,7 +126,7 @@ Der **Notenspiegel** rechnet aus, wie viele Punkte für welche Note nötig sind.
 ### Aussehen wie von deiner Schule
 
 - Logo, Name und Farben von der **Schul-Webseite übernehmen** – oder selbst eintragen.
-- **Zehn Stile** für Kopf- und Fußzeile, **elf Schriften** (darunter Atkinson Hyperlegible für Menschen mit Sehschwäche), eigene **Kastenfarben**.
+- **Zehn Stile** für Kopf- und Fußzeile, **zwölf Schriften** (darunter Atkinson Hyperlegible für Menschen mit Sehschwäche), eigene **Kastenfarben**.
 - Was in Kopf und Fuß steht, wählst du für jede Stelle aus einer Liste: Oberthema, Unterthema, Schule, Lehrkraft, Datum, Name, Seitenzahl, Punkte.
 - Hoch- und Querformat, beliebig viele Seiten. Druck **für jeden Drucker** (mit Rand) oder **randlos**.
 
