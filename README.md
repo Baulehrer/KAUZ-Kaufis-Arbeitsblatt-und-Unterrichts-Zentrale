@@ -142,6 +142,7 @@ Gleich schwer, aber Abschauen lohnt sich nicht mehr.
 - **Zehn Stile** für Kopf- und Fußzeile, **zwölf Schriften** (darunter Atkinson Hyperlegible für Menschen mit Sehschwäche), eigene **Kastenfarben**.
 - Was in Kopf und Fuß steht, wählst du für jede Stelle aus einer Liste: Oberthema, Unterthema, Schule, Lehrkraft, Datum, Name, Seitenzahl, Punkte.
 - Hoch- und Querformat, beliebig viele Seiten. Druck **für jeden Drucker** (mit Rand) oder **randlos**.
+- Im Seitenrand steht klein „erstellt mit KAUZ“. Abschalten: „Einstellungen → Aussehen“.
 
 ### Mit KI
 
