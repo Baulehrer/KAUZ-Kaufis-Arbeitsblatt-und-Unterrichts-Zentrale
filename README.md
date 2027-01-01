@@ -19,7 +19,7 @@ Lässt sich als App installieren und funktioniert danach auch ohne Internet. Lie
 
 [![Video: KAUZ in gut 5 Minuten – alle wichtigen Funktionen im Überblick](video/kauz-einfuehrung.webp)](video/kauz-einfuehrung.mp4)
 
-„Es war einmal ein leeres Blatt …“ Der alte Kauz erzählt selbst und führt dabei durchs Programm: Startseite, Schule einrichten, Bausteine anlegen, Lösung, Drucken, Klassenarbeit, KI und Präsentation. Alles ist echte Bedienung, auch die KI arbeitet live; nur wo sie länger rechnet, läuft der Film im Zeitraffer. Die Musik ist eigens komponiert, die Stimme erfunden (erzeugt mit Qwen3-TTS).
+„Huhuu! Hier oben, auf dem Ast!“ Der Kauz führt selbst durchs Programm: Startseite, Schule einrichten, Bausteine anlegen, Lösung, Drucken, Klassenarbeit, Vorlagen, KI und Präsentation. Alles ist echte Bedienung, auch die KI arbeitet live; nur wo sie länger rechnet, läuft der Film im Zeitraffer. Die Musik ist eigens komponiert, die Stimme erfunden (erzeugt mit Qwen3-TTS).
 Es läuft auch direkt in KAUZ – auf der Startseite unter „Video“.
 
 ---
@@ -93,6 +93,7 @@ Jede Animation zeigt echte Bedienung in Originalgeschwindigkeit.
 | **Ankreuztabelle** | Merkmale den richtigen Spalten zuordnen, zum Beispiel Zementestrich, Calciumsulfatestrich und Gussasphalt. |
 | **Fehler finden** | Ein Fachtext mit falschen Wörtern – die Schüler unterstreichen und berichtigen sie. |
 | **Reihenfolge** | Schritte nummerieren – KAUZ mischt sie so, dass möglichst keiner an seinem Platz steht. |
+| **Ablaufplan** | Kästchen mit Pfeilen, einige bleiben leer: Die Schüler ergänzen den fehlenden Schritt, auf Wunsch mit Wortspeicher. |
 | **Zuordnung** | Begriffe links und rechts verbinden, auch ungleich viele. |
 | **Begriffe erklären** | Mehrere Begriffe mit Schreiblinien und Musterlösung. |
 | **Rechenweg** | Zeile für Zeile mit Formel als Bruch, Einsetzen und Ergebnis. KAUZ rechnet selbst – mit Einheiten, Dreisatz und einer Formelsammlung mit über 120 Formeln. „Neue Zahlen“ würfelt realistische andere Werte. |
@@ -106,12 +107,15 @@ Jede Animation zeigt echte Bedienung in Originalgeschwindigkeit.
 Bausteine lassen sich verschieben, vergrößern, verbinden und wieder zerlegen. Die Arbeitsaufträge schreibt KAUZ selbst –
 in der **Sie**- oder **Du**-Form, ganz wie du es einstellst.
 
+**Eigene Vorlagen:** Einen gelungenen Merkkasten, eine Rechenaufgabe mit Skizze oder den Aufbau deiner Klassenarbeit legst du einmal ab und fügst sie
+in jedes andere Projekt ein. Als Datei kannst du deine Vorlagen sichern und weitergeben.
+
 ![Ein Text-Baustein in Bearbeitung – die Werkzeuge stehen direkt am Baustein](screenshots/editor.png)
 
 ### Klassenarbeiten
 
 Starte auf der Startseite mit **„Neue Klassenarbeit“** oder schalte unter „Seiten“ die **Benotung** ein.
-Jede Aufgabe bekommt unten links „___ / n P“. Die Punkte schlägt KAUZ vor (je Kreuz, Lücke, Aussage … 1 Punkt), du kannst sie ändern – auch auf halbe Punkte.
+Jede Aufgabe bekommt ein Feld „___ / n P“ – in welcher Ecke, wählst du. Die Punkte schlägt KAUZ vor (je Kreuz, Lücke, Aussage … 1 Punkt), du kannst sie ändern – auch auf halbe Punkte.
 Der **Notenspiegel** rechnet aus, wie viele Punkte für welche Note nötig sind.
 
 **Gruppe B** entsteht auf Knopfdruck und ohne KI: neue Zahlen, andere Lücken, gemischte Antworten und Reihenfolgen, neue Rätselgitter – mit eigenem Lösungsblatt.
@@ -143,7 +147,7 @@ Gleich schwer, aber Abschauen lohnt sich nicht mehr.
 
 - **Quellen:** PDF, Word, PowerPoint, Bilder (mit Texterkennung), Webseiten und YouTube-Videos – einfach in die Seitenleiste ziehen.
 - **Blatt aus Quelle:** Quelle und Ziel wählen – KAUZ schlägt eine Aufteilung vor, und die KI füllt alle Bausteine, ohne dass sich Aufgaben wiederholen.
-- **Die KI füllt fast jeden Baustein** – Texte, Lückentexte, Ankreuzfragen, Richtig/Falsch, Reihenfolgen, Ankreuztabellen, Fehlertexte, Rätsel, Zuordnungen, Rechenwege, Diagramme – **nur aus deinen Quellen**. Ein kurzer Wunsch genügt, etwa „nur Begriffe zur Bewehrung“.
+- **Die KI füllt fast jeden Baustein** – Texte, Lückentexte, Ankreuzfragen, Richtig/Falsch, Reihenfolgen, Ablaufpläne, Ankreuztabellen, Fehlertexte, Rätsel, Zuordnungen, Rechenwege, Diagramme – **nur aus deinen Quellen**. Ein kurzer Wunsch genügt, etwa „nur Begriffe zur Bewehrung“.
 - **Die KI läuft auf deinem Rechner.** Deine Unterlagen gehen nicht ins Internet. Sie wird einmal heruntergeladen: die **große KI** (genauer, etwa 4,2 GB) oder auf schwächeren Rechnern die **kleine KI** (schneller, etwa 2,6 GB). KAUZ wählt selbst die passende.
 - **Nachbessern statt neu füllen:** „leichter“, „schwerer“, „kürzer“ oder „andere Frage“ am fertigen Baustein.
 - **Schnell, Ausgewogen oder Sorgfältig:** Du bestimmst, wie viel Zeit sich die KI nimmt. „Sorgfältig“ prüft jede Aufgabe noch einmal an der Quelle. Zuschaltbar ist auch eine Online-Rechtschreibprüfung.
