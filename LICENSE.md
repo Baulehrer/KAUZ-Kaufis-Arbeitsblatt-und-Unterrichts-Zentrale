@@ -36,7 +36,7 @@ Für diese Teile in `KAUZ.html` gelten deren eigene Lizenzen, nicht die CC-Lizen
 
 | Teil | Urheber | Lizenz |
 |---|---|---|
-| Alpine.js 3.14.1 | Caleb Porzio und Mitwirkende | MIT |
+| Alpine.js 3.14.9 | Caleb Porzio und Mitwirkende | MIT |
 | QR Code Generator for JavaScript | Kazuhiko Arase | MIT |
 | Schrift „KAUZ Formel“ (Teilmengen von Noto Sans und Noto Sans Math) | The Noto Project Authors | SIL Open Font License 1.1 |
 | Schrift „Carlito“ (Teilmenge Latein) | Łukasz Dziedzic | SIL Open Font License 1.1 |
@@ -44,6 +44,9 @@ Für diese Teile in `KAUZ.html` gelten deren eigene Lizenzen, nicht die CC-Lizen
 Bei Bedarf lädt KAUZ weitere Programmteile aus dem Internet. Sie sind nicht in der Datei enthalten:
 pdf.js (Apache 2.0), Tesseract.js (Apache 2.0), wllama (MIT), das Sprachmodell Gemma 4 von Google
 (Lizenz siehe Modellseite bei Hugging Face) und die Schriften von Bunny Fonts (jeweils SIL OFL 1.1 oder Apache 2.0).
+
+Die Erzählerstimme im Einführungsvideo ist erfunden und gehört keiner echten Person. Sie wurde mit Qwen3-TTS
+(Alibaba Cloud, Apache 2.0) erzeugt. Musik und Geräusche im Video sind eigens dafür berechnet.
 
 ## Haftung
 

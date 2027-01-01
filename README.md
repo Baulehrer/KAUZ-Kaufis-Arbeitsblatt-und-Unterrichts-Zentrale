@@ -15,11 +15,11 @@ Lässt sich als App installieren und funktioniert danach auch ohne Internet. Lie
 
 ---
 
-## KAUZ in 3½ Minuten
+## KAUZ in gut 5 Minuten
 
-[![Video: KAUZ in 3½ Minuten – alle wichtigen Funktionen im Überblick](video/kauz-einfuehrung.webp)](video/kauz-einfuehrung.mp4)
+[![Video: KAUZ in gut 5 Minuten – alle wichtigen Funktionen im Überblick](video/kauz-einfuehrung.webp)](video/kauz-einfuehrung.mp4)
 
-Das Video zeigt echte Bedienung: Startseite, Schule einrichten, Bausteine anlegen, Lösung, Drucken, Klassenarbeit, KI und Präsentation – mit Untertiteln und eigens komponierter Musik.
+„Es war einmal ein leeres Blatt …“ Der alte Kauz erzählt selbst und führt dabei durchs Programm: Startseite, Schule einrichten, Bausteine anlegen, Lösung, Drucken, Klassenarbeit, KI und Präsentation. Alles ist echte Bedienung, auch die KI arbeitet live; nur wo sie länger rechnet, läuft der Film im Zeitraffer. Die Musik ist eigens komponiert, die Stimme erfunden (erzeugt mit Qwen3-TTS).
 Es läuft auch direkt in KAUZ – auf der Startseite unter „Video“.
 
 ---
@@ -71,6 +71,8 @@ Jede Animation zeigt echte Bedienung in Originalgeschwindigkeit.
 | <img src="screenshots/anim-suchsel.webp" alt="Wörter eintippen – KAUZ versteckt sie im Buchstabengitter" /> | <img src="screenshots/anim-zuordnung.webp" alt="Begriffspaare eintippen – KAUZ mischt die rechte Seite" /> |
 | **QR-Code** | **Farbe und Stil** |
 | <img src="screenshots/anim-qr.webp" alt="Link eingeben – QR-Code mit Titel" /> | <img src="screenshots/anim-layout.webp" alt="Hauptfarbe und Stil von Kopf- und Fußzeile wechseln" /> |
+| **Rechenweg mit Skizze** | **Gruppe B** |
+| <img src="screenshots/anim-skizze.webp" alt="Formel wählen, Skizze dazu, neue Zahlen würfeln – die Maße in der Skizze ändern sich mit" /> | <img src="screenshots/anim-gruppe.webp" alt="Ein Schalter macht aus der Klassenarbeit eine zweite Fassung mit anderen Zahlen und Lücken" /> |
 | **Lösung auf Knopfdruck** | |
 | <img src="screenshots/anim-loesung.webp" alt="Ein Klick auf Lösung zeigt alle Lösungen in Rot" /> | |
 
@@ -88,10 +90,13 @@ Jede Animation zeigt echte Bedienung in Originalgeschwindigkeit.
 | **Bild zum Beschriften** | Foto oder Zeichnung einfügen, zuschneiden, Beschriftungsbalken mit Zeigelinie setzen, Wortspeicher darunter. „Kopierfreundlich“ für den Schwarz-Weiß-Kopierer. |
 | **Multiple Choice** | Eine Frage, mehrere Antworten, genau eine richtig. Auf Wunsch in gemischter Reihenfolge. |
 | **Richtig/Falsch** | Aussagen ankreuzen, auf Wunsch mit Linie zum Berichtigen. |
+| **Ankreuztabelle** | Merkmale den richtigen Spalten zuordnen, zum Beispiel Zementestrich, Calciumsulfatestrich und Gussasphalt. |
+| **Fehler finden** | Ein Fachtext mit falschen Wörtern – die Schüler unterstreichen und berichtigen sie. |
 | **Reihenfolge** | Schritte nummerieren – KAUZ mischt sie so, dass möglichst keiner an seinem Platz steht. |
 | **Zuordnung** | Begriffe links und rechts verbinden, auch ungleich viele. |
 | **Begriffe erklären** | Mehrere Begriffe mit Schreiblinien und Musterlösung. |
-| **Rechenweg** | Zeile für Zeile mit Formel als Bruch, Einsetzen und Ergebnis. KAUZ rechnet selbst – mit Einheiten, Dreisatz und einer Formelsammlung mit über 120 Formeln. „Neue Zahlen“ macht Gruppe A und B. |
+| **Rechenweg** | Zeile für Zeile mit Formel als Bruch, Einsetzen und Ergebnis. KAUZ rechnet selbst – mit Einheiten, Dreisatz und einer Formelsammlung mit über 120 Formeln. „Neue Zahlen“ würfelt realistische andere Werte. |
+| **Skizze mit Maßen** | Flächen, Körper, Bauteile und Kräfte mit Maßlinien. Mit einem Rechenweg verbunden, stimmen die Maße immer mit der Aufgabe überein. |
 | **Diagramm** | Achsen mit Gitter; Linien und Punkte vorgeben oder von den Schülern einzeichnen lassen. |
 | **Kreuzworträtsel** und **Suchsel** | Wörter eintippen – KAUZ baut das Gitter passend zur Feldgröße. |
 | **QR-Code** | Ein Link mit Titel – für Videos, Webseiten, Lernplattformen. |
@@ -101,13 +106,16 @@ Jede Animation zeigt echte Bedienung in Originalgeschwindigkeit.
 Bausteine lassen sich verschieben, vergrößern, verbinden und wieder zerlegen. Die Arbeitsaufträge schreibt KAUZ selbst –
 in der **Sie**- oder **Du**-Form, ganz wie du es einstellst.
 
-![Ein Text-Baustein in Bearbeitung – oben erscheinen die Textwerkzeuge](screenshots/editor.png)
+![Ein Text-Baustein in Bearbeitung – die Werkzeuge stehen direkt am Baustein](screenshots/editor.png)
 
 ### Klassenarbeiten
 
 Starte auf der Startseite mit **„Neue Klassenarbeit“** oder schalte unter „Seiten“ die **Benotung** ein.
 Jede Aufgabe bekommt unten links „___ / n P“. Die Punkte schlägt KAUZ vor (je Kreuz, Lücke, Aussage … 1 Punkt), du kannst sie ändern – auch auf halbe Punkte.
 Der **Notenspiegel** rechnet aus, wie viele Punkte für welche Note nötig sind.
+
+**Gruppe B** entsteht auf Knopfdruck und ohne KI: neue Zahlen, andere Lücken, gemischte Antworten und Reihenfolgen, neue Rätselgitter – mit eigenem Lösungsblatt.
+Gleich schwer, aber Abschauen lohnt sich nicht mehr.
 
 <p>
   <img src="screenshots/loesung.png" width="49%" alt="Klassenarbeit mit Lösung: Kreuze, Berichtigungen und Rechenweg in Rot" />
@@ -119,6 +127,7 @@ Der **Notenspiegel** rechnet aus, wie viele Punkte für welche Note nötig sind.
 - **Lösung:** Ein Klick zeigt alle Lösungen in Rot – Lücken, Kreuze, Beschriftungen, Rätsel, Musterlösungen.
 - **Drucken:** Arbeitsblatt, Lösung oder **beides auf einmal** – auf Papier oder als PDF. Passt ein Text nicht in sein Feld, sagt KAUZ vorher Bescheid.
 - **Präsentieren am Beamer:** KAUZ fährt weich durch das Blatt und deckt die Lösungen Schritt für Schritt auf – mit Pfeiltasten oder Presenter. Die Präsentation merkt sich, wo du aufgehört hast.
+- **Frühere Stände:** KAUZ hebt die letzten Fassungen jedes Projekts im Browser auf. Was du aus Versehen gelöscht hast, holst du unter „Datei“ zurück.
 - **Eine Datei für alles:** Dein Projekt speicherst du als `Titel.kauz.html` – mit allen Bildern und Quellen. Per Doppelklick startet sie in jedem Browser als Präsentation; in KAUZ geöffnet, bearbeitest du weiter. Öffnet eine Kollegin deine Datei, erscheint sie im Design ihrer Schule.
 
 ![Bild beschriften: Balken setzen, Zeigelinien ziehen](screenshots/bild-beschriften.png)
@@ -133,12 +142,17 @@ Der **Notenspiegel** rechnet aus, wie viele Punkte für welche Note nötig sind.
 ### Mit KI
 
 - **Quellen:** PDF, Word, PowerPoint, Bilder (mit Texterkennung), Webseiten und YouTube-Videos – einfach in die Seitenleiste ziehen.
-- **Die KI füllt fast jeden Baustein** – Texte, Lückentexte, Ankreuzfragen, Richtig/Falsch, Reihenfolgen, Rätsel, Zuordnungen, Rechenwege, Diagramme – **nur aus deinen Quellen**. Ein kurzer Wunsch genügt, etwa „nur Begriffe zur Bewehrung“.
+- **Blatt aus Quelle:** Quelle und Ziel wählen – KAUZ schlägt eine Aufteilung vor, und die KI füllt alle Bausteine, ohne dass sich Aufgaben wiederholen.
+- **Die KI füllt fast jeden Baustein** – Texte, Lückentexte, Ankreuzfragen, Richtig/Falsch, Reihenfolgen, Ankreuztabellen, Fehlertexte, Rätsel, Zuordnungen, Rechenwege, Diagramme – **nur aus deinen Quellen**. Ein kurzer Wunsch genügt, etwa „nur Begriffe zur Bewehrung“.
 - **Die KI läuft auf deinem Rechner.** Deine Unterlagen gehen nicht ins Internet. Sie wird einmal heruntergeladen: die **große KI** (genauer, etwa 4,2 GB) oder auf schwächeren Rechnern die **kleine KI** (schneller, etwa 2,6 GB). KAUZ wählt selbst die passende.
-- **Zuschaltbar:** „Genau prüfen“ (die KI liest ihr Ergebnis noch einmal gegen), „Gründlich nachdenken“ und eine Online-Rechtschreibprüfung.
+- **Nachbessern statt neu füllen:** „leichter“, „schwerer“, „kürzer“ oder „andere Frage“ am fertigen Baustein.
+- **Schnell, Ausgewogen oder Sorgfältig:** Du bestimmst, wie viel Zeit sich die KI nimmt. „Sorgfältig“ prüft jede Aufgabe noch einmal an der Quelle. Zuschaltbar ist auch eine Online-Rechtschreibprüfung.
 - **Ohne KI geht alles genauso:** Mit „Von Hand“ ist sie aus.
 
-![KI-Karte am Baustein: Quelle wählen, Wunsch eingeben, mit KI füllen](screenshots/ki.png)
+<p>
+  <img src="screenshots/blatt-aus-quelle.png" width="49%" alt="Blatt aus Quelle: Quelle und Ziel wählen, rechts die vorgeschlagene Aufteilung" />
+  <img src="screenshots/ki.png" width="49%" alt="KI-Karte am Baustein: Quelle wählen, Wunsch eingeben, mit KI füllen" />
+</p>
 
 ---
 
@@ -149,7 +163,7 @@ Einen aktuellen Browser – am besten **Chrome** oder **Edge**. Ohne KI läuft K
 Für die KI braucht es eine Grafikeinheit, die der Browser nutzen darf (WebGPU), am besten 16 GB Arbeitsspeicher und gut 4 GB freien Platz.
 Ein farbiger Punkt am Schalter „Mit KI“ zeigt, wie schnell sie auf deinem Rechner ist:
 
-- 🟢 **schnell** – etwa 5–15 Sekunden je Baustein.
+- 🟢 **schnell** – meist 5–15 Sekunden je Baustein. Für Ankreuzfragen und Richtig/Falsch denkt die KI erst nach, das dauert 30–50 Sekunden.
 - 🟡 **langsam** – keine nutzbare Grafikeinheit; die Web-Version rechnet dann mit dem Prozessor (etwa 20–60 Sekunden je Baustein).
 - 🔴 **nicht möglich** – du füllst die Bausteine von Hand aus, alles andere funktioniert ganz normal. Ein Klick auf „Mit KI“ zeigt, woran es liegt und wie du es änderst.
 
