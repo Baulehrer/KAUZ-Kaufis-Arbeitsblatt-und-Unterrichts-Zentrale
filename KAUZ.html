@@ -3481,8 +3481,9 @@ kbd {
 .bq-angaben fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .bq-angaben legend { padding: 0; }
 .bq-ziele { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bq-ziele .set-karte:last-child:nth-child(even) { grid-column: 1 / -1; } /* fünf Ziele: das letzte über die ganze Breite (das template-Element zählt mit) */
 .bq-quellen { display: flex; flex-direction: column; gap: 4px; max-height: 172px; overflow: auto; }
-.bq-quelle { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 4px 10px; border: 1.5px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; }
+.bq-quelle { flex: none; display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 4px 10px; border: 1.5px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; }
 .bq-quelle:hover { border-color: var(--color-text-muted); }
 .bq-quelle:has(input:checked) { border-color: var(--color-primary); background: var(--color-primary-softer); }
 .bq-quelle:has(input:focus-visible) { box-shadow: var(--ring-focus); }
@@ -3532,6 +3533,60 @@ kbd {
 .ki-lauf:has(~ .pj-toast:not([style*="none"])) { bottom: 94px; }
 @media (max-width: 600px) { .ki-lauf { bottom: 100px; } .ki-lauf-balken { width: 56px; } }
 @media print { .ki-lauf { display: none !important; } }
+/* ============================================================
+   KAUZ – Seitensuche: gefundene Seiten in der Bausteinkarte und bei „Blatt aus Quelle“, Kapitel des Skripts, Fenster „Seiten wählen“
+   ============================================================ */
+.qs-liest ul, .sk-seiten ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.qs-liest li, .sk-seiten li { display: flex; gap: 6px; min-width: 0; font-size: 12px; line-height: 1.4; }
+.qs-liest li b, .sk-seiten li b { flex: none; max-width: 62%; color: var(--color-text-strong); font-weight: 650; }
+.qs-liest li span, .sk-seiten li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted); }
+.qs-knopf { align-self: flex-start; padding: 2px 0; border: 0; background: none; color: var(--color-primary); font: inherit; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; }
+.qs-knopf:hover { text-decoration: underline; }
+.qs-knopf:focus-visible { outline: none; box-shadow: var(--ring-focus); border-radius: 4px; }
+.qs-knopf:disabled { opacity: 0.5; cursor: default; }
+.bq-angaben .qs-liest { display: flex; flex-direction: column; gap: 4px; margin-top: -6px; }
+.bq-angaben .qs-liest .label { margin: 0; }
+
+.sk-kapitel { display: flex; flex-direction: column; gap: 10px; }
+.sk-kapitel .bq-kopf { margin-bottom: 2px; }
+.sk-liste { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.sk-zeile { display: grid; grid-template-columns: 20px minmax(0, 1fr) 32px; align-items: center; gap: 2px 6px; }
+.sk-nr { font-weight: 700; font-size: var(--fs-sm); color: var(--color-text-muted); text-align: right; }
+.sk-zeile .input { min-height: 38px; }
+.sk-zeile.is-leer .input { border-color: #b54708; }
+.sk-weg { width: 32px; height: 32px; }
+.sk-seiten { grid-column: 2 / 4; display: flex; flex-direction: column; padding-left: 2px; min-width: 0; }
+.sk-zeile.is-leer .sk-seiten > span { color: #b54708; font-size: 12px; }
+:root[data-theme$="dark"] .sk-zeile.is-leer .sk-seiten > span { color: #fdb022; }
+.sk-neu { align-self: flex-start; margin-left: 24px; }
+.sk-dazu { display: grid; gap: 8px; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--color-hairline); }
+
+.sw-fenster { z-index: 120; }
+.sw-blatt { width: min(640px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; gap: 14px; }
+.sw-blatt .sheet-head, .sw-blatt .sheet-actions { margin: 0; }
+.sw-blatt .sheet-head { align-items: center; }
+.sw-blatt .sheet-title { margin: 0; }
+.sw-such { display: block; }
+.sw-liste { flex: 1; min-height: 180px; margin: 0; padding: 0; list-style: none; overflow: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.sw-liste li + li { border-top: 1px solid var(--color-hairline); }
+.sw-zeile { display: flex; gap: 11px; padding: 10px 12px; cursor: pointer; }
+.sw-zeile:hover { background: var(--color-surface-alt); }
+.sw-zeile:has(input:checked) { background: var(--color-primary-softer); }
+.sw-zeile:has(input:focus-visible) { box-shadow: inset 0 0 0 2px var(--color-primary); }
+.sw-zeile input { flex: none; width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--color-primary); }
+.sw-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sw-kopf { font-size: var(--fs-sm); color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sw-kopf b { color: var(--color-text-strong); }
+.sw-auszug { font-size: 12.5px; line-height: 1.45; color: var(--color-text); overflow-wrap: anywhere; }
+.sw-auszug mark { background: color-mix(in srgb, #facc15 42%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+.sw-leer { padding: 22px 14px; text-align: center; font-size: var(--fs-sm); color: var(--color-text-muted); }
+.sw-dazu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sw-dazu .label { flex: none; margin: 0; }
+.sw-dazu select { flex: 1 1 160px; min-width: 0; }
+.sw-dazu input { flex: 1 1 130px; min-width: 0; }
+.sw-dazu .btn { flex: none; }
+.sw-fehler { flex-basis: 100%; font-size: var(--fs-sm); color: #b54708; }
+.sw-aktionen { align-items: center; }
 /* ============================================================
    KAUZ – Gruppe B (src/gruppen.js): Umschalter in der Leiste, Kennzeichen auf dem Blatt, Druckmenü
    ============================================================ */
@@ -4108,7 +4163,7 @@ kbd {
                       <span class="bs-quelle-icon" :class="'is-' + e.typ"><svg class="icon-sm"><use :href="quelleIcon(e)" /></svg></span>
                       <span class="bs-quelle-text">
                         <span class="bs-quelle-titel" x-text="e.titel || e.url"></span>
-                        <span class="bs-quelle-status" :class="{ 'is-fehlt': quelleFehlt(e), 'is-laedt': e.status === 'laedt', 'is-lang': quelleLang(e) }" x-text="quelleStatus(e)" :title="quelleLang(e) ? 'Zu lang, um es ganz zu lesen – anklicken und nur die nötigen Seiten wählen' : ''"></span>
+                        <span class="bs-quelle-status" :class="{ 'is-fehlt': quelleFehlt(e), 'is-laedt': e.status === 'laedt' }" x-text="quelleStatus(e)" :title="quelleLang(e) ? 'Zu lang, um alles zu lesen. KAUZ sucht zu jedem Thema die passenden Seiten heraus; am Baustein kannst du sie austauschen.' : ''"></span>
                       </span>
                     </button>
                   </li>
@@ -4754,7 +4809,7 @@ kbd {
                           @pointerdown.stop @click.stop="karteAuf(s, b)" title="Quelle, Wunsch an die KI, neu füllen">
                           <button type="button" class="ab-qchip ab-pruefen" x-show="b.kiPruefen && !kiJobVon(b.id) && !istLeer(b)" x-cloak @pointerdown.stop @click.stop="delete b.kiPruefen; delete b.kiZweifel"
                             :class="b.kiZweifel?.length && 'hat-zweifel'"
-                            :title="(b.kiZweifel?.length ? 'Bitte diese Punkte prüfen\n• ' + b.kiZweifel.join('\n• ') + '\n\n' : b.kiGeprueft ? 'Von der KI gefüllt und genau nachgeprüft – bitte trotzdem auf Fachfehler prüfen.\n' : 'Von der KI gefüllt – bitte auf Fachfehler prüfen.\n') + 'Klick: als geprüft abhaken. Verschwindet auch, sobald du den Baustein bearbeitest. Nicht im Ausdruck.'"><svg aria-hidden="true"><use href="#i-wand" /></svg> <span>Bitte prüfen</span><span x-show="b.kiZweifel?.length" x-text="' · ' + (b.kiZweifel?.length || 0) + ' Zweifel'"></span> <span class="ab-pruefen-ok">✓</span></button>
+                            :title="(b.kiZweifel?.length ? 'Bitte diese Punkte prüfen\n• ' + b.kiZweifel.join('\n• ') + '\n\n' : b.kiGeprueft ? 'Von der KI gefüllt und genau nachgeprüft – bitte trotzdem auf Fachfehler prüfen.\n' : 'Von der KI gefüllt – bitte auf Fachfehler prüfen.\n') + (b.kiGelesen ? 'Aus: ' + b.kiGelesen + '\n' : '') + 'Klick: als geprüft abhaken. Verschwindet auch, sobald du den Baustein bearbeitest. Nicht im Ausdruck.'"><svg aria-hidden="true"><use href="#i-wand" /></svg> <span>Bitte prüfen</span><span x-show="b.kiZweifel?.length" x-text="' · ' + (b.kiZweifel?.length || 0) + ' Zweifel'"></span> <span class="ab-pruefen-ok">✓</span></button>
                           <span class="ab-qchip is-ki" x-show="kiAn && kiTyp(b) && !istLeer(b) && !kiJobVon(b.id)"><svg aria-hidden="true"><use href="#i-wand" /></svg><span>KI</span></span>
                           <template x-for="q in blockQuellen(b)" :key="q.id">
                             <span class="ab-qchip" :title="'Quelle: ' + (q.titel || q.url)"><svg aria-hidden="true"><use :href="quelleIcon(q)" /></svg><span x-text="q.titel || q.url"></span></span>
@@ -4862,6 +4917,16 @@ kbd {
                           </div>
                         </div>
                       </div>
+                      <!-- Lange Quelle: diese Seiten liest die KI (src/suche.js) -->
+                      <template x-if="!kiGrund(kb, true) && kiSeitenWahl(kb)">
+                        <div class="bs-karte-zeile qs-liest">
+                          <span class="bs-karte-label">Welche Seiten?</span>
+                          <p class="bs-karte-info" x-show="kiSeitenWahl(kb)?.wartet">KAUZ blättert durch die Quellen …</p>
+                          <ul x-show="!kiSeitenWahl(kb)?.wartet"><template x-for="z in qsZeilen(kiSeitenWahl(kb)?.wahl)" :key="z.id"><li><b x-text="z.seiten"></b> <span x-text="z.titel" :title="z.titel"></span></li></template></ul>
+                          <p class="bs-karte-info" x-show="!kiSeitenWahl(kb)?.fest && !qsThemaVon(kb).length">Ohne Thema liest die KI von vorn. Trage auf der Seite ein Unterthema ein oder wähle die Seiten selbst.</p>
+                          <button type="button" class="qs-knopf" :disabled="!!kiSeitenWahl(kb)?.wartet" @click="swBaustein(kb)">Andere Seiten wählen</button>
+                        </div>
+                      </template>
                       <label class="bs-karte-zeile">
                         <span class="bs-karte-label">Wunsch an die KI <span class="bs-karte-opt">optional</span></span>
                         <textarea rows="2" x-model="kb.kiWunsch" :placeholder="kb.typ === 'text' ? 'z. B. nur auf Expositionsklassen eingehen' : kb.typ === 'mc' ? 'z. B. Rechenaufgabe zur Druckfestigkeit' : kb.typ === 'rf' ? 'z. B. schwierig, mit Zahlenwerten' : kb.typ === 'reihe' || kb.typ === 'ablauf' ? 'z. B. Ablauf beim Betonieren' : kb.typ === 'erklaeren' ? 'z. B. Begriffe zur Hydratation' : kb.typ === 'kreuztab' ? 'z. B. Beton, Holz und Stahl vergleichen' : kb.typ === 'fehler' ? 'z. B. Text zur Nachbehandlung von Beton' : kb.typ === 'rechnung' ? 'z. B. Rohdichte eines Betonwürfels, Kantenlänge in cm' : kb.typ === 'diagramm' ? 'z. B. Sieblinie der Siebanalyse' : 'z. B. nur Begriffe zur Bewehrung'"
@@ -4891,7 +4956,6 @@ kbd {
                       </template>
                       <p class="bs-karte-grund" x-show="kiGrund(kb, true)" x-text="kiGrund(kb, true)"></p>
                       <p class="bs-karte-info" x-show="karteHinweis(kb)" x-text="karteHinweis(kb)"></p>
-                      <p class="bs-karte-info is-lang" x-show="!kiGrund(kb, true) && kiZuLang(kb)" x-text="kiZuLang(kb)"></p>
                       <div class="bs-karte-knoepfe">
                         <button type="button" class="tb-magic" :class="{ 'is-aus': !!kiGrund(kb, true) }" :aria-disabled="!!kiGrund(kb, true)" @click="kiGrund(kb, true) ? (plus = true) : karteFuellen(kb)">
                           <svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg> <span x-text="karteKnopf(kb)"></span></button>
@@ -5460,7 +5524,7 @@ kbd {
 
       <!-- Blatt aus Quelle (src/blatt.js): links Quelle, Ziel, Thema – rechts die vorgeschlagene Aufteilung -->
       <template x-if="bq">
-        <div class="modal" role="dialog" aria-modal="true" aria-label="Blatt aus Quelle" @click.self="bq = null" @keydown.escape.window="bq = null">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="Blatt aus Quelle" @click.self="bq = null" @keydown.escape.window="if (!sw) bq = null">
           <form class="sheet bq-fenster" @submit.prevent="bqFuellen()">
             <div class="sheet-head">
               <h2 class="sheet-title">Blatt aus Quelle</h2>
@@ -5482,10 +5546,50 @@ kbd {
                     <template x-for="z in bqZiele" :key="z.id"><button type="button" role="radio" class="set-karte" :aria-checked="bq.ziel === z.id" @click="bqSetzen({ ziel: z.id })"><b x-text="z.label"></b><span x-text="z.text"></span></button></template>
                   </div>
                 </div>
-                <label><span class="label">Thema der Seite</span><input class="input" type="text" x-model="bq.thema" maxlength="80" placeholder="z. B. Nachbehandlung von Beton" /></label>
-                <label><span class="label">Schwerpunkt <span class="muted small">(optional)</span></span><input class="input" type="text" x-model="bq.wunsch" maxlength="200" placeholder="z. B. Betonieren im Sommer" /></label>
+                <label><span class="label" x-text="bq.ziel === 'skript' ? 'Thema des Skripts' : 'Thema der Seite'"></span><input class="input" type="text" x-model="bq.thema" @input="bqThemaNeu()" maxlength="80" :placeholder="bq.ziel === 'skript' ? 'z. B. Mauerwerk' : 'z. B. Nachbehandlung von Beton'" /></label>
+                <!-- Lange Quelle: diese Seiten liest die KI -->
+                <template x-if="bqLang && (bq.fest || bq.thema.trim())">
+                  <div class="qs-liest">
+                    <span class="label">Welche Seiten?</span>
+                    <ul><template x-for="z in qsZeilen(bqWahl)" :key="z.id"><li><b x-text="z.seiten"></b> <span x-text="z.titel" :title="z.titel"></span></li></template></ul>
+                    <button type="button" class="qs-knopf" @click="bqSeitenWaehlen()">Andere Seiten wählen</button>
+                  </div>
+                </template>
+                <label x-show="bq.ziel !== 'skript'"><span class="label">Schwerpunkt <span class="muted small">(optional)</span></span><input class="input" type="text" x-model="bq.wunsch" @input="bqThemaNeu()" maxlength="200" placeholder="z. B. Betonieren im Sommer" /></label>
               </div>
-              <div class="bq-aufteilung">
+              <!-- Skript: Kapitel mit den gefundenen Seiten -->
+              <template x-if="bq.ziel === 'skript'">
+                <div class="bq-aufteilung sk-kapitel">
+                  <div class="bq-kopf">
+                    <span class="label">Je Kapitel</span>
+                    <div class="segmented" role="radiogroup" aria-label="Je Kapitel">
+                      <template x-for="n in [1, 2]" :key="n"><button type="button" role="radio" :aria-checked="bq?.seiten === n" :aria-pressed="bq?.seiten === n" @click="bqSetzen({ seiten: n })" x-text="n === 1 ? 'Infotext' : 'mit Aufgaben'" :title="n === 1 ? 'Eine Seite: Infotext und Merke' : 'Zwei Seiten: Infotext und Merke, dazu Aufgaben zu diesem Text'"></button></template>
+                    </div>
+                  </div>
+                  <ol class="sk-liste">
+                    <template x-for="(k, i) in bq?.kapitel || []" :key="k.id">
+                      <li class="sk-zeile" :class="{ 'is-leer': k.leer && !k.fest }">
+                        <span class="sk-nr" aria-hidden="true" x-text="i + 1"></span>
+                        <input class="input" type="text" :id="'sk-' + k.id" x-model="k.t" maxlength="80" :aria-label="'Kapitel ' + (i + 1)" :placeholder="['z. B. Mauerverbände', 'z. B. Mauermörtel', 'z. B. Maßordnung'][i] || 'Kapitel'" @input="skTippen(k)" @paste="skEinfuegen($event, k)" @keydown.enter.prevent="skNeu()" />
+                        <button type="button" class="icon-btn sk-weg" @click="skWeg(k)" :aria-label="'Kapitel ' + (i + 1) + ' entfernen'"><svg class="icon-sm" aria-hidden="true"><use href="#i-x" /></svg></button>
+                        <template x-if="k.t.trim()">
+                          <div class="sk-seiten">
+                            <span x-show="k.leer && !k.fest">Dazu steht nichts in den Quellen</span>
+                            <ul x-show="!k.leer || k.fest"><template x-for="z in qsZeilen(k.wahl)" :key="z.id"><li><b x-text="z.seiten"></b> <span x-text="z.titel" :title="z.titel"></span></li></template></ul>
+                            <button type="button" class="qs-knopf" x-show="qsBereit(skQuellen())" @click="skSeitenWaehlen(k)" x-text="k.leer && !k.fest ? 'Seiten selbst wählen' : 'Andere Seiten wählen'"></button>
+                          </div>
+                        </template>
+                      </li>
+                    </template>
+                  </ol>
+                  <button type="button" class="btn btn-sm btn-ghost sk-neu" x-show="(bq?.kapitel.length || 0) < 24" @click="skNeu()"><svg class="icon-sm" aria-hidden="true"><use href="#i-plus" /></svg> Kapitel</button>
+                  <div class="sk-dazu">
+                    <button type="button" class="toggle" role="switch" :aria-checked="!!bq?.inhalt" @click="bq.inhalt = !bq.inhalt"><span class="toggle-track"></span><span class="toggle-text">Inhaltsverzeichnis vorn</span></button>
+                    <button type="button" class="toggle" role="switch" :aria-checked="!!bq?.nachweis" @click="bq.nachweis = !bq.nachweis"><span class="toggle-track"></span><span class="toggle-text">Quellen mit Seitenzahlen hinten</span></button>
+                  </div>
+                </div>
+              </template>
+              <div class="bq-aufteilung" x-show="bq.ziel !== 'skript'">
                 <div class="bq-kopf">
                   <span class="label">Aufteilung</span>
                   <div class="segmented" role="radiogroup" aria-label="Umfang">
@@ -5520,7 +5624,7 @@ kbd {
             <div class="sheet-actions bq-aktionen">
               <p class="bq-hinweis" role="status" x-text="bqGrund() || bqHinweis()"></p>
               <button type="button" class="btn btn-ghost" @click="bq = null">Abbrechen</button>
-              <button type="submit" class="btn btn-primary" :disabled="!!bqGrund()"><svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg> <span x-text="bqAnzahl() === 1 ? '1 Baustein füllen' : bqAnzahl() + ' Bausteine füllen'"></span></button>
+              <button type="submit" class="btn btn-primary" :disabled="!!bqGrund()"><svg class="icon-sm" aria-hidden="true"><use href="#i-wand" /></svg> <span x-text="bq?.ziel === 'skript' ? 'Skript schreiben' : bqAnzahl() === 1 ? '1 Baustein füllen' : bqAnzahl() + ' Bausteine füllen'"></span></button>
             </div>
           </form>
         </div>
@@ -5630,7 +5734,7 @@ kbd {
                 <div class="ql-seiten">
                   <div class="row-between">
                     <span class="label" style="margin: 0">Seiten für KI und Blatt</span>
-                    <span class="small" :class="qlUmfang(qd) > kiQuelleMax ? 'ql-zulang' : 'muted'" x-text="qlUmfangText(qd)"></span>
+                    <span class="small muted" x-text="qlUmfangText(qd)"></span>
                   </div>
                   <input class="input" x-model="qd.auswahl" placeholder="alle – oder z. B. 3–5, 8" aria-label="Seiten für die KI" />
                   <div class="ql-seiten-raster" role="group" aria-label="Seiten an- und abwählen">
@@ -6139,6 +6243,37 @@ kbd {
               <input type="file" class="sr-only" tabindex="-1" aria-hidden="true" x-ref="voDatei" accept=".zip" @change="voLaden($event.target.files[0]); $event.target.value = ''" />
             </div>
           </div>
+        </div>
+      </template>
+      <!-- Seiten wählen: Was liest die KI aus langen Quellen? (src/suche.js) -->
+      <template x-if="sw">
+        <div class="modal sw-fenster" role="dialog" aria-modal="true" aria-label="Seiten wählen" @click.self="sw = null" @pointerdown.stop @keydown.escape.window.stop="sw = null">
+          <form class="sheet sw-blatt" @submit.prevent="swUebernehmen()">
+            <div class="sheet-head">
+              <h2 class="sheet-title">Welche Seiten liest die KI?</h2>
+              <button type="button" class="icon-btn" aria-label="Schließen" @click="sw = null"><svg class="icon"><use href="#i-x" /></svg></button>
+            </div>
+            <label class="sw-such"><span class="label">Suchen nach</span><input class="input" type="search" x-model="sw.such" @input="swSuchenBald()" @keydown.enter.prevent="swSuchen()" placeholder="z. B. Läuferverband" x-init="$nextTick(() => $el.focus({ preventScroll: true }))" /></label>
+            <ul class="sw-liste" :aria-busy="!!sw?.laedt">
+              <template x-for="z in sw?.treffer || []" :key="z.k">
+                <li><label class="sw-zeile"><input type="checkbox" :checked="swAn(z)" @change="swUmschalten(z)" /><span class="sw-text"><span class="sw-kopf"><b x-text="z.seite"></b> <span x-text="z.titel"></span></span><span class="sw-auszug" x-html="z.auszug"></span></span></label></li>
+              </template>
+              <li class="sw-leer" x-show="sw?.laedt">KAUZ blättert durch die Quellen …</li>
+              <li class="sw-leer" x-show="!sw?.laedt && !sw?.treffer.length">Dazu steht nichts in den Quellen. Versuche ein anderes Wort.</li>
+            </ul>
+            <div class="sw-dazu">
+              <span class="label">Seite dazunehmen</span>
+              <select class="input" x-model="sw.dazuQ" aria-label="Quelle" x-show="swQuellen().length > 1"><template x-for="q in swQuellen()" :key="q.id"><option :value="q.id" x-text="q.titel || q.url" :selected="sw?.dazuQ === q.id"></option></template></select>
+              <input class="input" x-model="sw.dazuNr" :placeholder="swDazuText()" :aria-label="swDazuText()" @keydown.enter.prevent="swDazu()" />
+              <button type="button" class="btn btn-sm" @click="swDazu()" :disabled="!sw?.dazuNr.trim()">Dazu</button>
+              <span class="sw-fehler" role="status" x-show="sw?.fehler" x-text="sw?.fehler"></span>
+            </div>
+            <div class="sheet-actions sw-aktionen">
+              <p class="bq-hinweis" role="status" x-text="swGrund() || swStand()"></p>
+              <button type="button" class="btn btn-ghost" @click="swAutomatisch()" title="KAUZ sucht die Seiten wieder selbst heraus">Automatisch</button>
+              <button type="submit" class="btn btn-primary" :disabled="!!swGrund()">Übernehmen</button>
+            </div>
+          </form>
         </div>
       </template>
       <!-- Skizze: Form wählen, Maße eingeben oder aus einem Rechenweg übernehmen (src/skizze.js) -->
@@ -9031,7 +9166,7 @@ var qrcode = function() {
 }));
     </script>
     <script type="module">
-const KAUZ_VERSION = "3.1.1", KAUZ_STAND = "2027-01-01T20:44:31Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
+const KAUZ_VERSION = "3.2.0", KAUZ_STAND = "2027-01-02T00:11:16Z", KAUZ_WEB = "https://kauz.baulehrer.de/";
 const BS_BRIDGE_SKRIPT = "// ==UserScript==\n// @name         KAUZ-Bridge (YouTube-Transkripte)\n// @namespace    kauz-arbeitsblatt\n// @version      1.0.1\n// @description  Holt f\u00fcr KAUZ Titel und Transkript von YouTube-Videos \u2013 direkt aus deinem Browser, ohne fremde Dienste. Nur lesend.\n// @author       KAUZ \u2013 Kaufis Arbeitsblatt- & Unterrichts-Zentrale\n// @match        file:///*arbeitsblattassistent*\n// @match        file:///*KAUZ*\n// @match        file:///*kauz*\n// @match        http://localhost/*\n// @match        http://127.0.0.1/*\n// @connect      www.youtube.com\n// @connect      youtube.com\n// @grant        GM_xmlhttpRequest\n// @grant        GM.xmlHttpRequest\n// @sandbox      JavaScript\n// @run-at       document-start\n// @noframes\n// ==/UserScript==\n\n/*\n * Protokoll (postMessage im selben Fenster):\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-hallo\" }                 Bridge \u2192 KAUZ  { kauz: \"bridge-da\", version }\n *   KAUZ \u2192 Bridge  { kauz: \"bridge-yt\", id, video }         Bridge \u2192 KAUZ  { kauz: \"bridge-yt-daten\", id, titel, kanal, text, sprache, auto }\n *                                                                          | { kauz: \"bridge-yt-fehler\", id, text }\n * Weg: Video-Seite (Titel, API-Schl\u00fcssel, Untertitelspuren) \u2192 Innertube-Player als Android-App (liefert\n * Untertitel-Links ohne PO-Token) \u2192 Untertitel-XML. F\u00e4llt einer aus, wird der n\u00e4chste versucht.\n */\n(function () {\n  const VERSION = \"1.0.1\";\n  // Ohne @grant (z. B. wenn oben noch \u201e@grant none\u201c aus der Tampermonkey-Vorlage steht) gibt es keine GM-Funktionen\n  const gm = typeof GM_xmlhttpRequest === \"function\" ? GM_xmlhttpRequest : typeof GM !== \"undefined\" && typeof GM.xmlHttpRequest === \"function\" ? GM.xmlHttpRequest : null;\n  const OHNE_RECHTE = \"Tampermonkey gibt der Bridge keine Rechte (GM_xmlhttpRequest fehlt). Meist steht im Skriptkopf noch \u201e@grant none\u201c aus der Vorlage. L\u00f6sung: Bridge in Tampermonkey l\u00f6schen und \u00fcber \u201eBridge installieren\u201c in KAUZ neu installieren\";\n  const holen = (url, o = {}) =>\n    new Promise((ok, nein) => {\n      if (!gm) return nein(new Error(OHNE_RECHTE));\n      gm({\n        url, method: o.method || \"GET\", headers: o.headers, data: o.body, anonymous: !!o.anonym, timeout: 30000,\n        onload: (r) => ok({ status: r.status, text: r.responseText }),\n        onerror: () => nein(new Error(\"YouTube nicht erreichbar \u2013 Internet oder Tampermonkey-Freigabe pr\u00fcfen\")),\n        ontimeout: () => nein(new Error(\"YouTube antwortet nicht (Zeit\u00fcberschreitung)\")),\n      });\n    });\n  const lokal = location.protocol === \"file:\" || location.origin === \"null\";\n  const senden = (m) => window.postMessage(m, lokal ? \"*\" : location.origin);\n\n  // JSON-Array/Objekt ab Position i herausschneiden (Klammern z\u00e4hlen, Strings beachten)\n  function jsonAb(t, i) {\n    let tiefe = 0, inStr = false;\n    for (let k = i; k < t.length; k++) {\n      const c = t[k];\n      if (inStr) { if (c === \"\\\\\") k++; else if (c === '\"') inStr = false; continue; }\n      if (c === '\"') inStr = true;\n      else if (c === \"[\" || c === \"{\") tiefe++;\n      else if ((c === \"]\" || c === \"}\") && --tiefe === 0) return t.slice(i, k + 1);\n    }\n    return null;\n  }\n  const entities = (s) => { const d = new DOMParser().parseFromString(\"<!doctype html><body>\" + s, \"text/html\"); return d.body.textContent || \"\"; };\n  function spurenAus(json) { return json?.captions?.playerCaptionsTracklistRenderer?.captionTracks || []; }\n  function besteSpur(spuren) {\n    const rang = (s) => (s.languageCode?.startsWith(\"de\") ? 0 : s.languageCode?.startsWith(\"en\") ? 2 : 4) + (s.kind === \"asr\" ? 1 : 0);\n    return [...spuren].sort((a, b) => rang(a) - rang(b))[0];\n  }\n  function xmlZuText(xml) {\n    // srv1: <text start dur>\u2026</text>   srv3: <p t d><s>\u2026</s></p>\n    let teile = [...xml.matchAll(/<text\\b[^>]*>([\\s\\S]*?)<\\/text>/g)].map((m) => m[1]);\n    if (!teile.length) teile = [...xml.matchAll(/<p\\b[^>]*>([\\s\\S]*?)<\\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, \"\"));\n    // YouTube kodiert doppelt (&amp;#39;) \u2192 zweimal entschl\u00fcsseln\n    return entities(entities(teile.join(\" \").replace(/<[^>]+>/g, \"\"))).replace(/\\[(Musik|Music|Applaus|Applause)\\]/gi, \" \").replace(/\\s+/g, \" \").trim();\n  }\n\n  async function transkript(video) {\n    const fehler = [];\n    let titel = \"\", kanal = \"\", key = \"\", webSpuren = [];\n    // 1) Video-Seite (mit deinen YouTube-Cookies \u2192 keine Zustimmungsseite)\n    try {\n      const r = await holen(\"https://www.youtube.com/watch?v=\" + video + \"&hl=de\");\n      const t = r.text;\n      key = t.match(/\"INNERTUBE_API_KEY\":\"([^\"]+)\"/)?.[1] || \"\";\n      const i = t.indexOf(\"ytInitialPlayerResponse\");\n      const j = i >= 0 ? t.indexOf(\"{\", i) : -1;\n      const pr = j >= 0 ? JSON.parse(jsonAb(t, j) || \"{}\") : {};\n      titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\";\n      webSpuren = spurenAus(pr);\n      if (pr.playabilityStatus?.status && pr.playabilityStatus.status !== \"OK\" && !titel) fehler.push(\"Video nicht verf\u00fcgbar (\" + (pr.playabilityStatus.reason || pr.playabilityStatus.status) + \")\");\n    } catch (e) { fehler.push(e.message); }\n    // 2) Innertube-Player als Android-App \u2192 Untertitel-Links ohne PO-Token\n    const versuche = [];\n    try {\n      const r = await holen(\"https://www.youtube.com/youtubei/v1/player?prettyPrint=false\" + (key ? \"&key=\" + key : \"\"), {\n        method: \"POST\", anonym: true, headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ context: { client: { clientName: \"ANDROID\", clientVersion: \"20.10.38\", hl: \"de\" } }, videoId: video }),\n      });\n      const pr = JSON.parse(r.text || \"{}\");\n      if (!titel) { titel = pr.videoDetails?.title || \"\"; kanal = pr.videoDetails?.author || \"\"; }\n      const s = besteSpur(spurenAus(pr)); if (s) versuche.push(s);\n    } catch (e) { fehler.push(\"Player: \" + e.message); }\n    const w = besteSpur(webSpuren); if (w) versuche.push(w);\n    const fehlerMit = (text) => Object.assign(new Error(text), { titel, kanal });\n    if (!versuche.length) {\n      if (!webSpuren.length && !fehler.length) throw fehlerMit(\"Zu diesem Video gibt es keine Untertitel \u2013 auch keine automatischen\");\n      throw fehlerMit(fehler.join(\" \u00b7 \") || \"Keine Untertitel gefunden\");\n    }\n    // 3) Untertitel laden\n    for (const spur of versuche) {\n      try {\n        const r = await holen(spur.baseUrl.replace(/&fmt=[^&]*/, \"\"), { anonym: true });\n        const text = xmlZuText(r.text || \"\");\n        if (text) return { titel, kanal, text, sprache: spur.languageCode || \"\", auto: spur.kind === \"asr\" };\n        fehler.push(\"leere Antwort\");\n      } catch (e) { fehler.push(e.message); }\n    }\n    throw fehlerMit(\"YouTube hat das Transkript nicht herausgegeben (\" + fehler.join(\" \u00b7 \") + \")\");\n  }\n\n  window.addEventListener(\"message\", async (e) => {\n    if (e.source !== window) return;\n    const d = e.data;\n    if (d?.kauz === \"bridge-hallo\") senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n    else if (d?.kauz === \"bridge-yt\" && /^[\\w-]{11}$/.test(d.video || \"\")) {\n      if (!gm) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: OHNE_RECHTE }); return; }\n      try { senden({ kauz: \"bridge-yt-daten\", id: d.id, ...(await transkript(d.video)) }); }\n      catch (err) { senden({ kauz: \"bridge-yt-fehler\", id: d.id, text: err.message, titel: err.titel || \"\", kanal: err.kanal || \"\" }); }\n    }\n  });\n  senden({ kauz: \"bridge-da\", version: VERSION, rechte: !!gm });\n})();\n";
 const PZ_PLAYER = "/* ============================================================\n   KAUZ \u2013 ZIP lesen und schreiben (Projektdatei .kauz, Word/PowerPoint-Dateien lesen)\n   Ohne Bibliothek: Packen/Entpacken \u00fcber die eingebauten (De)CompressionStreams (\u201edeflate-raw\u201c).\n   ============================================================ */\nconst ZIP_CRC = (() => {\n  const t = new Uint32Array(256);\n  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }\n  return t;\n})();\nfunction zipCrc(d) { let c = 0xffffffff; for (let i = 0; i < d.length; i++) c = ZIP_CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }\nconst zipStrom = async (daten, strom) => new Uint8Array(await new Response(new Blob([daten]).stream().pipeThrough(strom)).arrayBuffer());\n\n// dateien: [{ name, daten: Uint8Array | String | Blob, packen?: false }] \u2192 Blob\nasync function zipSchreiben(dateien) {\n  const enc = new TextEncoder(), teile = [], zentral = [], d = new Date();\n  const zeit = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);\n  const datum = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();\n  let pos = 0;\n  for (const f of dateien) {\n    const roh = f.daten instanceof Blob ? new Uint8Array(await f.daten.arrayBuffer()) : typeof f.daten === \"string\" ? enc.encode(f.daten) : f.daten;\n    const name = enc.encode(f.name), crc = zipCrc(roh);\n    let methode = 0, inhalt = roh;\n    if (f.packen !== false && roh.length > 128 && typeof CompressionStream === \"function\") {\n      const z = await zipStrom(roh, new CompressionStream(\"deflate-raw\"));\n      if (z.length < roh.length * 0.95) { inhalt = z; methode = 8; }\n    }\n    const k = new DataView(new ArrayBuffer(30));\n    k.setUint32(0, 0x04034b50, true); k.setUint16(4, 20, true); k.setUint16(6, 0x0800, true); k.setUint16(8, methode, true);\n    k.setUint16(10, zeit, true); k.setUint16(12, datum, true); k.setUint32(14, crc, true);\n    k.setUint32(18, inhalt.length, true); k.setUint32(22, roh.length, true); k.setUint16(26, name.length, true);\n    teile.push(k, name, inhalt);\n    const z = new DataView(new ArrayBuffer(46));\n    z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint16(10, methode, true);\n    z.setUint16(12, zeit, true); z.setUint16(14, datum, true); z.setUint32(16, crc, true);\n    z.setUint32(20, inhalt.length, true); z.setUint32(24, roh.length, true); z.setUint16(28, name.length, true); z.setUint32(42, pos, true);\n    zentral.push(z, name);\n    pos += 30 + name.length + inhalt.length;\n  }\n  const groesse = zentral.reduce((n, t) => n + t.byteLength, 0), e = new DataView(new ArrayBuffer(22));\n  e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true);\n  e.setUint32(12, groesse, true); e.setUint32(16, pos, true);\n  return new Blob([...teile, ...zentral, e], { type: \"application/zip\" });\n}\n\n// Blob \u2192 Map(Name \u2192 Uint8Array)\nasync function zipLesen(quelle) {\n  const buf = new Uint8Array(quelle instanceof Blob ? await quelle.arrayBuffer() : quelle);\n  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), dec = new TextDecoder();\n  let e = -1;\n  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }\n  if (e < 0) throw new Error(\"keine ZIP-Datei\");\n  const n = dv.getUint16(e + 10, true), out = new Map();\n  let p = dv.getUint32(e + 16, true);\n  for (let k = 0; k < n; k++) {\n    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error(\"Datei besch\u00e4digt\");\n    const methode = dv.getUint16(p + 10, true), gross = dv.getUint32(p + 20, true), lokal = dv.getUint32(p + 42, true);\n    const nl = dv.getUint16(p + 28, true), name = dec.decode(buf.subarray(p + 46, p + 46 + nl));\n    p += 46 + nl + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);\n    if (name.endsWith(\"/\")) continue;\n    const start = lokal + 30 + dv.getUint16(lokal + 26, true) + dv.getUint16(lokal + 28, true), daten = buf.subarray(start, start + gross);\n    if (methode === 0) out.set(name, daten);\n    else if (methode === 8) out.set(name, await zipStrom(daten, new DecompressionStream(\"deflate-raw\")));\n  }\n  return out;\n}\n/* ============================================================\n   KAUZ \u2013 Projektdatei \u201eTitel.kauz.html\u201c bauen und lesen (l\u00e4uft in KAUZ und in der Pr\u00e4sentation selbst)\n   Die Datei ist zugleich Pr\u00e4sentation, Druckvorlage (Sch\u00fcler- und Lehrerfassung) und Backup:\n     <style id=\"kauz-css\">                         Stile der Seiten + Pr\u00e4sentation\n     <template id=\"kauz-blatt\">                    fertig gesetzte Seiten (.ab-seiten), L\u00f6sung aus\n     <script type=\"application/json\" id=\"kauz-schritte\">  Etappen je Baustein\n     <script type=\"application/json\" id=\"kauz-info\">      Titel, Version, Stand\n     <script type=\"text/plain\" id=\"kauz-zip\">      Base64 der Projekt-ZIP (projekt.json, Quellen, Bilder) \u2013 das Backup\n     <script id=\"kauz-player\">                     Pr\u00e4sentation (zip.js + pz-datei.js + pz-player.js)\n   ============================================================ */\nconst PZ_FORMAT = \"kauz-datei\", PZ_ZU = \"<\" + \"/script>\"; // nie w\u00f6rtlich: der Code steht selbst in einem <script>\nfunction pzB64(u8) {\n  let s = \"\";\n  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));\n  return btoa(s);\n}\nfunction pzVonB64(s) {\n  const bin = atob(String(s || \"\").replace(/\\s+/g, \"\")), u8 = new Uint8Array(bin.length);\n  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);\n  return u8;\n}\nconst pzHtmlEsc = (t) => String(t ?? \"\").replace(/[&<>\"]/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\" })[c]);\n// JSON/Code in <script>: schlie\u00dfendes script-Tag und HTML-Kommentar-Anfang d\u00fcrfen darin nicht vorkommen\nconst pzJson = (x) => JSON.stringify(x).replace(/</g, \"\\\\u003c\");\nconst pzSkript = (t) => String(t).replace(/<\\/(script)/gi, \"<\\\\/$1\").replace(/<!-{2}/g, \"<\\\\!-\" + \"-\");\n\nfunction pzDateiBauen({ titel, css, blatt, schritte, info, zipB64, player }) {\n  return \"<!DOCTYPE html>\\n<html lang=\\\"de\\\" data-theme=\\\"fbs\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n\"\n    + \"<meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\">\\n\"\n    + `<meta name=\"generator\" content=\"KAUZ ${pzHtmlEsc(info?.version || \"\")}\">\\n`\n    + `<title>${pzHtmlEsc(titel || \"KAUZ\")}</title>\\n`\n    + `<style id=\"kauz-css\">\\n${String(css).replace(/<\\/(style)/gi, \"<\\\\/$1\")}\\n</style>\\n</head>\\n`\n    + `<body class=\"pz\">\\n<noscript>Diese KAUZ-Datei braucht JavaScript. Zum Bearbeiten in KAUZ \u00f6ffnen: https://kauz.baulehrer.de/</noscript>\\n`\n    + `<template id=\"kauz-blatt\">${blatt}</template>\\n`\n    + `<script type=\"application/json\" id=\"kauz-schritte\">${pzJson(schritte)}${PZ_ZU}\\n`\n    + `<script type=\"application/json\" id=\"kauz-info\">${pzJson({ format: PZ_FORMAT, ...info })}${PZ_ZU}\\n`\n    + `<script type=\"text/plain\" id=\"kauz-zip\">${zipB64}${PZ_ZU}\\n`\n    + `<script id=\"kauz-player\">\\n${pzSkript(player)}\\n${PZ_ZU}\\n</body>\\n</html>\\n`;\n}\n\n// Text einer .kauz.html \u2192 { info, zip (Uint8Array) }; null, wenn es keine KAUZ-Datei ist\nfunction pzDateiLesen(text) {\n  const info = String(text).match(/<script type=\"application\\/json\" id=\"kauz-info\">([\\s\\S]*?)<\\/script>/);\n  const zip = String(text).match(/<script type=\"text\\/plain\" id=\"kauz-zip\">([A-Za-z0-9+/=\\s]*)<\\/script>/);\n  if (!info || !zip) return null;\n  let i = null; try { i = JSON.parse(info[1]); } catch { return null; }\n  if (i?.format !== PZ_FORMAT) return null;\n  return { info: i, zip: pzVonB64(zip[1]) };\n}\n/* ============================================================\n   KAUZ \u2013 Pr\u00e4sentation (l\u00e4uft in der Datei \u201eTitel.kauz.html\u201c; Datei-Aufbau: pz-datei.js)\n   \u00dcbersicht aller Seiten \u2192 weicher Zoom (van Wijk/Nuij) an den ersten Baustein \u2192 jede Etappe einzeln aufdecken \u2192\n   weich hinaus und zum n\u00e4chsten Baustein. Referentenansicht im zweiten Fenster (postMessage), Korrekturen im\n   Bearbeiten-Modus (in projekt.json der eingebetteten ZIP; hat KAUZ die Pr\u00e4sentation ge\u00f6ffnet, gehen sie sofort zur\u00fcck).\n   Zwei Modi: \u201eAlles\u201c (jede Seite, dann jeder Baustein) und \u201eAufgaben\u201c (nur Bausteine mit L\u00f6sung).\n   Die Stelle, an der man aufgeh\u00f6rt hat, merkt sich die Datei unter \u201ekauz.pz.<Titel>\u201c im localStorage \u2013 im Blob-Fenster\n   aus KAUZ (dort gesperrt) \u00fcbernimmt KAUZ das Merken (pz-pos). Keine IndexedDB.\n   ============================================================ */\n(() => {\n  \"use strict\";\n  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];\n  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };\n  const esc = (t) => String(t ?? \"\").replace(/[&<>\"]/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\" })[c]);\n  const TPL = $(\"#kauz-blatt\"), DATEN = JSON.parse($(\"#kauz-schritte\").textContent), INFO = JSON.parse($(\"#kauz-info\").textContent);\n  const BL = DATEN.bloecke || []; // Bausteine mit L\u00f6sung und ihre Etappen (aus KAUZ)\n  const IST_REF = location.hash === \"#referent\";\n  // L: alle Bausteine in Lesereihenfolge (wird aus dem Blatt gelesen, Aufgaben sind die Eintr\u00e4ge aus BL); N = L.length\n  let L = [], N = 0, SEITEN = 0;\n  // B: aktueller Baustein in L (-1 Start, N Ende); R: aufgedeckte Etappen je Baustein; ueb: Kamera auf \u00dcbersicht;\n  // p: ganze Seite p zeigen (vor dem Baustein B), sonst -1\n  const S = { B: -1, R: [], ueb: true, p: -1 };\n  let modus = \"alles\", dunkel = \"\"; // dunkel: \"\" | \"schwarz\" | \"weiss\"\n  let refUrl = \"\", bearbeiten = false, geaendert = false, gespeichert = true, kauz = null, refFenster = null, handle = null;\n  const geaenderteBloecke = new Set();\n  const gesamtEtappen = BL.reduce((n, b) => n + b.schritte.length, 0);\n\n  /* ---------------- B\u00fchne: Seiten + Kamera ---------------- */\n  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);\n  // Zoom-Pfad nach van Wijk & Nuij (\u201eSmooth and efficient zooming and panning\u201c), v = { x, y, w } (Mitte, sichtbare Breite)\n  function zoomPfad(a, b) {\n    const rho = 1.4, dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy, d1 = Math.sqrt(d2);\n    if (d1 < 1e-6 * Math.max(a.w, 1)) {\n      const S = Math.abs(Math.log(b.w / a.w)) / rho, k = Math.sign(Math.log(b.w / a.w));\n      return { S, f: (s) => ({ x: a.x + dx * (S ? s / S : 1), y: a.y + dy * (S ? s / S : 1), w: a.w * Math.exp(k * rho * s) }) };\n    }\n    const b0 = (b.w * b.w - a.w * a.w + rho ** 4 * d2) / (2 * a.w * rho * rho * d1), b1 = (b.w * b.w - a.w * a.w - rho ** 4 * d2) / (2 * b.w * rho * rho * d1);\n    const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), S = (r1 - r0) / rho;\n    return { S, f: (s) => { const u = (a.w / (rho * rho)) * (Math.cosh(r0) * Math.tanh(rho * s + r0) - Math.sinh(r0)); return { x: a.x + (u * dx) / d1, y: a.y + (u * dy) / d1, w: (a.w * Math.cosh(r0)) / Math.cosh(rho * s + r0) }; } };\n  }\n  class Buehne {\n    constructor(huelle, loesung = false) {\n      this.h = huelle; this.welt = el(\"div\", \"pz-welt\"); this.welt.append(document.importNode(TPL.content, true)); huelle.append(this.welt);\n      this.seiten = $(\".ab-seiten\", this.welt); this.loesung = loesung;\n      const n = $$(\".ab-page-wrap\", this.seiten).length;\n      this.welt.style.setProperty(\"--pz-sp\", String(n <= 4 ? n : Math.ceil(n / 2)));\n      if (loesung) this.seiten.classList.add(\"mit-loesung\");\n      this.kam = null; this.tok = 0; this.ziel = null;\n      new ResizeObserver(() => { if (this.ziel) this.setze(this.passend(this.ziel)); }).observe(huelle);\n    }\n    get W() { return this.h.clientWidth || 1; }\n    get H() { return this.h.clientHeight || 1; }\n    block(id) { return $(`[data-block=\"${id}\"]`, this.seiten); }\n    rechteck(e) {\n      const r = e.getBoundingClientRect(), w = this.welt.getBoundingClientRect(), s = this.kam?.s || 1;\n      return { x: (r.left - w.left) / s, y: (r.top - w.top) / s, w: r.width / s, h: r.height / s };\n    }\n    gesamt() { const r = this.rechteck(this.seiten); const m = Math.max(r.w, r.h) * 0.03; return { x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m }; }\n    seite(id) { const b = this.block(id); return b ? this.rechteck(b.closest(\".ab-page-wrap\") || b) : this.gesamt(); }\n    seiteNr(p) { const w = $$(\".ab-page-wrap\", this.seiten)[p]; return w ? this.rechteck(w) : this.gesamt(); }\n    // frei zoomen: Faktor f um den Bildschirmpunkt (cx, cy); der Punkt darunter landet bei (nx, ny)\n    zoomUm(f, cx, cy, nx = cx, ny = cy) {\n      const k = this.kam; if (!k) return;\n      this.tok++; this.ziel = null;\n      const r = this.h.getBoundingClientRect(), wx = k.x + (cx - r.left - this.W / 2) / k.s, wy = k.y + (cy - r.top - this.H / 2) / k.s;\n      const w = Math.max(40, Math.min(k.w * f, this.gesamt().w * 3)), s = this.W / w;\n      this.setze({ x: wx - (nx - r.left - this.W / 2) / s, y: wy - (ny - r.top - this.H / 2) / s, w });\n    }\n    // Ziel f\u00fcr Baustein i bei Etappe k: der Baustein (nicht zu klein); ist er hoch, ein Fenster um die Etappe\n    zielBaustein(i, k) {\n      const b = L[i], be = b && this.block(b.id); if (!be) return this.gesamt();\n      const p = this.seite(b.id), r = this.rechteck(be), m = Math.min(p.w, p.h) * 0.025;\n      let x = r.x - m, y = r.y - m, w = r.w + 2 * m, h = r.h + 2 * m;\n      const mw = p.w * 0.5, mh = p.h * 0.3, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));\n      if (w < mw) { x = clamp(x - (mw - w) / 2, p.x, p.x + p.w - mw); w = mw; }\n      if (h < mh) { y = clamp(y - (mh - h) / 2, p.y, p.y + p.h - mh); h = mh; }\n      const hFen = w * (this.H / this.W) * 1.05;\n      // Hohe Aufgabe: ein Fenster um die aktuelle Etappe \u2013 aber nur, wenn die Schrift beim ganzen Baustein zu klein w\u00e4re\n      // (Grundschrift \u2248 3,7 mm; unter \u2248 20 px am Bildschirm). Sonst schnitte ein breites Fenster auch kleine Aufgaben oben ab.\n      // Bausteine ohne Etappen (Text, Bild, QR) immer ganz zeigen\n      const sGanz = Math.min((this.W * 0.93) / w, (this.H * 0.93) / h), schrift = (p.w / 210) * 3.7 * sGanz;\n      if (b.schritte.length && r.h + 2 * m > hFen * 1.25 && schrift < 20) {\n        const e = b.schritte.length ? $(`[data-pz~=\"${b.id}:${Math.max(0, Math.min(k, b.schritte.length - 1))}\"]`, this.seiten) : null;\n        const er = e ? this.rechteck(e) : { y: y, h: 0 };\n        y = clamp(er.y + er.h / 2 - hFen / 2, y, y + h - hFen); h = hFen;\n      }\n      return { x, y, w, h };\n    }\n    passend(r, rand = 0.035) {\n      const s = Math.min((this.W * (1 - 2 * rand)) / r.w, (this.H * (1 - 2 * rand)) / r.h);\n      return { x: r.x + r.w / 2, y: r.y + r.h / 2, w: this.W / s };\n    }\n    setze(v) {\n      const s = this.W / v.w;\n      this.welt.style.transform = `translate(${this.W / 2 - v.x * s}px, ${this.H / 2 - v.y * s}px) scale(${s})`;\n      this.kam = { ...v, s };\n    }\n    async fahre(ziele, sofort = false) {\n      const tok = ++this.tok;\n      this.ziel = ziele.at(-1);\n      if (!this.kam || sofort) { this.setze(this.passend(this.ziel)); return; }\n      this.welt.style.willChange = \"transform\";\n      for (const z of ziele) {\n        const a = this.kam, b = this.passend(z), p = zoomPfad(a, b);\n        if (!(p.S > 0.004) && Math.hypot(a.x - b.x, a.y - b.y) < a.w * 0.002) { this.setze(b); continue; }\n        const dauer = Math.max(450, Math.min(1500, (p.S || 0.5) * 480)), t0 = performance.now();\n        await new Promise((fertig) => {\n          const schritt = (jetzt) => {\n            if (tok !== this.tok) return fertig();\n            const t = Math.min(1, (jetzt - t0) / dauer);\n            this.setze(t < 1 ? p.f(ease(t) * p.S) : b);\n            if (t < 1) requestAnimationFrame(schritt); else fertig();\n          };\n          requestAnimationFrame(schritt);\n        });\n        if (tok !== this.tok) return;\n      }\n      this.welt.style.willChange = \"\"; // danach neu rastern \u2192 scharfe Schrift\n    }\n    // Aufdeck-Zustand \u00fcbernehmen; neu = Elemente kurz aufleuchten lassen. Eine Marke darf auch in einem anderen Baustein sitzen (Skizze zum Rechenweg)\n    aufdecken(R, neu = true) {\n      const stand = new Map(L.map((b, i) => [b.id, b.schritte.length ? R[i] : 0]));\n      for (const e of $$(\"[data-pz]\", this.seiten)) {\n        const auf = e.dataset.pz.split(\" \").some((t) => { const [id, k] = t.split(\":\"); return +k < (stand.get(id) || 0); });\n        if (auf === e.classList.contains(\"pz-auf\")) continue;\n        e.classList.toggle(\"pz-auf\", auf);\n        if (auf && neu) { e.classList.add(\"pz-neu\"); setTimeout(() => e.classList.remove(\"pz-neu\"), 1600); }\n      }\n    }\n  }\n\n  /* ---------------- Alle Bausteine aus dem Blatt ---------------- */\n  const TYP_NAME = { text: \"Text\", bild: \"Bild\", qr: \"QR-Code\", inhalt: \"Inhaltsverzeichnis\", noten: \"Notenspiegel\", mc: \"Multiple Choice\", rf: \"Richtig/Falsch\",\n    reihe: \"Reihenfolge\", ablauf: \"Ablaufplan\", erklaeren: \"Begriffe erkl\u00e4ren\", kreuztab: \"Ankreuztabelle\", fehler: \"Fehler finden\", rechnung: \"Rechenweg\", skizze: \"Skizze\", diagramm: \"Diagramm\", zuordnung: \"Zuordnung\", kreuzwort: \"Kreuzwortr\u00e4tsel\", suchsel: \"Suchsel\" };\n  function titelVon(e) {\n    const typ = ([...e.classList].find((c) => c.startsWith(\"typ-\")) || \"\").slice(4), name = TYP_NAME[typ] || \"Baustein\";\n    const t1 = (x) => (x?.textContent || \"\").replace(/\\s+/g, \" \").trim();\n    const kopf = t1($(\".ab-kasten-kopf > span\", e)), qr = typ === \"qr\" ? t1($(\".ab-qr-titel\", e)) : \"\", ueb = t1($(\"h2, h3\", e));\n    const t = kopf || (qr ? name + \" \u00b7 \" + qr : \"\") || ueb || (typ === \"text\" ? t1($(\".ab-text\", e)) : \"\") || name;\n    return t.length > 60 ? t.slice(0, 58) + \"\u2026\" : t;\n  }\n  // Lesereihenfolge: Seite f\u00fcr Seite, oben \u2192 unten, links \u2192 rechts (wie die Aufgaben in KAUZ)\n  function alleBausteine(seiten) {\n    const out = [], wraps = $$(\".ab-page-wrap\", seiten);\n    wraps.forEach((w, p) => {\n      const wr = w.getBoundingClientRect(), tol = wr.height / 80 || 3;\n      $$(\"[data-block]\", w).filter((e) => !e.parentElement.closest(\"[data-block]\")).map((e) => ({ e, r: e.getBoundingClientRect() }))\n        .sort((a, b) => (Math.abs(a.r.top - b.r.top) > tol ? a.r.top - b.r.top : a.r.left - b.r.left))\n        .forEach(({ e }) => {\n          const id = e.dataset.block, t = BL.find((b) => b.id === id);\n          out.push(t ? Object.assign(t, { seite: p }) : { id, seite: p, typ: \"\", titel: titelVon(e), schritte: [] });\n        });\n    });\n    for (const b of BL) if (!out.includes(b)) out.push(b); // sollte nicht vorkommen\n    SEITEN = wraps.length;\n    return out;\n  }\n  const imModus = (i) => modus === \"alles\" || L[i].schritte.length > 0;\n  const naechster = (i) => { for (let j = i + 1; j < N; j++) if (imModus(j)) return j; return N; };\n  const voriger = (i) => { for (let j = i - 1; j >= 0; j--) if (imModus(j)) return j; return -1; };\n  const imBlock = () => S.B >= 0 && S.B < N && !S.ueb && S.p < 0;\n\n  /* ---------------- Ablauf ---------------- */\n  const kopie = (s) => ({ B: s.B, R: [...s.R], ueb: s.ueb, p: s.p });\n  let bewegt = false; // schon gebl\u00e4ttert? Dann keine gemerkte Stelle mehr \u00fcbernehmen\n  function aktion(a, arg) {\n    if (IST_REF) { senden(window.opener, { kauz: \"pz-aktion\", a, arg }); return; }\n    bewegt = true;\n    // Bild schwarz/wei\u00df: jede Taste und jeder Klick holt erst das Bild zur\u00fcck (und bl\u00e4ttert nicht unsichtbar weiter)\n    if (dunkel && a !== \"schwarz\" && a !== \"weiss\") { dunkel = \"\"; zeigen(kopie(S)); senden(refFenster, stand()); return; }\n    const alt = kopie(S);\n    const start = () => { S.B = -1; S.ueb = true; S.p = -1; };\n    const zuBlock = (i) => { if (i < 0) return start(); S.B = i; S.ueb = false; S.p = -1; };\n    // vorw\u00e4rts zu j: im Modus \u201eAlles\u201c zeigt eine neue Seite sich zuerst ganz\n    const vor = (j) => {\n      if (j >= N) { S.B = N; S.ueb = true; S.p = -1; return; }\n      const neueSeite = modus === \"alles\" && (S.B < 0 || S.B >= N || L[S.B].seite !== L[j].seite);\n      S.B = j; S.ueb = false; S.p = neueSeite ? L[j].seite : -1;\n    };\n    if (a === \"weiter\" || a === \"alles\") {\n      if (S.ueb && S.B >= 0 && S.B < N) S.ueb = false;\n      else if (S.p >= 0) { S.p = -1; if (S.B >= N) S.ueb = true; }\n      else if (S.B >= N) return;\n      else if (S.B < 0) { if (naechster(-1) < N) vor(naechster(-1)); }\n      else if (imModus(S.B) && S.R[S.B] < L[S.B].schritte.length) S.R[S.B] = a === \"alles\" ? L[S.B].schritte.length : S.R[S.B] + 1;\n      else vor(naechster(S.B));\n    } else if (a === \"zurueck\") {\n      if (S.B < 0) return;\n      if (S.B >= N) zuBlock(voriger(N));\n      else if (S.ueb) S.ueb = false;\n      else if (S.p >= 0) zuBlock(voriger(S.B));\n      else if (imModus(S.B) && S.R[S.B] > 0) S.R[S.B]--;\n      else if (modus === \"alles\" && (voriger(S.B) < 0 || L[voriger(S.B)].seite !== L[S.B].seite)) S.p = L[S.B].seite; // erst wieder die ganze Seite\n      else zuBlock(voriger(S.B));\n    } else if (a === \"sprung\") zuBlock(arg);\n    else if (a === \"seite\") {\n      const j = L.findIndex((b, i) => b.seite >= arg && imModus(i));\n      S.B = j < 0 ? N : j; S.ueb = false; S.p = arg;\n    }\n    else if (a === \"uebersicht\") { if (S.B >= 0 && S.B < N) S.ueb = !S.ueb; else if (S.p >= 0) { S.p = -1; S.ueb = true; } }\n    else if (a === \"anfang\") { start(); S.R.fill(0); }\n    else if (a === \"ende\") { S.B = N; S.ueb = true; S.p = -1; L.forEach((b, i) => (S.R[i] = b.schritte.length)); }\n    else if (a === \"schwarz\" || a === \"weiss\") dunkel = dunkel === a ? \"\" : a;\n    else if (a === \"modus\") {\n      modus = arg === \"alles\" || arg === \"aufgaben\" ? arg : modus === \"alles\" ? \"aufgaben\" : \"alles\";\n      if (modus === \"aufgaben\" && S.p >= 0) S.p = -1;\n      modusAnzeigen();\n      melde(modus === \"alles\" ? \"<b>Alles</b>: jede Seite, dann jeder Baustein der Reihe nach.\" : \"<b>Nur Aufgaben</b>: von Aufgabe zu Aufgabe, L\u00f6sung Schritt f\u00fcr Schritt.\");\n    }\n    zeigen(alt);\n    senden(refFenster, stand());\n    merken();\n  }\n  const stand = () => ({ kauz: \"pz-stand\", S, dunkel, modus });\n  // Kamera aus dem Zustand: \u00dcbersicht, ganze Seite oder Baustein (bei hohen Bausteinen der Ausschnitt um die letzte Etappe)\n  function kameraZiel(bu, s) {\n    if (s.ueb) return bu.gesamt();\n    if (s.p >= 0) return bu.seiteNr(s.p);\n    if (s.B < 0 || s.B >= N) return bu.gesamt();\n    return bu.zielBaustein(s.B, Math.max(0, s.R[s.B] - 1));\n  }\n  function fahrt(bu, alt, s, sofort) {\n    const ziel = kameraZiel(bu, s);\n    // Baustein gewechselt: erst weich hinaus (Seite bzw. alle Seiten), dann hinein\n    if (alt && !alt.ueb && !s.ueb && alt.p < 0 && s.p < 0 && alt.B !== s.B && alt.B >= 0 && alt.B < N && s.B >= 0 && s.B < N) {\n      const via = L[alt.B].seite === L[s.B].seite ? bu.seite(L[alt.B].id) : bu.gesamt();\n      return bu.fahre([via, ziel], sofort);\n    }\n    return bu.fahre([ziel], sofort);\n  }\n\n  /* ---------------- Stelle merken ---------------- */\n  const POS_KEY = \"kauz.pz.\" + (INFO.titel || document.title || \"\");\n  function posDaten() {\n    return { v: 1, modus, B: S.B >= N ? \"ende\" : S.B >= 0 ? L[S.B].id : \"\", p: S.p, ueb: S.ueb, zeit: Date.now(),\n      R: Object.fromEntries(L.map((b, i) => [b.id, S.R[i]]).filter((x) => x[1])) };\n  }\n  function merken() {\n    if (IST_REF) return;\n    const d = posDaten();\n    try { localStorage.setItem(POS_KEY, JSON.stringify(d)); return; } catch {}\n    senden(kauz, { kauz: \"pz-pos\", key: POS_KEY, pos: d }); // Blob-Fenster aus KAUZ: KAUZ merkt es sich\n  }\n  function posAnwenden(d) {\n    if (!d || d.v !== 1 || bewegt || !N) return;\n    if (d.modus === \"alles\" || d.modus === \"aufgaben\") modus = d.modus;\n    L.forEach((b, i) => { S.R[i] = Math.max(0, Math.min(b.schritte.length, +d.R?.[b.id] || 0)); });\n    const i = L.findIndex((b) => b.id === d.B);\n    if (d.B === \"ende\") { S.B = N; S.ueb = true; S.p = -1; }\n    else if (i >= 0) { S.B = i; S.ueb = !!d.ueb; S.p = Number.isInteger(d.p) && d.p < SEITEN && d.p >= -1 ? d.p : -1; }\n    modusAnzeigen(); zeigen(null, true); senden(refFenster, stand());\n    if (S.B >= 0 || S.R.some((r) => r)) {\n      const wo = S.B >= N ? \"am Ende\" : S.B >= 0 ? \"Seite \" + ((S.p >= 0 ? S.p : L[S.B].seite) + 1) + (S.p >= 0 ? \"\" : \" \u00b7 \" + esc(L[S.B].titel)) : \"am Anfang\";\n      melde(\"Weiter, wo du aufgeh\u00f6rt hast: <b>\" + wo + \"</b>. <b>Pos1</b> startet von vorn.\", true);\n    }\n  }\n\n  /* ---------------- Oberfl\u00e4che ---------------- */\n  const app = el(\"div\", \"pz-app\" + (IST_REF ? \" is-ref\" : \"\"));\n  document.body.append(app);\n  let haupt, vorschau = null;\n  const leiste = el(\"div\", \"pz-leiste\"), fortschritt = el(\"div\", \"pz-fortschritt\", \"<i></i>\"), meldung = el(\"div\", \"pz-meldung\");\n  const decke = el(\"div\", \"pz-schwarz\"), hinweis = el(\"div\", \"pz-hinweis\"), hilfe = el(\"div\", \"pz-hilfe\");\n  const knopf = (text, titel, fn, cls = \"\") => { const k = el(\"button\", \"pz-k \" + cls, text); k.type = \"button\"; k.title = titel; k.addEventListener(\"click\", (e) => { e.stopPropagation(); k.blur(); fn(e); }); return k; };\n\n  hilfe.innerHTML = `<div class=\"pz-hilfe-karte\"><h2>Tasten</h2><dl>\n    <dt>\u2192 \u00b7 Leertaste \u00b7 Bild \u2193 \u00b7 Enter</dt><dd>weiter (n\u00e4chste Seite, n\u00e4chster Baustein oder Schritt)</dd>\n    <dt>\u2190 \u00b7 Bild \u2191 \u00b7 R\u00fccktaste</dt><dd>zur\u00fcck</dd>\n    <dt>Shift + \u2192</dt><dd>ganzen Baustein aufdecken</dd>\n    <dt>M</dt><dd>Modus: <b>Alles</b> (jede Seite, jeder Baustein) \u00b7 <b>Aufgaben</b> (nur L\u00f6sungen)</dd>\n    <dt>Zahl + Enter</dt><dd>zu Seite \u2026 springen (z. B. 1 2 Enter)</dd>\n    <dt>O \u00b7 Esc</dt><dd>\u00dcbersicht</dd><dt>Pos1 \u00b7 Ende</dt><dd>von vorn \u00b7 alles aufgedeckt</dd>\n    <dt>B \u00b7 . \u00b7 W</dt><dd>Bild schwarz \u00b7 wei\u00df (jede Taste holt es zur\u00fcck)</dd><dt>F</dt><dd>Vollbild</dd>\n    <dt>L</dt><dd>Link bzw. Video des Bausteins \u00f6ffnen</dd>\n    ${IST_REF ? \"\" : \"<dt>R</dt><dd>Referentenansicht (zweites Fenster)</dd><dt>E</dt><dd>L\u00f6sungen bearbeiten</dd><dt>Strg + S</dt><dd>Datei speichern</dd><dt>Strg + P</dt><dd>Sch\u00fclerfassung drucken</dd>\"}\n    <dt>Mausrad \u00b7 + \u2212</dt><dd>frei zoomen</dd><dt>Ziehen</dt><dd>verschieben (am Tablet: zwei Finger zoomen)</dd>\n    <dt>Klick</dt><dd>auf Baustein: dorthin \u00b7 auf QR-Code im Baustein: \u00f6ffnen</dd></dl>\n    <p class=\"pz-klein\">KAUZ ${esc(INFO.version || \"\")} \u00b7 Die Pr\u00e4sentation merkt sich, wo du warst, und macht beim n\u00e4chsten \u00d6ffnen dort weiter.\n    Diese Datei ist auch das Projekt-Backup: in KAUZ \u00fcber \u201e\u00d6ffnen\u201c laden.</p>\n    <button type=\"button\" class=\"pz-k is-primaer\" data-zu>Schlie\u00dfen</button></div>`;\n  hilfe.addEventListener(\"click\", (e) => { if (e.target === hilfe || e.target.closest(\"[data-zu]\")) hilfe.classList.remove(\"is-an\"); });\n\n  if (!IST_REF) {\n    const buehne = el(\"div\", \"pz-buehne\"); app.append(buehne);\n    haupt = new Buehne(buehne);\n    const druck = el(\"div\", \"pz-menue-anker\"), menue = el(\"div\", \"pz-menue\");\n    menue.append(\n      knopf(\"Sch\u00fclerfassung\", \"ohne L\u00f6sungen (auch Strg+P)\", () => drucken(\"schueler\")),\n      knopf(\"Lehrerfassung\", \"mit allen L\u00f6sungen in Rot\", () => drucken(\"lehrer\")),\n      knopf(\"Beide nacheinander\", \"erst ohne, dann mit L\u00f6sung \u2013 im Druckdialog lassen sich die Seiten w\u00e4hlen\", () => drucken(\"beide\")));\n    druck.append(knopf(\"Drucken \u25be\", \"Sch\u00fcler- oder Lehrerfassung drucken\", () => menue.classList.toggle(\"is-an\")), menue);\n    document.addEventListener(\"click\", () => menue.classList.remove(\"is-an\"));\n    leiste.append(\n      knopf(\"\u2039\", \"zur\u00fcck (\u2190)\", () => aktion(\"zurueck\"), \"is-pfeil\"),\n      knopf(\"\u203a\", \"weiter (\u2192)\", () => aktion(\"weiter\"), \"is-pfeil\"),\n      el(\"span\", \"pz-trenner\"),\n      modusSchalter(),\n      knopf(\"\u00dcbersicht\", \"alle Seiten (O)\", () => aktion(\"uebersicht\")),\n      linkKnopf(),\n      knopf(\"Schwarz\", \"Bild schwarz (B) \u2013 jede Taste holt es zur\u00fcck\", () => aktion(\"schwarz\")),\n      knopf(\"Referent\", \"Referentenansicht im zweiten Fenster (R)\", referentOeffnen),\n      knopf(\"Vollbild\", \"Vollbild (F)\", vollbild),\n      ...(\"getScreenDetails\" in window ? [knopf(\"Auf Beamer\", \"Vollbild auf dem zweiten Bildschirm\", aufBeamer)] : []),\n      el(\"span\", \"pz-trenner\"),\n      knopf(\"Bearbeiten\", \"L\u00f6sungen korrigieren (E)\", () => bearbeitenUm(), \"pz-k-edit\"),\n      druck,\n      knopf(\"Speichern\", \"Datei mit Korrekturen speichern (Strg+S)\", () => speichern(), \"pz-k-speichern\"),\n      knopf(\"?\", \"Tasten\", () => hilfe.classList.toggle(\"is-an\"), \"is-rund\"));\n  } else {\n    document.title = \"Referent \u2013 \" + document.title;\n    const kopf = el(\"div\", \"pz-ref-kopf\");\n    kopf.innerHTML = `<b class=\"pz-ref-titel\">${esc(INFO.titel || document.title)}</b><span class=\"pz-ref-etappe\"></span><span class=\"pz-ref-zeit\" title=\"Klick: Zeit zur\u00fccksetzen\"></span><span class=\"pz-ref-uhr\"></span>`;\n    kopf.append(knopf(\"\u2039\", \"zur\u00fcck\", () => aktion(\"zurueck\"), \"is-pfeil\"), knopf(\"\u203a\", \"weiter\", () => aktion(\"weiter\"), \"is-pfeil\"), modusSchalter(),\n      knopf(\"\u00dcbersicht\", \"\u00dcbersicht\", () => aktion(\"uebersicht\")), linkKnopf(), knopf(\"Schwarz\", \"Bild schwarz (B)\", () => aktion(\"schwarz\")), knopf(\"?\", \"Tasten\", () => hilfe.classList.toggle(\"is-an\"), \"is-rund\"));\n    const jetzt = el(\"div\", \"pz-buehne pz-ref-jetzt\"), seite = el(\"div\", \"pz-ref-seite\");\n    seite.innerHTML = `<div class=\"pz-ref-naechst\"><small>Als N\u00e4chstes</small><p></p></div>`;\n    const vb = el(\"div\", \"pz-buehne pz-ref-vorschau\"), liste = el(\"ol\", \"pz-ref-liste\");\n    seite.append(vb, liste);\n    app.append(kopf, jetzt, seite);\n    haupt = new Buehne(jetzt); vorschau = new Buehne(vb, true);\n    let start = Date.now();\n    $(\".pz-ref-zeit\", kopf).addEventListener(\"click\", () => { start = Date.now(); });\n    const uhr = () => {\n      const d = Math.floor((Date.now() - start) / 1000);\n      $(\".pz-ref-zeit\", kopf).textContent = \"\u23f1 \" + Math.floor(d / 60) + \":\" + String(d % 60).padStart(2, \"0\");\n      $(\".pz-ref-uhr\", kopf).textContent = new Date().toLocaleTimeString(\"de\", { hour: \"2-digit\", minute: \"2-digit\" });\n    };\n    uhr(); setInterval(uhr, 1000);\n  }\n  app.append(leiste, fortschritt, decke, hinweis, meldung, hilfe);\n  if (IST_REF) leiste.remove();\n  decke.innerHTML = IST_REF ? \"<span>Beamer ist <b></b> \u2013 Klick oder B holt das Bild zur\u00fcck</span>\" : \"\";\n  decke.addEventListener(\"click\", (e) => { e.stopPropagation(); aktion(dunkel || \"schwarz\"); });\n\n  // Alle Bausteine aus dem gesetzten Blatt (beide Fenster lesen dieselbe Reihenfolge)\n  L = alleBausteine(haupt.seiten); N = L.length; S.R = L.map(() => 0);\n  hinweis.innerHTML = N ? \"Weiter mit <b>\u2192</b>, Leertaste oder Presenter \u00b7 <b>M</b>: nur Aufgaben / alles \u00b7 <b>?</b>: alle Tasten\" : \"Dieses Blatt ist leer.\";\n  // Referent: Liste der Bausteine im aktuellen Modus\n  function refListe() {\n    const liste = $(\".pz-ref-liste\"); if (!liste) return;\n    liste.replaceChildren();\n    L.forEach((b, i) => {\n      if (!imModus(i)) return;\n      const li = el(\"li\", b.schritte.length ? \"is-aufgabe\" : \"\", `<span>${esc(b.titel)}</span><small></small>`);\n      li.dataset.i = i; li.title = \"Seite \" + (b.seite + 1);\n      li.addEventListener(\"click\", () => aktion(\"sprung\", i)); liste.append(li);\n    });\n  }\n  function modusSchalter() {\n    const g = el(\"span\", \"pz-modus\");\n    g.append(knopf(\"Alles\", \"Jede Seite und jeden Baustein der Reihe nach zeigen (M)\", () => aktion(\"modus\", \"alles\"), \"pz-m-alles\"),\n      knopf(\"Aufgaben\", \"Nur Aufgaben \u2013 L\u00f6sung Schritt f\u00fcr Schritt (M)\", () => aktion(\"modus\", \"aufgaben\"), \"pz-m-aufgaben\"));\n    return g;\n  }\n  function modusAnzeigen() {\n    $$(\".pz-m-alles\").forEach((k) => k.classList.toggle(\"is-an\", modus === \"alles\"));\n    $$(\".pz-m-aufgaben\").forEach((k) => k.classList.toggle(\"is-an\", modus === \"aufgaben\"));\n    refListe();\n  }\n  // Link bzw. Video im aktuellen Baustein (QR-Code, Link im Text)\n  function linkKnopf() { return knopf(\"Link \u00f6ffnen \u2197\", \"Link bzw. Video dieses Bausteins in neuem Tab \u00f6ffnen (L)\", linkOeffnen, \"pz-k-link\"); }\n  const aktLink = () => (imBlock() ? $(\"a[href]\", haupt.block(L[S.B].id) || document.createElement(\"i\")) : null);\n  function linkOeffnen() {\n    const a = aktLink();\n    if (!a) { melde(\"In diesem Baustein ist kein Link.\"); return; }\n    window.open(a.href, \"_blank\", \"noopener\");\n  }\n\n  let meldTimer = 0;\n  function melde(text, lang = false) { meldung.innerHTML = text; meldung.classList.add(\"is-an\"); clearTimeout(meldTimer); meldTimer = setTimeout(() => meldung.classList.remove(\"is-an\"), lang ? 6000 : 2600); }\n\n  let linkGezeigt = false;\n  function zeigen(alt, sofort = false) {\n    haupt.aufdecken(S.R, !sofort);\n    fahrt(haupt, alt, S, sofort);\n    decke.classList.toggle(\"is-an\", !!dunkel); decke.classList.toggle(\"is-weiss\", dunkel === \"weiss\");\n    if (IST_REF) { const t = $(\"b\", decke); if (t) t.textContent = dunkel === \"weiss\" ? \"wei\u00df\" : \"schwarz\"; }\n    hinweis.classList.toggle(\"is-an\", S.B < 0 && !IST_REF && !dunkel);\n    // Fortschritt im aktuellen Modus: Etappen der Aufgaben, sonst je Baustein ein Schritt\n    let n = 0, d = 0;\n    L.forEach((b, i) => {\n      if (!imModus(i)) return;\n      if (b.schritte.length) { n += b.schritte.length; d += S.R[i]; }\n      else { n++; if (S.B >= N || i < S.B || (i === S.B && imBlock())) d++; }\n    });\n    $(\"i\", fortschritt).style.width = (n ? (100 * d) / n : 0) + \"%\";\n    $$(\"[data-block]\", haupt.seiten).forEach((b) => b.classList.toggle(\"pz-aktiv\", imBlock() && b.dataset.block === L[S.B].id));\n    const link = aktLink();\n    document.body.classList.toggle(\"pz-hat-link\", !!link);\n    if (link && !linkGezeigt && !IST_REF && !sofort) { linkGezeigt = true; melde(\"Dieser Baustein hat einen Link: <b>Klick auf den QR-Code</b> oder <b>L</b> \u00f6ffnet ihn.\"); }\n    if (IST_REF) refZeigen();\n  }\n  // Referent: was kommt als N\u00e4chstes? Vorschau mit L\u00f6sung, die n\u00e4chste Etappe hervorgehoben\n  function refZeigen() {\n    let text, bi = -1, k = -1;\n    const titel = (i) => \"<b>\" + esc(L[i].titel) + \"</b>\";\n    if (naechster(-1) >= N) text = modus === \"aufgaben\" ? \"Keine Aufgaben mit L\u00f6sung \u2013 Modus \u201eAlles\u201c zeigt alle Bausteine.\" : \"Keine Bausteine\";\n    else if (S.B < 0) { bi = naechster(-1); text = \"Start: \" + (modus === \"alles\" ? \"Seite \" + (L[bi].seite + 1) + \", dann \" : \"\") + titel(bi); }\n    else if (S.ueb && S.B >= N) text = \"Ende \u2013 alles aufgedeckt\";\n    else if (S.ueb) { bi = S.B; text = \"Zur\u00fcck zu \" + (S.p >= 0 ? \"Seite \" + (S.p + 1) : titel(S.B)); }\n    else if (S.p >= 0) { bi = S.B < N ? S.B : -1; text = \"Seite \" + (S.p + 1) + \" \u2013 als N\u00e4chstes: \" + (bi >= 0 ? titel(bi) : \"\u00dcbersicht\"); }\n    else if (S.B >= N) text = \"Ende \u2013 alles aufgedeckt\";\n    else if (imModus(S.B) && S.R[S.B] < L[S.B].schritte.length) {\n      bi = S.B; k = S.R[S.B];\n      text = esc(L[bi].titel) + \" \u2013 Schritt \" + (k + 1) + \" von \" + L[bi].schritte.length + \":<br><b class=\\\"pz-gross\\\">\" + esc(L[bi].schritte[k].t) + \"</b>\";\n    } else {\n      const j = naechster(S.B);\n      if (j < N) { bi = j; text = (modus === \"alles\" && L[j].seite !== L[S.B].seite ? \"N\u00e4chste Seite (\" + (L[j].seite + 1) + \"), dann \" : \"N\u00e4chster Baustein: \") + titel(j); }\n      else text = \"Danach: \u00dcbersicht \u2013 alles aufgedeckt\";\n    }\n    $(\".pz-ref-naechst p\").innerHTML = text;\n    $$(\".pz-naechst\", vorschau.seiten).forEach((e) => e.classList.remove(\"pz-naechst\"));\n    if (bi >= 0) {\n      if (k >= 0) $$(`[data-pz~=\"${L[bi].id}:${k}\"]`, vorschau.seiten).forEach((e) => e.classList.add(\"pz-naechst\"));\n      else vorschau.block(L[bi].id)?.classList.add(\"pz-naechst\");\n      vorschau.fahre([vorschau.zielBaustein(bi, Math.max(0, k))]);\n    } else vorschau.fahre([vorschau.gesamt()]);\n    const fertig = S.R.reduce((n, r) => n + r, 0), imM = L.map((_, i) => i).filter(imModus), pos = imM.indexOf(S.B);\n    const seite = S.p >= 0 ? S.p : S.B >= 0 && S.B < N ? L[S.B].seite : -1;\n    $(\".pz-ref-etappe\").textContent = (seite >= 0 ? \"Seite \" + (seite + 1) + \" / \" + SEITEN + \" \u00b7 \" : \"\") + (pos >= 0 ? \"Baustein \" + (pos + 1) + \" / \" + imM.length + \" \u00b7 \" : \"\") + \"Etappe \" + fertig + \" / \" + gesamtEtappen;\n    $$(\".pz-ref-liste li\").forEach((li) => {\n      const i = +li.dataset.i, n = L[i].schritte.length;\n      li.classList.toggle(\"is-akt\", i === S.B); li.classList.toggle(\"is-fertig\", n ? S.R[i] >= n : i < S.B);\n      $(\"small\", li).textContent = n ? S.R[i] + \"/\" + n : \"S. \" + (L[i].seite + 1);\n    });\n    $(\".pz-ref-liste li.is-akt\")?.scrollIntoView({ block: \"nearest\" });\n  }\n\n  /* ---------------- Fenster: Referent, KAUZ ---------------- */\n  function senden(w, d) { try { if (w && !w.closed) w.postMessage(d, \"*\"); } catch {} }\n  function referentOeffnen() {\n    if (refFenster && !refFenster.closed) { refFenster.focus(); return; }\n    // Von KAUZ ge\u00f6ffnet (blob:): fremde Blob-Adressen darf dieses Fenster nicht \u00f6ffnen \u2192 eigene aus dem aktuellen Stand\n    let url = location.href.split(\"#\")[0];\n    if (location.protocol === \"blob:\") { if (refUrl) URL.revokeObjectURL(refUrl); refUrl = url = URL.createObjectURL(new Blob([dateiText($(\"#kauz-zip\").textContent.trim())], { type: \"text/html\" })); }\n    refFenster = window.open(url + \"#referent\", \"kauz-referent\", \"popup,width=1280,height=800\");\n    if (!refFenster) melde(\"Der Browser hat das Fenster blockiert \u2013 bitte Pop-ups f\u00fcr diese Datei erlauben.\", true);\n    else melde(\"Referentenansicht ge\u00f6ffnet. Dieses Fenster auf den Beamer ziehen und <b>F</b> dr\u00fccken.\", true);\n  }\n  window.addEventListener(\"message\", (e) => {\n    const d = e.data; if (typeof d?.kauz !== \"string\") return;\n    if (IST_REF) {\n      if (e.source !== window.opener) return;\n      if (d.kauz === \"pz-stand\") {\n        const alt = kopie(S); Object.assign(S, { B: d.S.B, R: [...d.S.R], ueb: d.S.ueb, p: d.S.p ?? -1 }); dunkel = d.dunkel || \"\";\n        if (d.modus && d.modus !== modus) { modus = d.modus; modusAnzeigen(); }\n        zeigen(alt);\n      }\n      else if (d.kauz === \"pz-dom\") domErsetzen(d.id, d.html, d.schritte);\n      return;\n    }\n    if (d.kauz === \"pz-ref-hallo\") {\n      refFenster = e.source;\n      for (const id of geaenderteBloecke) senden(refFenster, domNachricht(id));\n      senden(refFenster, stand());\n    } else if (d.kauz === \"pz-aktion\" && e.source === refFenster) aktion(d.a, d.arg);\n    else if (d.kauz === \"pz-kauz\" && e.source === window.opener) {\n      kauz = e.source;\n      if (d.pos && !bewegt) posAnwenden(d.pos); // gemerkte Stelle aus KAUZ (Blob-Fenster d\u00fcrfen selbst nichts speichern)\n      else melde(\"Mit KAUZ verbunden \u2013 Korrekturen gehen direkt zur\u00fcck ins Projekt.\");\n    }\n  });\n  const domNachricht = (id) => ({ kauz: \"pz-dom\", id, html: haupt.block(id)?.innerHTML || \"\", schritte: BL.find((b) => b.id === id)?.schritte });\n  function domErsetzen(id, html, schritte) {\n    for (const bu of [haupt, vorschau]) { const b = bu?.block(id); if (b) b.innerHTML = html; }\n    const bl = BL.find((b) => b.id === id); if (bl && schritte) bl.schritte = schritte;\n    $$(\".pz-auf, .pz-neu, [contenteditable], [data-pz-e]\", vorschau.seiten).forEach((e) => { e.classList.remove(\"pz-auf\", \"pz-neu\"); e.removeAttribute(\"contenteditable\"); });\n    zeigen(kopie(S), true);\n  }\n  function vollbild() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }\n  async function aufBeamer() {\n    try {\n      const sd = await window.getScreenDetails(), anderer = sd.screens.find((x) => x !== sd.currentScreen);\n      if (!anderer) { melde(\"Kein zweiter Bildschirm gefunden.\"); return; }\n      await document.documentElement.requestFullscreen({ screen: anderer });\n    } catch { melde(\"Das ging nicht \u2013 Fenster auf den Beamer ziehen und F dr\u00fccken.\"); }\n  }\n\n  /* ---------------- Tasten, Maus ---------------- */\n  // Seitenzahl tippen (wie in PowerPoint): Ziffern sammeln, Enter oder kurze Pause springt\n  let nrPuffer = \"\", nrTimer = 0;\n  function seiteTippen(z) {\n    nrPuffer = (nrPuffer + z).replace(/^0+/, \"\").slice(-3); if (!nrPuffer) return;\n    melde(\"Seite <b>\" + nrPuffer + \"</b> \u2026 (Enter)\"); clearTimeout(nrTimer); nrTimer = setTimeout(seiteSpringen, 1400);\n  }\n  function seiteSpringen() {\n    clearTimeout(nrTimer); const n = +nrPuffer - 1; nrPuffer = \"\";\n    if (n >= 0 && n < SEITEN) { aktion(\"seite\", n); melde(\"Seite <b>\" + (n + 1) + \"</b> von \" + SEITEN); }\n    else melde(\"Seite \" + (n + 1) + \" gibt es nicht \u2013 das Blatt hat \" + SEITEN + (SEITEN === 1 ? \" Seite.\" : \" Seiten.\"));\n  }\n  const zoomMitte = (f) => { const r = haupt.h.getBoundingClientRect(); haupt.zoomUm(f, r.left + haupt.W / 2, r.top + haupt.H / 2); };\n  document.addEventListener(\"keydown\", (e) => {\n    if (e.target.isContentEditable || /^(input|textarea)$/i.test(e.target.tagName)) return;\n    const k = e.key, strg = e.ctrlKey || e.metaKey;\n    if (strg && k.toLowerCase() === \"s\") { e.preventDefault(); if (!IST_REF) speichern(); return; }\n    if (strg || e.altKey) return;\n    if (/^[0-9]$/.test(k)) { e.preventDefault(); seiteTippen(k); return; }\n    if (k === \"Enter\" && nrPuffer) { e.preventDefault(); seiteSpringen(); return; }\n    let a = null;\n    if ([\"ArrowRight\", \"ArrowDown\", \" \", \"PageDown\", \"Enter\"].includes(k)) a = e.shiftKey && k === \"ArrowRight\" ? \"alles\" : \"weiter\";\n    else if ([\"ArrowLeft\", \"ArrowUp\", \"PageUp\", \"Backspace\"].includes(k)) a = \"zurueck\";\n    else if (k === \"Home\") a = \"anfang\";\n    else if (k === \"End\") a = \"ende\";\n    else if (k === \"o\" || k === \"O\" || (k === \"Escape\" && !hilfe.classList.contains(\"is-an\"))) a = \"uebersicht\";\n    else if (k === \"b\" || k === \"B\" || k === \".\") a = \"schwarz\";\n    else if (k === \"w\" || k === \"W\" || k === \",\") a = \"weiss\";\n    else if (k === \"m\" || k === \"M\") a = \"modus\";\n    else if (k === \"l\" || k === \"L\") { if (dunkel) a = dunkel; else { linkOeffnen(); return; } }\n    else if (k === \"+\" || k === \"=\") { if (!dunkel) { zoomMitte(0.8); return; } a = dunkel; }\n    else if (k === \"-\" || k === \"_\") { if (!dunkel) { zoomMitte(1.25); return; } a = dunkel; }\n    else if (k === \"f\" || k === \"F\") { vollbild(); e.preventDefault(); return; }\n    else if ((k === \"r\" || k === \"R\") && !IST_REF) { referentOeffnen(); return; }\n    else if ((k === \"e\" || k === \"E\") && !IST_REF) { bearbeitenUm(); return; }\n    else if (k === \"?\" || k === \"h\" || k === \"H\") { hilfe.classList.toggle(\"is-an\"); return; }\n    else if (k === \"Escape\") { hilfe.classList.remove(\"is-an\"); return; }\n    if (a) { e.preventDefault(); aktion(a); }\n  });\n  // Leiste nur bei Mausbewegung\n  let leisteTimer = 0;\n  document.addEventListener(\"pointermove\", () => { app.classList.add(\"zeige-leiste\"); clearTimeout(leisteTimer); leisteTimer = setTimeout(() => { if (!leiste.matches(\":hover\")) app.classList.remove(\"zeige-leiste\"); }, 2500); });\n  // Ziehen verschiebt das Bild, zwei Finger zoomen (Tablet); die n\u00e4chste Taste f\u00e4hrt wieder an die richtige Stelle\n  const zeiger = new Map(); let gezogen = false;\n  haupt.h.addEventListener(\"pointerdown\", (e) => {\n    if (bearbeiten || (e.pointerType === \"mouse\" && e.button !== 0)) return;\n    if (!zeiger.size) gezogen = false;\n    zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });\n  });\n  haupt.h.addEventListener(\"pointermove\", (e) => {\n    const z = zeiger.get(e.pointerId); if (!z || !haupt.kam) return;\n    if (!gezogen) {\n      if (zeiger.size < 2 && Math.hypot(e.clientX - z.x0, e.clientY - z.y0) < 6) return;\n      gezogen = true; app.classList.add(\"is-zieht\");\n      try { haupt.h.setPointerCapture(e.pointerId); } catch {}\n    }\n    const andere = [...zeiger].find(([id]) => id !== e.pointerId)?.[1];\n    if (andere) {\n      const d0 = Math.hypot(z.x - andere.x, z.y - andere.y), d1 = Math.hypot(e.clientX - andere.x, e.clientY - andere.y);\n      if (d0 > 4 && d1 > 4) haupt.zoomUm(d0 / d1, (z.x + andere.x) / 2, (z.y + andere.y) / 2, (e.clientX + andere.x) / 2, (e.clientY + andere.y) / 2);\n    } else haupt.zoomUm(1, z.x, z.y, e.clientX, e.clientY);\n    z.x = e.clientX; z.y = e.clientY;\n  });\n  const loslassen = (e) => { zeiger.delete(e.pointerId); if (!zeiger.size) app.classList.remove(\"is-zieht\"); };\n  haupt.h.addEventListener(\"pointerup\", loslassen); haupt.h.addEventListener(\"pointercancel\", loslassen);\n  // Klick: Baustein anspringen; QR-Code/Link im aktuellen Baustein \u00f6ffnen (Strg+Klick immer); auf einer Seite in der \u00dcbersicht: Seite zeigen\n  haupt.h.addEventListener(\"click\", (e) => {\n    if (gezogen) { gezogen = false; e.preventDefault(); return; } // war ein Ziehen, kein Klick\n    if (bearbeiten) { if (e.target.closest(\"a[href]\")) e.preventDefault(); return; }\n    const be = e.target.closest(\"[data-block]\"), i = be ? L.findIndex((b) => b.id === be.dataset.block) : -1;\n    const a = e.target.closest(\"a[href]\");\n    if (a && (e.ctrlKey || e.metaKey || i < 0 || (i === S.B && imBlock()))) return; // \u00f6ffnet sich im neuen Tab\n    if (a) e.preventDefault(); // erst hinzoomen, der n\u00e4chste Klick \u00f6ffnet\n    if (i >= 0 && (i !== S.B || !imBlock())) { aktion(\"sprung\", i); return; }\n    const w = e.target.closest(\".ab-page-wrap\"), p = w ? $$(\".ab-page-wrap\", haupt.seiten).indexOf(w) : -1;\n    if (i < 0 && p >= 0 && (S.ueb || S.B < 0 || S.B >= N)) { aktion(\"seite\", p); return; }\n    if (i >= 0 || S.B < 0) aktion(\"weiter\");\n  });\n  // Mausrad: frei zoomen um den Mauszeiger\n  haupt.h.addEventListener(\"wheel\", (e) => {\n    e.preventDefault(); if (!haupt.kam) return;\n    haupt.zoomUm(Math.exp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0015)), e.clientX, e.clientY);\n  }, { passive: false });\n\n  /* ---------------- Drucken ---------------- */\n  let druckArt = \"schueler\", druckAuf = [], druckKopie = null;\n  function drucken(art) { druckArt = art; window.print(); }\n  window.addEventListener(\"beforeprint\", () => {\n    document.body.classList.add(\"pz-druckt\");\n    druckAuf = $$(\".pz-auf\", haupt.seiten); druckAuf.forEach((e) => e.classList.remove(\"pz-auf\", \"pz-neu\"));\n    haupt.seiten.classList.toggle(\"mit-loesung\", druckArt === \"lehrer\");\n    document.body.classList.toggle(\"pz-beide\", druckArt === \"beide\");\n    if (druckArt === \"beide\") {\n      druckKopie = el(\"div\", \"pz-druck\"); druckKopie.append(haupt.seiten.cloneNode(true));\n      const s = $(\".ab-seiten\", druckKopie); s.classList.add(\"mit-loesung\"); $$(\".pz-auf, [data-pz-e]\", s).forEach((e) => { e.classList.remove(\"pz-auf\"); e.removeAttribute(\"data-pz-e\"); });\n      app.append(druckKopie);\n    }\n  });\n  window.addEventListener(\"afterprint\", () => {\n    druckAuf.forEach((e) => e.classList.add(\"pz-auf\")); druckAuf = [];\n    haupt.seiten.classList.toggle(\"mit-loesung\", bearbeiten);\n    document.body.classList.remove(\"pz-beide\", \"pz-druckt\"); druckKopie?.remove(); druckKopie = null; druckArt = \"schueler\";\n  });\n\n  /* ---------------- Bearbeiten ---------------- */\n  let PJ = null, ZIP = null;\n  async function projekt() {\n    if (!PJ) {\n      ZIP = await zipLesen(pzVonB64($(\"#kauz-zip\").textContent));\n      PJ = JSON.parse(new TextDecoder().decode(ZIP.get(\"projekt.json\")));\n    }\n    return PJ;\n  }\n  const blockDaten = (id) => { for (const s of PJ.dok.seiten) for (const b of s.bloecke) if (b.id === id) return b; return null; };\n  const schrittVon = (e) => { for (const t of (e.dataset.pz || \"\").split(\" \")) { const [id, k] = t.split(\":\"), i = L.findIndex((b) => b.id === id); if (i >= 0) return { i, k: +k, s: L[i].schritte[+k] }; } return null; };\n  function editMarken() {\n    $$(\"[data-pz-e]\", haupt.seiten).forEach((e) => e.removeAttribute(\"data-pz-e\"));\n    for (const e of $$(\"[data-pz]\", haupt.seiten)) {\n      const s = schrittVon(e); if (!s?.s?.e) continue;\n      if (s.s.e.f === \"rf\") $$(\".rf-box, .rf-ber\", e).forEach((x) => (x.dataset.pzE = \"1\"));\n      else if (s.s.e.f === \"kt\") $$(\".kt-box\", e).forEach((x) => (x.dataset.pzE = \"1\"));\n      else if (s.s.e.f === \"mc\") $$(\".mc-antwort\", e.closest(\"[data-block]\")).forEach((x) => (x.dataset.pzE = \"1\"));\n      else e.dataset.pzE = \"1\";\n    }\n  }\n  function bearbeitenUm(an = !bearbeiten) {\n    bearbeiten = an;\n    document.body.classList.toggle(\"pz-bearbeiten\", an);\n    haupt.seiten.classList.toggle(\"mit-loesung\", an);\n    if (an) { editMarken(); melde(\"Bearbeiten: umrandete L\u00f6sung anklicken und \u00e4ndern. Kreuze: anderes K\u00e4stchen anklicken. <b>E</b> beendet.\", true); }\n    else { document.activeElement?.blur?.(); $$(\"[data-pz-e]\", haupt.seiten).forEach((e) => e.removeAttribute(\"data-pz-e\")); }\n  }\n  haupt.h.addEventListener(\"pointerdown\", (e) => {\n    if (!bearbeiten || e.button !== 0) return;\n    const t = e.target;\n    if (t.closest(\"[contenteditable]\")) return;\n    const mc = t.closest(\".mc-antwort[data-pz-e]\"), box = t.closest(\".rf-box[data-pz-e]\"), kt = t.closest(\".kt-box[data-pz-e]\"), ziel = t.closest(\"[data-pz-e]\");\n    e.preventDefault();\n    if (mc) return mcSetzen(mc);\n    if (box) return rfUmschalten(box);\n    if (kt) return ktUmschalten(kt);\n    if (ziel) return textBearbeiten(ziel);\n    if (t.closest(\"[data-pz]\")) melde(\"Diese L\u00f6sung h\u00e4ngt am Aufbau der Aufgabe \u2013 bitte in KAUZ \u00e4ndern.\");\n  });\n  function textBearbeiten(e) {\n    const vorher = e.textContent;\n    e.contentEditable = \"plaintext-only\"; if (e.contentEditable !== \"plaintext-only\") e.contentEditable = \"true\";\n    e.focus();\n    const r = document.createRange(); r.selectNodeContents(e); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);\n    const ende = (ok) => {\n      e.removeEventListener(\"keydown\", taste); e.removeEventListener(\"blur\", weg);\n      e.removeAttribute(\"contenteditable\");\n      const neu = e.textContent.replace(/\\s+/g, \" \").trim();\n      if (!ok || neu === vorher.trim()) { e.textContent = vorher; return; }\n      e.textContent = neu;\n      textUebernehmen(e, neu);\n    };\n    const taste = (k) => { k.stopPropagation(); if (k.key === \"Enter\") { k.preventDefault(); ende(true); e.blur(); } else if (k.key === \"Escape\") { k.preventDefault(); ende(false); e.blur(); } };\n    const weg = () => ende(true);\n    e.addEventListener(\"keydown\", taste); e.addEventListener(\"blur\", weg);\n  }\n  async function aendern(i, fn) {\n    await projekt();\n    const id = L[i].id, b = blockDaten(id); if (!b) return;\n    fn(b); delete b.kiPruefen; delete b.kiZweifel;\n    geaendert = true; gespeichert = false; geaenderteBloecke.add(id);\n    document.body.classList.add(\"pz-ungespeichert\");\n    senden(kauz, { kauz: \"pz-korrektur\", block: JSON.parse(JSON.stringify(b)) });\n    senden(refFenster, domNachricht(id));\n    melde(kauz ? \"Ge\u00e4ndert und an KAUZ \u00fcbertragen.\" : \"Ge\u00e4ndert \u2013 <b>Strg+S</b> speichert die Datei.\");\n  }\n  function textUebernehmen(e, neu) {\n    const rf = e.closest(\".rf-zeile\"), s = schrittVon(rf || e); if (!s?.s?.e) return;\n    const f = s.s.e;\n    if (f.f === \"luecke\") e.dataset.w = neu;\n    aendern(s.i, (b) => {\n      const html = (art, n) => { const t = document.createElement(\"template\"); t.innerHTML = b.html || \"\"; const x = $$(art, t.content)[n]; if (x) { x.textContent = neu; if (art === \".ab-luecke\") x.dataset.w = neu; } b.html = t.innerHTML; };\n      if (f.f === \"luecke\") { html(\".ab-luecke\", f.n); s.s.t = neu; }\n      else if (f.f === \"zl\") { html(\"td.ab-zl\", f.n); s.s.t = neu; }\n      else if (f.f === \"sfLoesung\") { b.sfLoesung = neu; s.s.t = neu; }\n      else if (f.f === \"sfTeile\") { b.sfTeile = { ...(b.sfTeile || {}), [f.k]: neu }; s.s.t = neu; }\n      else if (f.f === \"erk\") { b.begriffe[f.i].l = neu; s.s.t = b.begriffe[f.i].w + \": \" + neu; }\n      else if (f.f === \"ablauf\") { b.schritte[f.i] = neu; s.s.t = f.i + 1 + \". \" + neu; }\n      else if (f.f === \"balken\") { b.balken[f.i].text = neu; s.s.t = neu; }\n      else if (f.f === \"rf\") { b.aussagen[f.i].k = neu; s.s.t = rfText(b, f.i); }\n    });\n  }\n  const rfText = (b, i) => { const a = b.aussagen[i]; return (i + 1) + \". \" + (a.r ? \"richtig\" : \"falsch\") + (!a.r && a.k ? \" \u2013 \" + a.k : \"\"); };\n  function rfUmschalten(box) {\n    const z = box.closest(\".rf-zeile\"), s = schrittVon(z); if (!s) return;\n    const r = box.classList.contains(\"is-r\"); if (z.classList.contains(r ? \"is-r\" : \"is-f\")) return;\n    z.classList.toggle(\"is-r\", r); z.classList.toggle(\"is-f\", !r);\n    aendern(s.i, (b) => {\n      const a = b.aussagen[s.s.e.i]; a.r = r;\n      const ber = $(\".rf-ber\", z); if (ber) ber.textContent = r ? \"\" : a.k || \"\";\n      s.s.t = rfText(b, s.s.e.i);\n    });\n  }\n  function ktUmschalten(box) {\n    const z = box.closest(\".kt-zeile\"), s = schrittVon(z); if (!s) return;\n    const n = $$(\".kt-box\", z).indexOf(box), an = box.classList.toggle(\"is-x\");\n    aendern(s.i, (b) => {\n      const m = b.merkmale[s.s.e.i]; m.k = [...(m.k || []).filter((x) => x !== n), ...(an ? [n] : [])].sort((p, q) => p - q);\n      s.s.t = m.t + \": \" + (m.k.map((x) => b.spalten[x]).join(\", \") || \"\u2013\");\n    });\n  }\n  function mcSetzen(li) {\n    const be = li.closest(\"[data-block]\"), alt = $(\".mc-antwort.is-richtig\", be); if (li === alt || !alt) return;\n    const s = schrittVon(alt); if (!s) return;\n    alt.classList.remove(\"is-richtig\"); li.classList.add(\"is-richtig\");\n    li.dataset.pz = alt.dataset.pz; delete alt.dataset.pz; alt.classList.remove(\"pz-auf\");\n    haupt.aufdecken(S.R, false);\n    const nr = $$(\".mc-antwort\", be).indexOf(li);\n    s.s.t = (\"ABCDEF\"[nr] || \"\") + \") \" + ($(\".mc-text\", li)?.textContent || \"\");\n    aendern(s.i, (b) => { b.richtig = +li.dataset.mcI; });\n  }\n\n  /* ---------------- Speichern ---------------- */\n  function sauberesBlatt() {\n    const k = haupt.seiten.cloneNode(true);\n    k.classList.remove(\"mit-loesung\");\n    $$(\".pz-auf, .pz-neu, .pz-aktiv, .pz-naechst\", k).forEach((e) => e.classList.remove(\"pz-auf\", \"pz-neu\", \"pz-aktiv\", \"pz-naechst\"));\n    $$(\"[contenteditable], [data-pz-e]\", k).forEach((e) => { e.removeAttribute(\"contenteditable\"); e.removeAttribute(\"data-pz-e\"); });\n    return k.outerHTML;\n  }\n  const dateiText = (b64) => pzDateiBauen({ titel: INFO.titel || document.title, css: $(\"#kauz-css\").textContent, blatt: sauberesBlatt(), schritte: DATEN,\n    info: { ...INFO, geaendert: new Date().toISOString() }, zipB64: b64, player: $(\"#kauz-player\").textContent });\n  async function speichern() {\n    if (IST_REF) return;\n    try {\n      let b64 = $(\"#kauz-zip\").textContent.trim();\n      if (geaendert && ZIP) {\n        ZIP.set(\"projekt.json\", new TextEncoder().encode(JSON.stringify({ ...PJ, gespeichert: new Date().toISOString() }, null, 1)));\n        const blob = await zipSchreiben([...ZIP].map(([name, daten]) => ({ name, daten, packen: !/\\.(png|jpe?g|webp|gif|pdf|docx|pptx|odt|zip)$/i.test(name) })));\n        b64 = pzB64(new Uint8Array(await blob.arrayBuffer()));\n        $(\"#kauz-zip\").textContent = b64;\n      }\n      const blob = new Blob([dateiText(b64)], { type: \"text/html\" }), name = INFO.datei || (INFO.titel || \"KAUZ\") + \".kauz.html\";\n      if (window.showSaveFilePicker) {\n        if (!handle) handle = await showSaveFilePicker({ suggestedName: name, types: [{ description: \"KAUZ-Datei\", accept: { \"text/html\": [\".html\"] } }], id: \"kauz-projekt\" });\n        const w = await handle.createWritable(); await w.write(blob); await w.close();\n      } else {\n        const a = document.createElement(\"a\"); a.href = URL.createObjectURL(blob); a.download = name; a.click();\n        setTimeout(() => URL.revokeObjectURL(a.href), 10000);\n      }\n      gespeichert = true; document.body.classList.remove(\"pz-ungespeichert\");\n      melde(\"Gespeichert. In KAUZ \u00f6ffnen, um weiterzuarbeiten.\");\n    } catch (e) { if (e.name !== \"AbortError\") melde(\"Speichern ging nicht: \" + esc(e.message), true); }\n  }\n  window.addEventListener(\"beforeunload\", (e) => { if (!gespeichert && !kauz) { e.preventDefault(); e.returnValue = \"\"; } });\n\n  /* ---------------- Start ---------------- */\n  document.fonts?.ready.then(() => requestAnimationFrame(() => zeigen(null, true)));\n  modusAnzeigen();\n  zeigen(null, true);\n  if (!IST_REF) { let d = null; try { d = JSON.parse(localStorage.getItem(POS_KEY) || \"null\"); } catch {} if (d) posAnwenden(d); }\n  if (IST_REF) senden(window.opener, { kauz: \"pz-ref-hallo\" });\n  else if (window.opener) senden(window.opener, { kauz: \"pz-hallo\", key: POS_KEY });\n  window.addEventListener(\"pagehide\", merken);\n  // Probe-Zugriff f\u00fcr die Kurzpr\u00fcfung (scripts/pruefen.cjs)\n  window.kauzPraesentation = { S, BL, get L() { return L; }, get modus() { return modus; }, get dunkel() { return dunkel; }, aktion, bearbeitenUm, sauberesBlatt, projekt: () => projekt(), get geaendert() { return geaendert; } };\n})();\n";
 const PZ_CSS = "/* ============================================================\n   KAUZ \u2013 Pr\u00e4sentation (pz-player.js): B\u00fchne, Leiste, Referentenansicht, Etappen aufdecken, Druck\n   ============================================================ */\nhtml, body.pz { margin: 0; height: 100%; }\nbody.pz { background: #1c1d22; overflow: hidden; font: 15px/1.4 system-ui, -apple-system, \"Segoe UI\", sans-serif; color: #e8e8ec; }\n.pz-buehne { position: fixed; inset: 0; overflow: hidden; touch-action: none; }\n.pz-welt { position: absolute; left: 0; top: 0; transform-origin: 0 0; }\n.pz-welt .ab-seiten {\n  display: grid; grid-template-columns: repeat(var(--pz-sp, 2), auto); gap: 16mm; padding: 0; margin: 0;\n  width: max-content; min-width: 0; align-items: center; justify-items: center; color: #1d1d1f;\n}\n.pz-welt .ab-page-wrap { box-shadow: 0 10px 50px rgb(0 0 0 / 0.5); background: #fff; }\n.pz-welt [data-block] { transition: box-shadow 0.4s; }\n.pz-welt a[href] { cursor: pointer; }\n\n/* ---------- Etappen aufdecken (am Bildschirm gilt das Druckbild: L\u00f6sungen verborgen) ---------- */\n.pz .is-lt .ab-luecke, .pz .kw-z b, .pz .rh-box b, .pz .sf-loesung, .pz .bd-balken > span, .pz .rf-ber, .pz .mc-text { transition: color 0.35s; }\n.pz .ab-seiten .is-lt .ab-luecke.pz-auf { color: var(--ab-loesung) !important; }\n.pz .ab-seiten .ab-text td.ab-zl.pz-auf, .pz .ab-seiten .ab-text td.ab-zl.pz-auf * { color: var(--ab-loesung) !important; }\n.pz .ab-seiten .sf-loesung.pz-auf { color: var(--ab-loesung) !important; }\n.pz .ab-seiten :is(.erk-loes, .fl-loes).pz-auf { visibility: visible !important; opacity: 1; }\n.pz .ab-seiten .rf-zeile.pz-auf .rf-ber { visibility: visible !important; color: var(--ab-loesung); }\n.pz .rf-zeile.pz-auf.is-r .rf-box.is-r::before, .pz .rf-zeile.pz-auf.is-r .rf-box.is-r::after,\n.pz .rf-zeile.pz-auf.is-f .rf-box.is-f::before, .pz .rf-zeile.pz-auf.is-f .rf-box.is-f::after,\n.pz .kt-zeile.pz-auf .kt-box.is-x::before, .pz .kt-zeile.pz-auf .kt-box.is-x::after,\n.pz .mc-antwort.pz-auf .mc-kreis::before, .pz .mc-antwort.pz-auf .mc-kreis::after {\n  content: \"\"; position: absolute; left: 50%; top: 50%; width: 0.6mm; height: 5mm; border-radius: 0.3mm; background: var(--ab-loesung); transform: translate(-50%, -50%) rotate(45deg);\n}\n.pz .rf-zeile.pz-auf.is-r .rf-box.is-r::after, .pz .rf-zeile.pz-auf.is-f .rf-box.is-f::after, .pz .kt-zeile.pz-auf .kt-box.is-x::after, .pz .mc-antwort.pz-auf .mc-kreis::after { transform: translate(-50%, -50%) rotate(-45deg); }\n.pz .mc-antwort.pz-auf .mc-text { color: var(--ab-loesung); font-weight: 600; }\n.pz .ab-seiten .ff-fehler.pz-auf { color: var(--ab-loesung); text-decoration: underline 0.3mm var(--ab-loesung) !important; }\n.pz .ab-seiten .ff-fehler.pz-auf::after, .pz .ab-seiten .ff-loes.pz-auf { visibility: visible !important; opacity: 1; }\n.pz .ab-seiten .sk-gesucht.pz-auf .sk-loes { visibility: visible; }\n.pz .ab-seiten .sk-gesucht.pz-auf .sk-frage { visibility: hidden; }\n.pz .rh-box.pz-auf b { color: var(--ab-loesung); }\n.pz .kw-z.pz-auf b { color: var(--ab-loesung); }\n.pz .ss-loesung:has(.pz-auf), .pz .zu-linien:has(.pz-auf) { display: block; }\n.pz .ab-seiten:not(.mit-loesung) :is(.ss-loesung, .zu-linien) line:not(.pz-auf) { display: none; }\n.pz .ab-seiten .bd-balken > span.pz-auf { color: var(--ab-loesung) !important; }\n.pz .ab-seiten:not(.mit-loesung) .ab-loesung-marke { display: none; }\n/* Aufleuchten beim Aufdecken */\n@keyframes pz-glanz { 0% { background-color: rgb(255 210 0 / 0.6); box-shadow: 0 0 0 1.2mm rgb(255 210 0 / 0.6); } 100% { background-color: transparent; box-shadow: 0 0 0 1.2mm rgb(255 210 0 / 0); } }\n@keyframes pz-ein { from { opacity: 0; } }\n.pz-neu:not(line) { animation: pz-glanz 1.5s ease-out; }\nline.pz-neu { animation: pz-ein 0.7s ease-out; }\n/* Referent: n\u00e4chste Etappe in der Vorschau */\n.pz-naechst:not(line) { outline: 0.7mm solid #f59e0b; outline-offset: 0.4mm; border-radius: 0.6mm; }\nline.pz-naechst { stroke: #f59e0b !important; stroke-opacity: 1 !important; }\n\n/* ---------- Leiste, Hinweise ---------- */\n.pz-leiste {\n  position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 12px); z-index: 20; display: flex; align-items: center; gap: 4px;\n  padding: 6px; border-radius: 14px; background: rgb(28 29 34 / 0.88); backdrop-filter: blur(10px); box-shadow: 0 6px 30px rgb(0 0 0 / 0.4);\n  opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;\n}\n.zeige-leiste .pz-leiste, .pz-leiste:hover, .pz-leiste:focus-within { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }\n.pz-k { border: 0; border-radius: 9px; padding: 7px 12px; background: transparent; color: #e8e8ec; font: 600 14px/1.2 system-ui, sans-serif; cursor: pointer; white-space: nowrap; }\n.pz-k:hover { background: rgb(255 255 255 / 0.1); }\n.pz-k.is-pfeil { font-size: 22px; line-height: 0.9; padding: 4px 13px 8px; }\n.pz-k.is-rund { width: 32px; padding: 7px 0; border-radius: 50%; }\n.pz-k.is-primaer { background: #c8102e; color: #fff; }\n.pz-trenner { width: 1px; height: 22px; margin: 0 4px; background: rgb(255 255 255 / 0.15); }\n.pz-bearbeiten .pz-k-edit { background: #2563eb; color: #fff; }\n.pz-ungespeichert .pz-k-speichern { background: #b54708; color: #fff; }\n.pz-menue-anker { position: relative; }\n.pz-menue { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); display: none; flex-direction: column; padding: 6px; border-radius: 12px; background: #2a2b31; box-shadow: 0 6px 30px rgb(0 0 0 / 0.4); }\n.pz-menue.is-an { display: flex; }\n.pz-menue .pz-k { text-align: left; }\n.pz-fortschritt { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 15; background: rgb(255 255 255 / 0.06); }\n.pz-fortschritt i { display: block; height: 100%; width: 0; background: #c8102e; transition: width 0.4s; }\n.pz-schwarz { position: fixed; inset: 0; z-index: 30; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.4s; }\n.pz-schwarz.is-an { opacity: 1; pointer-events: auto; }\n.pz-hinweis {\n  position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 12; padding: 8px 16px; border-radius: 999px;\n  background: rgb(28 29 34 / 0.85); color: #fff; font-size: 15px; opacity: 0; transition: opacity 0.4s; pointer-events: none;\n}\n.pz-hinweis.is-an { opacity: 1; }\n.pz-meldung {\n  position: fixed; left: 50%; top: 18px; transform: translate(-50%, -10px); z-index: 40; max-width: min(640px, 90vw); padding: 10px 16px; border-radius: 12px;\n  background: #2a2b31; color: #fff; box-shadow: 0 6px 30px rgb(0 0 0 / 0.4); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;\n}\n.pz-meldung.is-an { opacity: 1; transform: translate(-50%, 0); }\n.pz-hilfe { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; background: rgb(0 0 0 / 0.55); }\n.pz-hilfe.is-an { display: grid; }\n.pz-hilfe-karte { width: min(520px, 92vw); padding: 22px 26px; border-radius: 16px; background: #2a2b31; box-shadow: 0 10px 50px rgb(0 0 0 / 0.5); }\n.pz-hilfe h2 { margin: 0 0 12px; font-size: 18px; }\n.pz-hilfe dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0 0 14px; }\n.pz-hilfe dt { font-weight: 700; white-space: nowrap; }\n.pz-hilfe dd { margin: 0; color: #c4c4cc; }\n.pz-klein { font-size: 12.5px; color: #a1a1aa; }\n\n/* ---------- Bearbeiten ---------- */\n.pz-bearbeiten [data-pz-e] { outline: 0.45mm dashed #2563eb; outline-offset: 0.3mm; cursor: text; }\n.pz-bearbeiten .rf-box[data-pz-e], .pz-bearbeiten .mc-antwort[data-pz-e] { cursor: pointer; }\n.pz-bearbeiten [contenteditable] { outline: 0.6mm solid #2563eb !important; background: #eef4ff; color: var(--ab-loesung) !important; }\n.pz-bearbeiten .is-lt .ab-luecke[contenteditable]::after { content: none; }\n\n/* ---------- Referentenansicht ---------- */\n.is-ref .pz-ref-kopf {\n  position: fixed; left: 0; right: 0; top: 0; height: 52px; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 0 14px;\n  background: #121317; border-bottom: 1px solid rgb(255 255 255 / 0.08);\n}\n.pz-ref-titel { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pz-ref-etappe, .pz-ref-uhr { color: #c4c4cc; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.pz-ref-zeit { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }\n.is-ref .pz-ref-jetzt { inset: 52px 36% 0 0; }\n.pz-ref-seite { position: fixed; top: 52px; right: 0; bottom: 0; width: 36%; display: flex; flex-direction: column; gap: 10px; padding: 12px; box-sizing: border-box; background: #16171b; border-left: 1px solid rgb(255 255 255 / 0.08); }\n.pz-ref-naechst { flex: none; padding: 12px 14px; border-radius: 12px; background: #24252b; }\n.pz-ref-naechst small { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #f59e0b; }\n.pz-ref-naechst p { margin: 0; font-size: 16px; }\n.pz-gross { display: inline-block; margin-top: 4px; font-size: 24px; color: #fff; }\n.pz-ref-seite .pz-ref-vorschau { position: relative; inset: auto; flex: 1 1 0; min-height: 160px; border-radius: 12px; background: #0d0e11; }\n.pz-ref-liste { flex: 0 1 auto; max-height: 32%; overflow: auto; margin: 0; padding: 0; list-style: none; counter-reset: pz; }\n.pz-ref-liste li { display: flex; gap: 8px; padding: 6px 10px; border-radius: 8px; cursor: pointer; counter-increment: pz; }\n.pz-ref-liste li::before { content: counter(pz) \".\"; color: #a1a1aa; }\n.pz-ref-liste li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pz-ref-liste li small { color: #a1a1aa; font-variant-numeric: tabular-nums; }\n.pz-ref-liste li:hover { background: rgb(255 255 255 / 0.06); }\n.pz-ref-liste li.is-akt { background: #c8102e; color: #fff; }\n.pz-ref-liste li.is-akt::before, .pz-ref-liste li.is-akt small { color: #fff; }\n.pz-ref-liste li.is-fertig:not(.is-akt) span { color: #a1a1aa; }\n\n/* ---------- Druck: Seiten im Fluss wie in KAUZ ----------\n   justify-items zur\u00fccksetzen: Neuere Browser werten es auch bei display: block aus, Querseiten rutschten sonst zur Blattmitte */\n.pz-druck { display: none; }\n.pz-druckt *, .pz-druckt *::before, .pz-druckt *::after { transition: none !important; animation: none !important; }\n@media print {\n  *, *::before, *::after { transition: none !important; animation: none !important; }\n  html, body.pz { height: auto; overflow: visible !important; background: #fff !important; }\n  .pz-leiste, .pz-fortschritt, .pz-schwarz, .pz-hinweis, .pz-meldung, .pz-hilfe, .pz-ref-kopf, .pz-ref-seite { display: none !important; }\n  .pz-buehne { position: static !important; overflow: visible !important; }\n  .pz-welt { position: static !important; transform: none !important; }\n  .pz-welt .ab-seiten, .pz-druck .ab-seiten { display: block !important; width: auto !important; justify-items: normal !important; gap: 0 !important; padding: 0 !important; }\n  .pz-welt .ab-page-wrap { box-shadow: none !important; }\n  .pz-druck { display: block; }\n  .pz-beide .pz-welt .ab-page-wrap:last-of-type { break-after: page; }\n  .pz-naechst, [data-pz-e] { outline: none !important; }\n}\n.pz .ab-seiten .rw-loes.pz-auf, .pz .ab-seiten .dg-loes.pz-auf { visibility: visible !important; opacity: 1; }\n\n/* ---------- Modus, Link, Schwarz/Wei\u00df, Ziehen ---------- */\n.pz-modus { display: inline-flex; gap: 2px; padding: 2px; border-radius: 11px; background: rgb(255 255 255 / 0.07); }\n.pz-modus .pz-k { padding: 5px 10px; }\n.pz-modus .pz-k.is-an { background: #c8102e; color: #fff; }\n.pz-k-link { display: none; }\n.pz-hat-link .pz-k-link { display: inline-block; background: #1d4ed8; color: #fff; }\n.pz-schwarz.is-weiss { background: #fff; }\n.is-zieht .pz-buehne { cursor: grabbing; }\n/* Referent: Schwarz/Wei\u00df nur als Hinweis \u00fcber der B\u00fchne \u2013 die eigene Ansicht bleibt bedienbar */\n.is-ref .pz-schwarz { inset: 52px 36% 0 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.78); color: #fff; font-size: 18px; cursor: pointer; }\n.is-ref .pz-schwarz.is-weiss { background: rgb(255 255 255 / 0.85); color: #111; }\n.is-ref .pz-ref-kopf .pz-modus .pz-k { padding: 5px 9px; }\n.pz-ref-liste li:not(.is-aufgabe) span { color: #c4c4cc; }\n.pz-ref-liste li.is-akt:not(.is-aufgabe) span { color: #fff; }\n/* schmale Beamer (1024 px): Leiste darf umbrechen */\n/* max-content: sonst endet die Leiste bei der halben Bildschirmbreite (left: 50%) und bricht um */\n.pz-leiste { width: max-content; max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }\n";
@@ -10226,7 +10361,7 @@ function bsState() {
     karteBlock() { const b = this.karte && this.blockVon(this.karte.id); return b ? [b] : []; },
     // Klick daneben schließt – nicht der Klick, der die Karte gerade geöffnet hat, und nicht die Scrollleiste
     karteAussen(e) {
-      if (!this.karte || e.timeStamp < this.karte.seit || e.target?.classList?.contains("ab-canvas")) return;
+      if (!this.karte || this.sw || e.target?.closest?.(".sw-fenster") || !e.target?.isConnected || e.timeStamp < this.karte.seit || e.target?.classList?.contains("ab-canvas")) return;
       this.karte = null;
     },
     karteTyp(b) { return BS_TYPEN.find((t) => t.id === b.typ) || BS_TYPEN[0]; },
@@ -14315,7 +14450,15 @@ const qlDateiPut = (id, blob) => qlDbTx("dateien", "readwrite", (s) => s.put(blo
 const qlDateiHol = (id) => qlDbTx("dateien", "readonly", (s) => s.get(id));
 
 /* ---------------- Text aufbereiten ---------------- */
-const bsWoerter = (t) => (t ? t.trim().split(/\s+/).filter(Boolean).length : 0);
+// Lange Texte (ganze Bücher) nur einmal zählen: Die Zahl steht in der Seitenleiste und wird bei jeder Änderung neu gezeichnet
+const bsWoerterMemo = new Map();
+const bsWoerter = (t) => {
+  if (!t) return 0;
+  const lang = t.length > 20000; if (lang && bsWoerterMemo.has(t)) return bsWoerterMemo.get(t);
+  const n = t.trim().split(/\s+/).filter(Boolean).length;
+  if (lang) { if (bsWoerterMemo.size > 60) bsWoerterMemo.clear(); bsWoerterMemo.set(t, n); }
+  return n;
+};
 const bsEntity = document.createElement("textarea");
 const bsEntities = (s) => { bsEntity.innerHTML = s; return bsEntity.value; };
 // Zeilen aus PDF/Texterkennung: Silbentrennung zusammenziehen, Zeilen ohne Satzende zu Absätzen verbinden
@@ -14346,10 +14489,38 @@ let qlPdfP = null, qlOcrP = null, qlOcrMeldung = null;
 function qlPdfjs() {
   return (qlPdfP ||= (async () => {
     const lib = await import(QL_PDF + "pdf.min.mjs");
-    // pdf.js startet den Worker selbst; läuft KAUZ als Datei (file://), weicht es auf den Hauptthread aus
+    // pdf.js startet seinen Hintergrund-Worker selbst. Läuft KAUZ als Datei (file://), hilft qlPdfArbeiter
     lib.GlobalWorkerOptions.workerSrc = QL_PDF + "pdf.worker.min.mjs";
     return lib;
   })().catch((e) => { qlPdfP = null; throw e; }));
+}
+// KAUZ als Datei geöffnet: Chromium verweigert den Modul-Worker, pdf.js liest dann im Hauptprogramm – fünf Lehrbücher hielten das Fenster
+// 10 Sekunden an. Ein klassischer Worker, der pdf.js nachlädt, darf laufen; was vorher eintrifft, hebt er auf (pdf.js meldet sich selbst schon mit „ready“). Geht auch das nicht: null
+const QL_PDF_ARBEITER = (url) => `const da = []; const halt = (e) => { da.push(e); e.stopImmediatePropagation(); }; self.addEventListener("message", halt);
+import(${JSON.stringify(url)}).then(() => { self.removeEventListener("message", halt); self.postMessage("kauz-bereit"); for (const e of da) self.dispatchEvent(new MessageEvent("message", { data: e.data, ports: [...e.ports] })); }, (e) => self.postMessage("kauz-fehler"));`;
+let qlPdfOhneArbeiter = false;
+async function qlPdfArbeiter() {
+  if (location.protocol !== "file:" || qlPdfOhneArbeiter) return null;
+  let w; const url = URL.createObjectURL(new Blob([QL_PDF_ARBEITER(QL_PDF + "pdf.worker.min.mjs")], { type: "text/javascript" }));
+  try {
+    w = new Worker(url);
+    await new Promise((ok, err) => { w.onerror = err; w.onmessage = (e) => { if (e.data === "kauz-bereit") ok(); else if (e.data === "kauz-fehler") err(new Error("Worker startet nicht")); }; setTimeout(() => err(new Error("Zeit abgelaufen")), 15000); });
+    w.onerror = w.onmessage = null; return w;
+  } catch { w?.terminate(); qlPdfOhneArbeiter = true; return null; } finally { URL.revokeObjectURL(url); }
+}
+// PDF öffnen, damit arbeiten, aufräumen (sonst bleibt jedes Buch im Speicher). Höchstens zwei auf einmal – das schont schwache Rechner
+let qlPdfFrei = 2; const qlPdfSchlange = [];
+async function qlPdfMit(blob, fn) {
+  if (qlPdfFrei > 0) qlPdfFrei--; else await new Promise((ok) => qlPdfSchlange.push(ok));
+  let auftrag, arbeiter;
+  try {
+    const lib = await qlPdfjs(); arbeiter = await qlPdfArbeiter();
+    auftrag = lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false, ...(arbeiter ? { worker: new lib.PDFWorker({ port: arbeiter }) } : {}) });
+    return await fn(await auftrag.promise);
+  } finally {
+    await auftrag?.destroy().catch(() => {}); arbeiter?.terminate();
+    const naechster = qlPdfSchlange.shift(); if (naechster) naechster(); else qlPdfFrei++;
+  }
 }
 function qlOcrWorker() {
   return (qlOcrP ||= import(QL_OCR)
@@ -14385,11 +14556,15 @@ function qlAuswahlText(nr) {
   for (let i = 0; i < nr.length; i++) { const a = nr[i]; while (nr[i + 1] === nr[i] + 1) i++; teile.push(a === nr[i] ? String(a) : a + "–" + nr[i]); }
   return teile.join(", ");
 }
-// Der Text, mit dem die KI arbeitet: bei PDFs nur die gewählten Seiten
+// Der Text, mit dem die KI arbeitet: bei PDFs nur die gewählten Seiten. Wird beim Zeichnen oft gebraucht → je Quelle gemerkt
+const qlNutzMemo = new Map();
 function qlNutzText(q) {
   if (q.typ !== "pdf" || !q.auswahl) return q.text || "";
+  const da = qlNutzMemo.get(q.id); if (da && da.text === q.text && da.auswahl === q.auswahl) return da.aus;
   const m = qlSeitenTeilen(q.text), nr = m && qlAuswahlLesen(q.auswahl, q.seiten);
-  return nr ? nr.map((i) => "— Seite " + i + " —\n" + (m.get(i) || "")).join("\n\n") : q.text || "";
+  const aus = nr ? nr.map((i) => "— Seite " + i + " —\n" + (m.get(i) || "")).join("\n\n") : q.text || "";
+  if (qlNutzMemo.size > 60) qlNutzMemo.clear(); qlNutzMemo.set(q.id, { text: q.text, auswahl: q.auswahl, aus });
+  return aus;
 }
 let qlSeitenCache = { text: null, m: null };
 function qlSeitenMap(text) { if (qlSeitenCache.text !== text) qlSeitenCache = { text, m: qlSeitenTeilen(text) || new Map() }; return qlSeitenCache.m; }
@@ -14398,8 +14573,12 @@ function qlSeitenMap(text) { if (qlSeitenCache.text !== text) qlSeitenCache = { 
 // (U+F0xx) – das wird zum echten Zeichen. Dazu zwei Fälle aus Lehrbüchern, deren Textebene ≥ als „z“ und ½ als „%“ führt.
 const QL_SYMBOL = { "b3": "≥", "a3": "≤", "b4": "×", "b1": "±", "b0": "°", "b9": "≠", "bb": "≈", "ae": "→", "ac": "←", "de": "⇒", "d7": "·", "b7": "•", "a7": "•", "a5": "∞", "d6": "√", "e5": "∑", "a2": "′", "2d": "−",
   "61": "α", "62": "β", "67": "γ", "64": "δ", "44": "Δ", "65": "ε", "6c": "λ", "6d": "μ", "70": "π", "72": "ρ", "73": "σ", "74": "τ", "66": "φ", "77": "ω", "57": "Ω", "fc": "✓" };
+// Überschriften in kaputt kodierten Schriften kommen als Steuerzeichen an („\x80\x9d\x92 \x1f\x14“): Solche Wortreste verstehen weder KI noch
+// Lehrkraft. Wörter mit mindestens 3 lesbaren Buchstaben bleiben, dort fällt nur das Steuerzeichen weg
+const QL_KAPUTT = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/;
+const qlOhneSteuer = (t) => (QL_KAPUTT.test(t) ? t.replace(/[^\s]*[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f][^\s]*/g, (w) => ((w.match(/\p{L}/gu) || []).length >= 3 ? w.replace(/[\x00-\x1f\x7f-\x9f]/g, "") : "")).replace(/[^\S\n]{2,}/g, " ") : t);
 function qlZeichen(t) {
-  return t.replace(/[\uf020-\uf0ff]/g, (z) => QL_SYMBOL[(z.charCodeAt(0) & 0xff).toString(16)] ?? "")
+  return qlOhneSteuer(t).replace(/[\uf020-\uf0ff]/g, (z) => QL_SYMBOL[(z.charCodeAt(0) & 0xff).toString(16)] ?? "")
     .replace(/(^|[\s(])z(?=\s+\d)/g, "$1≥")
     .replace(/(^|[\s(])(?<!\d\s)%(?=-?\p{L})/gu, "$1½");
 }
@@ -14421,6 +14600,20 @@ function qlSeitenSaeubern(roh) {
   }).join("\n"));
 }
 
+// Gedruckte Seitenzahl: Im Lehrbuch steht auf PDF-Seite 520 oft „518“. Jede Seite stimmt mit den Zahlen in ihrer Kopf- und Fußzeile ab,
+// um wie viel das verschoben ist. Ergebnis: PDF-Seite minus Buchseite, null = nicht erkennbar (dann gilt die PDF-Seite)
+function qlVersatz(roh) {
+  const stimmen = new Map(); let mitZahl = 0;
+  roh.forEach((t, i) => {
+    const z = t.split("\n").map((x) => x.trim()).filter(Boolean), rand = z.length > 8 ? [...z.slice(0, 4), ...z.slice(-4)] : z, hier = new Set();
+    for (const x of rand) for (const m of [x.match(/^(\d{1,4})(?=\s|$)/), x.match(/(?:^|\s)(\d{1,4})$/)]) if (m && +m[1] > 0) hier.add(i + 1 - m[1]);
+    if (hier.size) mitZahl++;
+    for (const v of hier) stimmen.set(v, (stimmen.get(v) || 0) + 1);
+  });
+  const [erste, zweite] = [...stimmen].sort((a, b) => b[1] - a[1]);
+  return erste && erste[1] >= 3 && erste[1] >= mitZahl * 0.3 && erste[1] >= (zweite?.[1] || 0) * 2 ? erste[0] : null;
+}
+
 // Zeichensalat aus Zeichnungen in der Textebene („F —- E ! Essen ä T kzz © NSI <—“): mehr als 40 % Bruchstücke, die weder
 // Wort noch Zahl noch Formelzeichen sind. Formeln („ü ≥ 0,4 h ≥ 4,5 cm“) und Zahlentabellen bleiben.
 function qlZeichensalat(t) {
@@ -14432,41 +14625,40 @@ function qlZeichensalat(t) {
 }
 
 // nur: Seiten, die (falls eingescannt) erkannt werden sollen; alt: schon erkannte Seiten (Map) – werden übernommen
-async function qlPdfText(blob, melde, { nur, alt } = {}) {
-  const lib = await qlPdfjs();
-  const pdf = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }).promise, n = pdf.numPages;
-  const roh = [];
-  for (let i = 1; i <= n; i++) {
-    melde("Seite " + i + " / " + n);
-    const inhalt = await (await pdf.getPage(i)).getTextContent();
-    roh.push(inhalt.items.map((it) => (it.str || "") + (it.hasEOL ? "\n" : "")).join(""));
-  }
-  const seiten = qlSeitenSaeubern(roh).map((t) => qlZeichen(qlZeilen(t)));
-  let scan = false, auswahl;
-  if (seiten.join("").replace(/\s/g, "").length < 40 * n) { // kaum Text → eingescannt → Texterkennung
-    scan = true;
-    const ziel = nur || (n > QL_OCR_MAX ? Array.from({ length: QL_OCR_MAX }, (_, i) => i + 1) : null);
-    if (!nur && ziel) auswahl = qlAuswahlText(ziel);
+function qlPdfText(blob, melde, { nur, alt } = {}) {
+  return qlPdfMit(blob, async (pdf) => {
+    const n = pdf.numPages, roh = []; let gemeldet = 0;
     for (let i = 1; i <= n; i++) {
-      if (alt?.get(i)) { seiten[i - 1] = alt.get(i); continue; }
-      if (ziel && !ziel.includes(i)) { seiten[i - 1] = ""; continue; }
-      const s = await pdf.getPage(i), vp = s.getViewport({ scale: 2 }), c = document.createElement("canvas");
-      c.width = vp.width; c.height = vp.height;
-      await s.render({ canvas: c, canvasContext: c.getContext("2d"), viewport: vp }).promise;
-      seiten[i - 1] = await qlOcrText(c, (p) => melde("Texterkennung Seite " + i + " / " + n + (p ? " · " + Math.round(p * 100) + " %" : "")));
+      if (performance.now() - gemeldet > 120) { melde("Seite " + i + " / " + n); gemeldet = performance.now(); } // nicht jede Seite einzeln anzeigen
+      const s = await pdf.getPage(i), inhalt = await s.getTextContent(); s.cleanup();
+      roh.push(inhalt.items.map((it) => (it.str || "") + (it.hasEOL ? "\n" : "")).join(""));
     }
-  }
-  return { text: seiten.map((t, i) => (n > 1 ? "— Seite " + (i + 1) + " —\n" : "") + t).join("\n\n").trim(), seiten: n, scan, ...(auswahl ? { auswahl } : {}) };
+    const versatz = qlVersatz(roh), sauber = qlSeitenSaeubern(roh), seiten = []; let t0 = performance.now();
+    for (const t of sauber) { seiten.push(qlZeichen(qlZeilen(t))); if (performance.now() - t0 > 12) { await new Promise((ok) => setTimeout(ok, 0)); t0 = performance.now(); } }
+    let scan = false, auswahl;
+    if (seiten.join("").replace(/\s/g, "").length < 40 * n) { // kaum Text → eingescannt → Texterkennung
+      scan = true;
+      const ziel = nur || (n > QL_OCR_MAX ? Array.from({ length: QL_OCR_MAX }, (_, i) => i + 1) : null);
+      if (!nur && ziel) auswahl = qlAuswahlText(ziel);
+      for (let i = 1; i <= n; i++) {
+        if (alt?.get(i)) { seiten[i - 1] = alt.get(i); continue; }
+        if (ziel && !ziel.includes(i)) { seiten[i - 1] = ""; continue; }
+        const s = await pdf.getPage(i), vp = s.getViewport({ scale: 2 }), c = document.createElement("canvas");
+        c.width = vp.width; c.height = vp.height;
+        await s.render({ canvas: c, canvasContext: c.getContext("2d"), viewport: vp }).promise; s.cleanup();
+        seiten[i - 1] = await qlOcrText(c, (p) => melde("Texterkennung Seite " + i + " / " + n + (p ? " · " + Math.round(p * 100) + " %" : "")));
+      }
+    }
+    return { text: seiten.map((t, i) => (n > 1 ? "— Seite " + (i + 1) + " —\n" : "") + t).join("\n\n").trim(), seiten: n, scan, versatz, ...(auswahl ? { auswahl } : {}) };
+  });
 }
 
 /* ---------------- Quellseiten: PDF-Seiten als Bild aufs Arbeitsblatt (Material für die Schüler) ----------------
    Jede Seite wird scharf gerendert (längste Seite BD_MAX Pixel ≈ 200 dpi auf A4) und kommt als Bild-Baustein
    auf eine eigene Blattseite – mit Kopf- und Fußzeile des Blatts; zuschneiden und beschriften wie jedes Bild. */
-async function qlPdfSeitenBilder(blob, nummern, melde) {
-  const lib = await qlPdfjs();
-  const pdf = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }).promise;
-  const out = [];
-  try {
+function qlPdfSeitenBilder(blob, nummern, melde) {
+  return qlPdfMit(blob, async (pdf) => {
+    const out = [];
     for (const [k, nr] of nummern.entries()) {
       melde?.("Seite " + nr + " wird vorbereitet (" + (k + 1) + " / " + nummern.length + ") …");
       const seite = await pdf.getPage(nr), v1 = seite.getViewport({ scale: 1 });
@@ -14479,8 +14671,8 @@ async function qlPdfSeitenBilder(blob, nummern, melde) {
       out.push({ nr, blob: b, iw: c.width, ih: c.height });
       c.width = c.height = 0; // Speicher gleich freigeben
     }
-  } finally { pdf.destroy?.(); }
-  return out;
+    return out;
+  });
 }
 
 /* ---------------- Word, PowerPoint, OpenOffice (ZIP mit XML) ---------------- */
@@ -14841,13 +15033,13 @@ function qlState() {
       if (e.typ === "pdf") {
         const nr = e.auswahl && qlAuswahlLesen(e.auswahl, e.seiten), k = qlNutzText(e);
         return "PDF · " + (nr ? nr.length + " von " + e.seiten + " S. · " : e.seiten ? e.seiten + " S. · " : "") + (k.trim() ? bsWoerter(k).toLocaleString("de") + " Wörter" : "kein Text") +
-          (k.length > KI_QUELLE_MAX && e.seiten > 1 ? " · lang – Seiten wählen" : "");
+          (k.length > kiQuelleMax() && e.seiten > 1 ? " · KAUZ sucht passende Seiten" : "");
       }
       if (e.typ === "bild") return "Bild · " + (w || "kein Text erkannt");
       return QL_ARTEN[e.typ] + " · " + (w || "leer");
     },
     quelleFehlt(e) { return e.status !== "laedt" && !e.text; },
-    quelleLang(e) { return e.status === "ok" && e.typ === "pdf" && e.seiten > 1 && qlNutzText(e).length > KI_QUELLE_MAX; },
+    quelleLang(e) { return e.status === "ok" && e.typ === "pdf" && e.seiten > 1 && qlNutzText(e).length > kiQuelleMax(); },
     /* PDF-Seitenwahl im Quellen-Dialog (qd = Kopie der Quelle) */
     qlSeitenListe(qd) { return Array.from({ length: qd.seiten || 0 }, (_, i) => i + 1); },
     qlSeiteAn(qd, nr) { const a = qlAuswahlLesen(qd.auswahl, qd.seiten); return !a || a.includes(nr); },
@@ -14864,7 +15056,7 @@ function qlState() {
     qlUmfang(qd) { return qlNutzText(qd).length; },
     qlUmfangText(qd) {
       const n = this.qlUmfang(qd), nr = qlAuswahlLesen(qd.auswahl, qd.seiten);
-      return (nr ? nr.length + " von " + qd.seiten : "Alle " + qd.seiten) + " Seiten · " + (n <= KI_QUELLE_MAX ? "die KI liest sie ganz" : "zu lang – die KI liest nur passende Abschnitte");
+      return (nr ? nr.length + " von " + qd.seiten : "Alle " + qd.seiten) + " Seiten · " + (n <= kiQuelleMax() ? "die KI liest sie ganz" : "KAUZ sucht je Baustein die passenden heraus");
     },
     quelleWoerter(t) { return bsWoerter(t); },
 
@@ -15012,11 +15204,231 @@ function qlState() {
       this.quelleZuordnen(b, this.quelleZug); this.markiert = [b.id];
       this.quelleZiehenEnde();
     },
-    quelleZuordnen(b, id) { const l = b.quellen || []; if (!l.includes(id)) b.quellen = [...l, id]; },
-    quelleLoesen(b, id) { const l = (b.quellen || []).filter((i) => i !== id); if (l.length) b.quellen = l; else delete b.quellen; },
+    quelleZuordnen(b, id) { const l = b.quellen || []; if (!l.includes(id)) { b.quellen = [...l, id]; delete b.kiSeiten; } }, // neue Quelle: KAUZ sucht die Seiten wieder selbst
+    quelleLoesen(b, id) { const l = (b.quellen || []).filter((i) => i !== id); if (l.length) b.quellen = l; else delete b.quellen; if (b.kiSeiten) { delete b.kiSeiten[id]; if (!Object.keys(b.kiSeiten).length) delete b.kiSeiten; } },
     quelleUmschalten(b, id) { if ((b.quellen || []).includes(id)) this.quelleLoesen(b, id); else this.quelleZuordnen(b, id); },
-    quellenAlle(b) { delete b.quellen; },
+    quellenAlle(b) { delete b.quellen; delete b.kiSeiten; },
     blockQuellen(b) { return (b.quellen || []).map((id) => this.quellen.find((q) => q.id === id)).filter(Boolean); },
+  };
+}
+/* ============================================================
+   KAUZ – Seitensuche: Aus langen Quellen (Lehrbücher, Skripte) bekommt die KI nicht Schnipsel, sondern die Seiten, die zum Thema
+   passen. Ein Wortverzeichnis je Quelle entsteht einmal, in kleinen Scheiben, damit nichts ruckelt; danach dauert eine Suche über
+   mehrere Bücher wenige Millisekunden – ohne KI. Gemessen am 1.1.2027 mit fünf Lehrbüchern (2.411 Seiten), siehe ki-test/NOTIZEN.md.
+   ============================================================ */
+const KI_SUCHE_MAX = 13000;  // so viele Zeichen sucht KAUZ je Baustein heraus (etwa 5 Buchseiten): schnell gelesen und nah am Thema
+const QS_ABSCHNITT = 2500;   // Quellen ohne Seiten (Word, Webseite, Text): Abschnitte dieser Länge zählen wie Seiten
+const QS_LEER = new Set(("der die das und oder ein eine einer eines einem einen ist sind wird werden wurde mit von vom zum zur für auf aus bei nach durch über unter als auch nicht nur kann können muss müssen " +
+  "soll sollen man sich dass wenn dann wie an am im in es sie er den dem des zu hat haben sein ihre ihr seine dieser diese dieses bzw sowie zwischen arten art thema grundlagen allgemeines einführung überblick kapitel lernfeld wert werte").split(" "));
+// Grober Wortstamm: ohne Umlaute und Endung („Mauerverbände“ → „mauerverband“, „schwimmender“ → „schwimmend“)
+const qsStamm = (w) => w.toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss").replace(/(?:ungen|ung|ern|em|en|er|es|e|n|s)$/, (e, i) => (i >= 4 ? "" : e));
+// Kürzel zählen als ein Wort: „U-Wert“, „XC1“, „KS“
+const qsWoerter = (t) => (String(t).match(/(?<!\p{L})\p{L}{1,2}-\p{L}{3,}|\p{L}{3,}|(?<!\p{L})\p{Lu}{2,3}\d{0,3}(?![\p{L}\d])/gu) || []).filter((w) => !QS_LEER.has(w.toLowerCase())).map(qsStamm);
+// Überschriften erkennt man im PDF-Text an kurzen Zeilen ohne Satzende – davon die ersten
+const qsKopf = (t) => new Set(qsWoerter(t.split("\n").map((z) => z.trim()).filter((z) => z.length > 3 && z.length < 70 && !/[.,;:]$/.test(z)).slice(0, 8).join(" ") + " " + t.trim().slice(0, 90)));
+// Inhalts- und Stichwortverzeichnis nennen jedes Thema, erklären aber keins
+function qsVerzeichnis(t, nr, n) {
+  if ((t.match(/\.{4,}|(?:\. ){4,}|…{2,}/g) || []).length >= 6) return true;
+  if (n < 40 || (nr > n * 0.06 && nr < n * 0.94)) return false;
+  return (t.match(/\p{L}{3,}[\p{L})-]*,?\s+\d{1,3}(?:\s*(?:,|f\.|ff\.|[–-])\s*\d{0,3})*(?=\s|$)/gu) || []).length >= 25;
+}
+// Seiten (PDF) oder Abschnitte einer Quelle; bei PDFs nur die gewählten Seiten
+function qsTeile(q) {
+  const m = qlSeitenTeilen(q.text);
+  if (m) { const nr = q.auswahl && qlAuswahlLesen(q.auswahl, q.seiten); return [...m].filter(([i]) => !nr || nr.includes(i)).map(([i, t]) => ({ nr: i, t })); }
+  const aus = []; let puffer = "";
+  for (const a of String(q.text || "").split(/\n{2,}|(?<=[.!?])\s+(?=\p{Lu})/u)) {
+    if (puffer && puffer.length + a.length > QS_ABSCHNITT) { aus.push(puffer); puffer = ""; }
+    puffer += (puffer ? " " : "") + a;
+  }
+  if (puffer.trim()) aus.push(puffer);
+  return aus.map((t, i) => ({ nr: i + 1, t }));
+}
+const qsPause = () => new Promise((ok) => setTimeout(ok, 0));
+const qsSpeicher = new Map(); // Quellen-ID → { text, auswahl, teile, post }
+const qsAktuell = (q) => { const x = qsSpeicher.get(q.id); return x && x.text === q.text && x.auswahl === (q.auswahl || "") ? x : null; };
+// Verzeichnis einer Quelle aufbauen: Wort → [Nummer des Teils, Anzahl, …]. Nach jeweils 8 ms kommt der Browser wieder dran
+async function qsIndex(q) {
+  const da = qsAktuell(q); if (da) return da;
+  const x = { text: q.text, auswahl: q.auswahl || "", teile: [], post: new Map() }, teile = qsTeile(q), n = Math.max(q.seiten || 0, teile.length);
+  let t0 = performance.now();
+  for (const { nr, t } of teile) {
+    const w = qsWoerter(t), i = x.teile.length, zahl = new Map();
+    for (const v of w) zahl.set(v, (zahl.get(v) || 0) + 1);
+    x.teile.push({ nr, t, n: w.length, kopf: qsKopf(t), aus: w.length < 20 || qsVerzeichnis(t, nr, n) });
+    for (const [v, k] of zahl) { const l = x.post.get(v); if (l) l.push(i, k); else x.post.set(v, [i, k]); }
+    if (performance.now() - t0 > 8) { await qsPause(); t0 = performance.now(); }
+  }
+  for (const id of qsSpeicher.keys()) if (qsSpeicher.size > 24) qsSpeicher.delete(id); // alte Projekte nicht ewig behalten
+  qsSpeicher.set(q.id, x);
+  return x;
+}
+// such: [{ t: Text, g: Gewicht }] – Thema der Seite, Oberthema, Wunsch. Ergebnis: Teile, beste zuerst
+function qsSuche(quellen, such) {
+  const ix = quellen.map((q) => ({ q, x: qsAktuell(q) })).filter((y) => y.x), N = ix.reduce((n, y) => n + y.x.teile.length, 0);
+  if (!N) return [];
+  const mittel = ix.reduce((n, y) => n + y.x.teile.reduce((m, t) => m + t.n, 0), 0) / N, punkte = ix.map((y) => new Float64Array(y.x.teile.length)), frage = new Map();
+  for (const { t, g } of such) for (const w of qsWoerter(t)) frage.set(w, Math.max(frage.get(w) || 0, g));
+  for (const [f, g] of frage) {
+    // Zusammensetzungen zählen gut halb so viel („Estrich“ trifft „Zementestrich“); je Seite gilt der beste Treffer der Wortfamilie
+    const woerter = new Map();
+    for (const { x } of ix) { if (x.post.has(f)) woerter.set(f, 1); if (f.length >= 5) for (const v of x.post.keys()) if (v.length > f.length + 2 && (v.startsWith(f) || v.endsWith(f))) woerter.set(v, 0.55); }
+    const beste = ix.map(() => new Map());
+    for (const [v, nah] of woerter) {
+      const df = ix.reduce((n, { x }) => n + (x.post.get(v)?.length || 0) / 2, 0), idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
+      ix.forEach(({ x }, k) => {
+        const l = x.post.get(v); if (!l) return;
+        for (let i = 0; i < l.length; i += 2) {
+          const t = x.teile[l[i]], p = g * nah * idf * (l[i + 1] * 2.2) / (l[i + 1] + 1.2 * (0.4 + 0.6 * t.n / mittel)) * (t.kopf.has(v) ? 1.6 : 1);
+          if (p > (beste[k].get(l[i]) || 0)) beste[k].set(l[i], p);
+        }
+      });
+    }
+    beste.forEach((m, k) => { for (const [i, p] of m) punkte[k][i] += p; });
+  }
+  // Ein Kapitel geht über mehrere Seiten: gute Nachbarn stützen
+  const aus = [];
+  ix.forEach(({ q, x }, k) => x.teile.forEach((t, i) => {
+    if (t.aus || !punkte[k][i]) return;
+    aus.push({ q, nr: t.nr, t: t.t, p: punkte[k][i] + 0.25 * Math.max(punkte[k][i - 1] || 0, punkte[k][i + 1] || 0) });
+  }));
+  return aus.sort((a, b) => b.p - a.p);
+}
+// Die besten ganzen Seiten bis zur Grenze → { Quellen-ID: [Seiten] }. Was weit hinter dem besten Treffer liegt, bleibt weg
+function qsBeste(quellen, such, max = KI_SUCHE_MAX) {
+  const l = qsSuche(quellen, such), wahl = {}; let n = 0;
+  for (const x of l) {
+    if (x.p < l[0].p * 0.4) break;
+    if (n && n + x.t.length > max) continue;
+    (wahl[x.q.id] ||= []).push(x.nr); n += x.t.length;
+  }
+  if (!n) for (const q of quellen) for (const t of qsAktuell(q)?.teile || []) { // kein Thema oder kein Treffer: von vorn
+    if (t.aus) continue; if (n && n + t.t.length > max) return wahl;
+    (wahl[q.id] ||= []).push(t.nr); n += t.t.length;
+  }
+  for (const k in wahl) wahl[k].sort((a, b) => a - b);
+  return wahl;
+}
+
+/* ---------- Seiten nennen ---------- */
+const qsIstSeite = (q) => q.typ === "pdf" && q.seiten > 1;
+// Seitenzahl, wie sie im Buch steht; ohne erkannten Aufdruck die Seite in der PDF-Datei
+const qsNr = (q, nr) => (qsIstSeite(q) && Number.isInteger(q.versatz) && nr - q.versatz > 0 ? nr - q.versatz : nr);
+const qsGedruckt = (q) => qsIstSeite(q) && Number.isInteger(q.versatz);
+function qsSeitenText(q, nrs) {
+  const l = qsGedruckt(q) ? nrs.filter((i) => i > q.versatz).map((i) => i - q.versatz) : nrs; if (!l.length) return "PDF-S. " + qlAuswahlText(nrs);
+  return (qsGedruckt(q) ? "S. " : qsIstSeite(q) ? "PDF-S. " : l.length > 1 ? "Abschnitte " : "Abschnitt ") + qlAuswahlText(l);
+}
+function qsText(q, nrs) {
+  const m = new Map((qsAktuell(q)?.teile || qsTeile(q)).map((t) => [t.nr, t.t]));
+  return nrs.filter((i) => m.get(i)).map((i) => (qsIstSeite(q) ? "— Seite " + i + " —\n" : "") + m.get(i)).join("\n\n");
+}
+// Wunsch als Suchwörter: ohne Füllwörter („nur“, „einfache Sprache“) und nicht bei „ohne …“, „nicht …“
+const qsWunsch = (w) => (!w || /(^|[^\p{L}])(nicht|kein\p{L}*|ohne|außer|ausser)(?!\p{L})/iu.test(w) ? "" : (w.match(/[\p{L}\d-]+/gu) || []).filter((x) => !KI_WUNSCH_FUELL.has(x.toLowerCase())).join(" "));
+// Ausschnitt rund um die dichteste Stelle, Treffer hervorgehoben
+function qsAuszug(t, woerter, laenge = 190) {
+  const text = t.replace(/\s+/g, " ").trim(), funde = [];
+  for (const m of text.matchAll(/\p{L}[\p{L}-]{2,}/gu)) { const s = qsStamm(m[0]); if (woerter.some((w) => s === w || (w.length >= 5 && (s.startsWith(w) || s.endsWith(w))))) funde.push([m.index, m[0].length]); }
+  let start = 0, viele = 0;
+  for (const [i] of funde) { const n = funde.filter(([k]) => k >= i && k < i + laenge).length; if (n > viele) { viele = n; start = i; } }
+  start = Math.max(0, start - 30); if (start) start = text.indexOf(" ", start) + 1;
+  const ende = Math.min(text.length, start + laenge); let aus = start ? "… " : "", p = start;
+  for (const [i, n] of funde) if (i >= p && i + n <= ende) { aus += abEsc(text.slice(p, i)) + "<mark>" + abEsc(text.slice(i, i + n)) + "</mark>"; p = i + n; }
+  return aus + abEsc(text.slice(p, ende)) + (ende < text.length ? " …" : "");
+}
+
+const qsLaeuft = new Map(), qsMemo = new Map(); let swUhr = 0;
+function qsState() {
+  return {
+    qsStand: 0, // zählt hoch, sobald ein Verzeichnis fertig ist – dann zeichnen sich die Seitenangaben neu
+    sw: null,   // Fenster „Seiten wählen“: { quellen, such, treffer, an: { Quelle: [Seiten] }, auto, dazuQ, dazuNr, fertig(wahl | null) }
+
+    qsLang(quellen) { return quellen.reduce((n, q) => n + qlNutzText(q).length, 0) > kiQuelleMax(); },
+    qsBereit(quellen) { return this.qsStand >= 0 && quellen.every((q) => qsAktuell(q)); },
+    async qsVorbereiten(quellen) {
+      for (const q of quellen) {
+        if (qsAktuell(q)) continue;
+        if (!qsLaeuft.has(q.id)) qsLaeuft.set(q.id, qsIndex(q).finally(() => { qsLaeuft.delete(q.id); this.qsStand++; }));
+        await qsLaeuft.get(q.id);
+      }
+      if (!quellen.every((q) => qsAktuell(q))) return this.qsVorbereiten(quellen); // Text hat sich währenddessen geändert
+    },
+    // Die passenden Seiten zu Thema und Wunsch (gemerkt, bis sich Quellen oder Suchwörter ändern)
+    qsWahl(quellen, such, max = KI_SUCHE_MAX) {
+      const k = JSON.stringify([quellen.map((q) => [q.id, q.text.length, q.auswahl || ""]), such, max]);
+      if (!qsMemo.has(k)) { if (qsMemo.size > 80) qsMemo.clear(); qsMemo.set(k, qsBeste(quellen, such, max)); }
+      return qsMemo.get(k);
+    },
+    qsSuchwoerter(thema, ober, wunsch) { return [{ t: thema || "", g: 1 }, { t: ober || "", g: thema?.trim() ? 0.5 : 1 }, { t: qsWunsch(wunsch), g: 1.2 }].filter((x) => x.t.trim()); },
+    qsThemaVon(b) { const s = this.dok.seiten.find((x) => x.bloecke.some((y) => y.id === b.id)); return this.qsSuchwoerter(s?.unterthema, this.dok.oberthema, b.kiWunsch); },
+
+    /* ---------- Was die KI für einen Baustein liest ---------- */
+    // null = alle Quellen ganz; sonst { wahl: { Quelle: [Seiten] }, fest: von Hand gewählt, wartet: Verzeichnis entsteht noch }
+    kiSeitenWahl(b) {
+      const quellen = this.kiQuellenDe(b), info = b.kiInfo && this.blockVon(b.kiInfo), fest = b.kiSeiten || info?.kiSeiten;
+      if (fest) {
+        const wahl = {}; for (const q of quellen) if (fest[q.id]?.length) wahl[q.id] = fest[q.id];
+        if (Object.keys(wahl).length) return { wahl, fest: true };
+      }
+      if (!this.qsLang(quellen)) return null;
+      if (!this.qsBereit(quellen)) { this.qsVorbereiten(quellen); return { wahl: {}, wartet: true }; }
+      return { wahl: this.qsWahl(quellen, this.qsThemaVon(info && !(b.kiWunsch || "").trim() ? info : b)) };
+    },
+    kiQuelltexte(b) {
+      const quellen = this.kiQuellenDe(b), s = this.kiSeitenWahl(b);
+      if (!s) return quellen.map((q) => ({ titel: q.titel || "", text: qlNutzText(q) }));
+      return quellen.filter((q) => s.wahl[q.id]).map((q) => ({ titel: q.titel || "", text: qsText(q, s.wahl[q.id]) }));
+    },
+    // „Fachkunde Bau S. 518–519“ je Quelle
+    qsZeilen(wahl) { return this.quellen.filter((q) => wahl?.[q.id]?.length).map((q) => ({ id: q.id, titel: q.titel || q.url || "Quelle", seiten: qsSeitenText(q, wahl[q.id]) })); },
+    qsAlsText(wahl) { return this.qsZeilen(wahl).map((z) => z.titel + ", " + z.seiten).join("; "); },
+
+    /* ---------- Fenster „Seiten wählen“ ---------- */
+    swBaustein(b) {
+      const quellen = this.kiQuellenDe(b), s = this.kiSeitenWahl(b), th = this.qsThemaVon(b);
+      this.swOeffnen({ quellen, such: th.map((x) => x.t).join(" "), wahl: s?.wahl || {}, auto: () => this.qsWahl(quellen, this.qsThemaVon(b)), fertig: (w) => { const y = this.blockVon(b.id); if (!y) return; if (w) y.kiSeiten = w; else delete y.kiSeiten; this.skQuellenNeu(); } });
+    },
+    async swOeffnen({ quellen, such, wahl, auto, fertig }) {
+      this.sw = { quellen: quellen.map((q) => q.id), such, treffer: [], an: abKopie(wahl || {}), auto, fertig, dazuQ: quellen[0]?.id || "", dazuNr: "", laedt: true };
+      const d = this.sw; await this.qsVorbereiten(quellen); if (this.sw !== d) return;
+      if (!Object.keys(d.an).length) d.an = abKopie(auto());
+      d.laedt = false; this.swSuchen();
+    },
+    swQuellen() { return this.quellen.filter((q) => this.sw?.quellen.includes(q.id)); },
+    swSuchenBald() { clearTimeout(swUhr); swUhr = setTimeout(() => this.sw && this.swSuchen(), 250); },
+    // Gewählte Seiten stehen oben, darunter die besten weiteren
+    swSuchen() {
+      const d = this.sw, quellen = this.swQuellen(), woerter = [...new Set(qsWoerter(d.such))], zeile = (q, nr, t) => ({ k: q.id + "-" + nr, id: q.id, nr, titel: q.titel || q.url, seite: qsSeitenText(q, [nr]), auszug: qsAuszug(t, woerter), zeichen: t.length });
+      const oben = quellen.flatMap((q) => (d.an[q.id] || []).map((nr) => { const t = qsAktuell(q)?.teile.find((x) => x.nr === nr); return t && zeile(q, nr, t.t); }).filter(Boolean)), da = new Set(oben.map((x) => x.k));
+      d.treffer = [...oben, ...qsSuche(quellen, [{ t: d.such, g: 1 }]).filter((x) => !da.has(x.q.id + "-" + x.nr)).slice(0, 24).map((x) => zeile(x.q, x.nr, x.t))];
+    },
+    swAn(z) { return !!this.sw?.an[z.id]?.includes(z.nr); },
+    swUmschalten(z) {
+      const l = new Set(this.sw.an[z.id] || []); l.has(z.nr) ? l.delete(z.nr) : l.add(z.nr);
+      if (l.size) this.sw.an[z.id] = [...l].sort((a, b) => a - b); else delete this.sw.an[z.id];
+    },
+    // Seite von Hand dazunehmen: Die Lehrkraft nennt die gedruckte Zahl, wenn KAUZ sie kennt
+    swDazu() {
+      const d = this.sw, q = this.quellen.find((x) => x.id === d.dazuQ), teile = q && qsAktuell(q)?.teile; if (!teile) return;
+      const vor = qsGedruckt(q) ? q.versatz : 0, nrs = (qlAuswahlLesen(d.dazuNr, 9999) || []).map((i) => i + vor).filter((i) => teile.some((t) => t.nr === i && t.t.trim()));
+      if (!nrs.length) { d.fehler = d.dazuNr.trim() ? "Diese Seite gibt es nicht oder sie hat keinen Text" : ""; return; }
+      d.an[q.id] = [...new Set([...(d.an[q.id] || []), ...nrs])].sort((a, b) => a - b); d.dazuNr = ""; d.fehler = ""; this.swSuchen();
+    },
+    swDazuText() { const q = this.quellen.find((x) => x.id === this.sw?.dazuQ); return !q ? "" : qsGedruckt(q) ? "Seite im Buch, z. B. 42–44" : qsIstSeite(q) ? "Seite im PDF, z. B. 42–44" : "Abschnitt, z. B. 3"; },
+    swZahl() { return Object.values(this.sw?.an || {}).reduce((n, l) => n + l.length, 0); },
+    swZeichen() { return this.swQuellen().reduce((n, q) => n + (this.sw.an[q.id] || []).reduce((m, nr) => m + (qsAktuell(q)?.teile.find((t) => t.nr === nr)?.t.length || 0), 0), 0); },
+    swGrund() {
+      if (!this.sw || this.sw.laedt) return "KAUZ sucht …";
+      const n = this.swZahl(), z = this.swZeichen(); if (!n) return "Wähle mindestens eine Seite";
+      return z > kiQuelleMax() ? "Das ist zu viel auf einmal. Nimm etwa " + Math.max(1, Math.ceil((n * (z - kiQuelleMax())) / z)) + " Seiten weg" : "";
+    },
+    swStand() { const n = this.swZahl(), t = KI_MOTOR.schreibtempo?.length ? Math.round(this.swZeichen() / 3 / KI_MOTOR.lesetempo / 5) * 5 : 0; return n + (n === 1 ? " Seite" : " Seiten") + " gewählt" + (t ? " · die KI liest etwa " + Math.max(5, t) + " s" : ""); },
+    swAutomatisch() { const d = this.sw; this.sw = null; d.fertig(null); },
+    swUebernehmen() {
+      if (this.swGrund()) return;
+      const d = this.sw, wahl = abKopie(d.an), gleich = JSON.stringify(Object.entries(wahl).sort()) === JSON.stringify(Object.entries(d.auto()).sort());
+      this.sw = null; d.fertig(gleich ? null : wahl); // unverändert → bleibt automatisch und wandert mit dem Thema mit
+    },
   };
 }
 /* ============================================================
@@ -16921,9 +17333,11 @@ function vlState() {
    ============================================================ */
 const KI_TYPEN = new Set(["text", "zuordnung", "mc", "rf", "reihe", "ablauf", "erklaeren", "kreuztab", "fehler", "kreuzwort", "suchsel", "rechnung", "diagramm"]); // füllbar (nicht: Inhaltsverzeichnis, QR-Code)
 const KI_PHASEN = { lesen: [0, 0.3], schreiben: [0.3, 0.95], pruefen: [0.95, 1] }; // Anteil der Phasen am Kreis
-// So viel Quelltext (Zeichen, alle verknüpften Quellen zusammen) liest die KI ganz – längere Quellen werden auf
-// die zum Thema passenden Abschnitte gekürzt. Grenze: Lesefenster des Modells (n_ctx 8192 Token, s. kiGemma).
-const KI_QUELLE_MAX = 16000;
+// So viel Quelltext (Zeichen, alle verknüpften Quellen zusammen, etwa 8 Buchseiten) liest die KI ganz. Aus längeren Quellen sucht
+// KAUZ die passenden Seiten heraus (suche.js). Grenze: Lesefenster des Modells in Token (KI_FENSTER, s. kiGemma); 16 384 kosten nur
+// 0,2 GB Grafikspeicher mehr als 8 192. Teuer ist das Lesen – ohne Grafikeinheit und auf langsamen Rechnern bleibt es deshalb bei der Hälfte.
+const KI_FENSTER = 16384, KI_QUELLE_MAX = 32000, KI_LESEN_LANGSAM = 120; // Token je Sekunde
+function kiQuelleMax() { return KI_MOTOR.cpu || KI_MOTOR.lesetempo < KI_LESEN_LANGSAM ? KI_QUELLE_MAX / 2 : KI_QUELLE_MAX; }
 // Kunstwörter aus dem Lehrer- und dem Kauzalltag, solange die KI arbeitet (wechseln alle KI_WORT_MS, zufällig, ohne baldige Wiederholung)
 const KI_WORTE = ["Kreidestauben", "Tafelwischen", "Spickzetteln", "Hausaufgabeln", "Rotstifteln", "Klassenbuchen", "Kopiererflüstern", "Zirkelschlagen",
   "Merksatzschmieden", "Overheadprojizieren", "Radiergummieren", "Vertretungsplanen", "Elternsprechtagen", "Kaffeeküchenphilosophieren",
@@ -17304,8 +17718,8 @@ function kiWunschAuszug(quellen, wunsch) {
   if (nachher < 300 || nachher > vorher * 0.8) return quellen;
   return neu.filter((q) => q.text);
 }
-// Lange Quellen kürzen: Abschnitte, die zum Thema passen, bleiben (in ihrer Reihenfolge)
-function kiQuellenAuszug(quellen, suchtext, max = KI_QUELLE_MAX, wunsch = "") {
+// Notnagel, falls trotz Seitensuche (suche.js) mehr Text ankommt, als ins Lesefenster passt: Abschnitte, die zum Thema passen, bleiben
+function kiQuellenAuszug(quellen, suchtext, max = kiQuelleMax(), wunsch = "") {
   const bl = quellen.map((q, i) => ({ kopf: `### Quelle ${i + 1}${q.titel ? ": " + q.titel : ""}`, text: q.text.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim() }));
   const ganz = bl.map((b) => b.kopf + "\n" + b.text).join("\n\n");
   if (ganz.length <= max) return ganz;
@@ -17514,6 +17928,8 @@ function kiPrompt(a) {
       "- Alle Antworten haben dieselbe Form wie die richtige: gleiche Wortart, gleiche Einheit, ungefähr gleich lang. Die richtige Antwort ist nicht die längste und nicht die genaueste.",
       "- Keine Scherzantworten, kein „alle Antworten“, kein „keine der Antworten“. Jede falsche Antwort ist eindeutig falsch.",
       "- Prüfe jede falsche Antwort an den QUELLEN: Trifft sie dort ebenfalls zu oder ist sie ein Teil der richtigen Antwort, ersetze sie. Besteht eine Regel aus mehreren Bedingungen (z. B. „mindestens 0,4 h und mindestens 4,5 cm“), gehören alle in die richtige Antwort, und keine falsche Antwort nennt eine davon allein.",
+      // Nur große KI: Die kleine fragte damit noch öfter offen und erfand Unterschiede (1.1.2027, 20 Fragen)
+      ...(KI_MODELL.id === "e2b" ? [] : ["- Nennen die QUELLEN zu einer Sache mehrere Aufgaben, Eigenschaften, Gründe oder Folgen, dann frage nicht „Welche Aufgabe hat …?“ oder „Wozu dient …?“: Darauf passen mehrere Antworten. Frage stattdessen nach dem Fachbegriff zu einer Beschreibung, nach einem Zahlenwert oder nach dem Unterschied zwischen zwei Begriffen."]),
       "- Jede Zahl kommt nur einmal vor. Ist die richtige Antwort ein Wert mit Einheit, haben alle falschen Antworten genau dieselbe Einheit.",
       "- Alles auf Deutsch.",
       `- Beispiel nur für das Format: {"frage": "Wie viele Sekunden hat eine Stunde?", "begruendung": "1 h = 60 min = 60 · 60 s = 3600 s", "rechnung": "60 · 60", "richtig": "3600 s", "falsch": [{"denkfehler": "nur einmal mit 60 malgenommen", "antwort": "60 s"}, {"denkfehler": "Komma um eine Stelle verschoben", "antwort": "360 s"}, {"denkfehler": "dreimal statt zweimal mit 60 malgenommen", "antwort": "216.000 s"}]}`);
@@ -17564,7 +17980,7 @@ function kiPrompt(a) {
     z.push("- Rechne in der Begründung Schritt für Schritt, von den Maßen des Bauteils bis zum Ergebnis. Frage nach dem Endergebnis für das ganze Bauteil. Bei einer Anzahl sind alle Antworten ganze Zahlen mit derselben Einheit.");
   const denkBudget = denken && a.denkAuto ? (a.typ === "mc" && kiMcRechenWunsch(a) ? 1024 : 512) : undefined;
   if (denken) max += 2500;
-  const nutzer = `QUELLEN:\n${a.quellen.length ? kiQuellenAuszug(a.quellen, thema, KI_QUELLE_MAX, a.wunsch) : "(keine)"}\n\nAUFTRAG:\n${z.join("\n")}`;
+  const nutzer = `QUELLEN:\n${a.quellen.length ? kiQuellenAuszug(a.quellen, thema, kiQuelleMax(), a.wunsch) : "(keine)"}\n\nAUFTRAG:\n${z.join("\n")}`;
   return { messages: [{ role: "system", content: KI_SYSTEM }, { role: "user", content: nutzer }], schema, kompakt, denken, denkBudget, denkenDann: direkt, max, erwartet, tokenSchaetzung: Math.round((KI_SYSTEM.length + nutzer.length) / 3.3) };
 }
 const KI_GRUENDLICH_TYPEN = new Set(["mc", "rf", "reihe"]);
@@ -18028,6 +18444,40 @@ function kiMcZahlFremd(frage, richtig, text) {
 }
 // Dasselbe für ganze Sätze: „Quer zu den Jahrringen schwindet Holz um 8 Prozent“. An 526 Zahlen aus gespeicherten Antworten geprüft: 5 Treffer, alle zu Recht
 const kiZahlFalsch = (satz, text) => [...String(satz).matchAll(/(?<![\p{L}\d.,\/])(\d+(?:[.,]\d+)?\s?(?:%|°C|\p{L}[\p{L}\/²³%-]*))/gu)].slice(0, 3).some((m) => kiMcZahlFremd("Wie " + satz.replace(m[1], "viel"), m[1], text));
+// „Wozu dient die Nachbehandlung?“ ✓ Erhärtung ✗ Vermeidung von Rissen: Nennt die Quelle zu einer Sache mehrere Aufgaben, Gründe oder Folgen,
+// ist die „falsche“ Antwort oft auch richtig. Geprüft nur bei offenen Fragen ohne Zahl: Steht die Falschantwort in einem Quellsatz über dieselbe
+// Sache oder neben der richtigen Antwort? Sätze mit „Er …“, „Außerdem …“ oder Aufzählungspunkt gehören noch zur Sache davor
+const KI_MC_OFFEN = /(?:^|[^\p{L}])(?:wozu|wofür|warum|weshalb|wodurch)(?!\p{L})|aufgabe|funktion|eigenschaft|wirkung|bewirk|auswirk|anforderung|vorteil|nachteil|zweck|maßnahme|möglichkeit|verfahren|beispiel|bestandteil|(?:^|\s)ziele?(?!\p{L})|(?:^|\s)(?:haupt)?gr(?:und|ünde)(?!\p{L})|ursache|merkmal|folgen?(?!\p{L})|(?:^|\s)dien(?:t|en)(?!\p{L})|(?:^|[^\p{L}])(?:was|wer|wovor|wovon|woraus|welche\p{L}*)\s.*(?:beeinfluss|schütz|verhinder|vermeide|verbesser|förder|gefährde|schade|beschädig|zerstör|abhäng|hängt|besteh|enthält)/iu;
+function kiMcSachSaetze(quellen) {
+  const aus = []; let davor = "", rest = 0, gruppe = 0;
+  for (const q of quellen) { davor = ""; for (const s of q.text.replace(/(?<!\p{L})(z|d|u|i|o|s)\.\s?(B|h|a|d|R|ä|o|u)\./gu, "$1$2").replace(/(?<!\p{L})(ca|bzw|usw|etc|ggf|evtl|max|min|Nr|Abb|Tab|vgl|inkl|Abs)\./gu, "$1").split(/(?<=[.!?:])\s+|\n+/)) { // „z. B.“ beendet keinen Satz
+    const t = s.trim(); if (!t) continue;
+    const haengt = rest > 0 && /^(?:[-–•*▪■]|\d+[.)]|er|sie|es|das (?:bedeutet|heißt|führt)|dies\p{L}*|außerdem|zudem|auch|ferner|weiterhin|dadurch|damit|dabei|dafür|hierfür|hierzu|grundlage dafür|zusätzlich)(?!\p{L})/iu.test(t);
+    if (haengt) rest--; else { gruppe++; davor = kiNorm(t); rest = /:$/.test(t) ? 6 : 3; }
+    if (t.length <= 400) aus.push({ s: kiNorm(t), gruppe, davor: haengt ? davor + " " + aus.slice(-4).map((x) => x.s).join(" ") : "", nahe: aus.slice(-2).map((x) => x.s).join(" ") });
+  } }
+  return aus;
+}
+// „Vermeidung von Rissen“, „Schutz vor Gefrieren“: Das Hauptwort dazu steht selten in der Quelle („…, sonst entstehen Schwindrisse“).
+// Dann zählt nur, wovor geschützt wird – und die Quelle muss es als Schaden oder Ziel nennen, in der Nähe der Sache
+const KI_MC_ABWEHR = /^(?:verm|verh|schu|reduz|verri|mind|abweh|vorbe|begre)(?:\p{L}*)$/u, KI_MC_SCHADEN = /nicht|kein|sonst|verring|gering|wenig|reduz|minder|senk|entsteh|vermeid|verhinder|schutz|schütz|gegen |zu schnell|zu früh|zu frueh|gefahr|schad|ohne /;
+const kiMcInhalt = (t) => [...new Set((kiNorm(t).match(/\p{L}{4,}/gu) || []).filter((w) => !KI_LEERWORT.has(w)).map((w) => kiStamm(w, 2)))];
+// „ausgleichen“ steht im Satz getrennt: „Er gleicht Unebenheiten aus.“
+const kiMcSteht = (s, w) => s.includes(w) || ((m) => !!m && new RegExp("\\s" + m[1] + "(?=[.,;]|$|\\s(?:und|sowie|oder)\\s)").test(s))(w.match(/^(auf|aus|ab|an|ein|zu|vor|nach|um)\p{L}{3}/u));
+// „Nachbehandlungsdauer“ steht in der Quelle als „Dauer der Nachbehandlung“: Bei langen Wörtern reicht der Anfang
+const kiMcNennt = (s, w) => s.includes(w) || (w.length >= 12 && s.includes(w.slice(0, 8)));
+function kiMcAuchRichtig(frage, richtig, falsch, quellen) {
+  if (!KI_MC_OFFEN.test(frage) || /\d/.test(frage + richtig)) return [];
+  const saetze = kiMcSachSaetze(quellen), R = kiMcInhalt(richtig);
+  const sache = kiMcInhalt(frage.replace(/\p{L}+/gu, (w) => (KI_MC_OFFEN.test(w) ? " " : w))).filter((w) => !KI_FRAGEWORT.has(w) && !/^(?:wicht|noti|gena|haup|erfu|ubern|aufw|bes(?:on|itz))/.test(w));
+  return falsch.filter((x) => {
+    const X = kiMcInhalt(x).filter((w) => !R.includes(w)); if (!X.length || /\d/.test(x)) return false;
+    const wovor = X.filter((w) => !KI_MC_ABWEHR.test(w));
+    if (wovor.length && wovor.length < X.length && saetze.some(({ s, nahe, davor }) => wovor.every((w) => s.includes(w)) && KI_MC_SCHADEN.test(s) && sache.some((w) => kiMcNennt(s, w) || kiMcNennt(nahe, w) || kiMcNennt(davor, w)))) return true;
+    return saetze.some(({ s, davor, gruppe }) => X.every((w) => kiMcSteht(s, w)) && X.some((w) => s.includes(w))
+      && ((sache.length && sache.filter((w) => kiMcNennt(s, w) || kiMcNennt(davor, w)).length >= Math.max(1, sache.length * 0.5)) || (R.length && saetze.some((y) => y.gruppe === gruppe && R.every((w) => kiMcSteht(y.s, w)) && R.some((w) => y.s.includes(w))))));
+  });
+}
 function kiMcAuswerten(a, d) {
   const quelleNorm = kiNorm(a.quellen.map((q) => q.text).join("\n"));
   const ohne = (x) => kiSauber(x).replace(/\[\[|\]\]/g, "").replace(/^(?:[a-f][.)]|[o○•])\s+/i, "").replace(/[.;]$/, "");
@@ -18106,12 +18556,16 @@ function kiMcAuswerten(a, d) {
     if (z && !gesehen.has("#" + z)) { gesehen.add("#" + z); falsch.push(x); }
   }
   if (falsch.length < a.anzahl - 1) return null;                              // immer volle Antwortzahl (sonst neuer Versuch)
+  // Falschantworten, die laut Quelle auch stimmen, nach hinten: gedruckt werden zuerst die übrigen
+  const auch = rechnung ? [] : kiMcAuchRichtig(frage, richtig, falsch, a.infotext ? [{ text: a.infotext }, ...a.quellen] : a.quellen); // im Skript fragt die KI nach dem Infotext
+  if (auch.length) falsch.sort((x, y) => auch.includes(x) - auch.includes(y));
+  const zuviel = falsch.slice(0, a.anzahl - 1).filter((x) => auch.includes(x));
   // dieselbe Frage oder dieselbe Sache gibt es schon auf dem Blatt
   // Ähnlicher Wortlaut zählt nur bei gleicher Art der Antwort: „Wie viel Zement …?“ (kg) und „Wie viele Säcke Zement …?“ sind zwei Aufgaben
   const w = kiFrageWoerter(frage), eRichtig = kiMcEinheit(richtig);
   const gleicheAntwort = (x) => !!x.richtig && kiMcSchluessel(x.richtig) === kiMcSchluessel(richtig), wieFrage = (x) => kiAehnlich(kiFrageWoerter(x.frage), w);
   const erg = { ...kiMcAnordnen({ frage, richtig, falsch: falsch.slice(0, a.anzahl - 1) }), begruendung: begr,
-    zweifel: fremd ? [`„${richtig}“ gehört in der Quelle vielleicht nicht zu „${fremd.wort}“`] : rechnung ? [] : kiMcGrenzHinweis(a.quellen, richtig), mcRoh: { frage, richtig, falsch, gerechnet: rw !== null } };
+    zweifel: fremd ? [`„${richtig}“ gehört in der Quelle vielleicht nicht zu „${fremd.wort}“`] : zuviel.length ? zuviel.map((x) => `„${x}“ könnte laut Quelle auch richtig sein`) : rechnung ? [] : kiMcGrenzHinweis(a.quellen, richtig), mcRoh: { frage, richtig, falsch, gerechnet: rw !== null } };
   const doppelt = (a.schon || []).find((x) => gleicheAntwort(x) || (wieFrage(x) >= 0.5 && (!x.richtig || kiMcEinheit(x.richtig) === eRichtig)));
   // Nur ähnlich („… entlang der Jahrringe?“ und „… quer zu den Jahrringen?“): lieber diese Frage als gar keine, wenn der zweite Versuch nichts bringt
   if (doppelt) return { zuWenig: 0, ...((a.schon || []).some((x) => gleicheAntwort(x) || wieFrage(x) >= 0.9 || !x.richtig) ? {} : { notfalls: erg, rang: fremd ? 3 : 2 }),
@@ -18124,6 +18578,8 @@ function kiMcAuswerten(a, d) {
   });
   if (fremd) return { zuWenig: 0, notfalls: erg, rang: 3,
     nochmal: `Frage und richtige Antwort passen nicht zusammen: „${richtig}“ gehört in den QUELLEN nicht zu „${fremd.wort}“. Dort steht: „${fremd.satz.slice(0, 200)}“ Schreibe die Aufgabe neu.` };
+  if (zuviel.length) return { zuWenig: 0, notfalls: erg, rang: 2,
+    nochmal: `Zu deiner Frage „${frage}“ passt laut QUELLEN auch ${zuviel.map((x) => "„" + x + "“").join(" und ")}. Die Frage hat also mehrere richtige Antworten. Stelle eine andere Frage, auf die nur eine Antwort passt: nach dem Fachbegriff zu einer Beschreibung oder nach einem Zahlenwert.` };
   if (zwilling) return { zuWenig: 0, notfalls: erg, rang: 1, nochmal: `Die Frage „${zwilling.frage}“ auf dem Arbeitsblatt hat fast dieselben Antworten. Stelle eine Frage zu einem ganz anderen Abschnitt der QUELLEN, mit anderen Antworten.` };
   return erg;
 }
@@ -18694,10 +19150,13 @@ const kiGemma = {
       const w = new bib.Wllama({ default: bib.wasm }, { suppressNativeLog: !/[?&]kilog\b/.test(location.search) });
       const teile = Array.from({ length: kiTeile(m) }, (_, i) => st.teile.get(kiTeilName(m, i)));
       // Nur Prozessor (Ampel gelb): keine Schicht auf die Grafikeinheit; N-Gramm-Vorhersage bringt dort gut 10 %
-      const art = this.cpu ? { n_gpu_layers: 0, spec_type: "ngram-simple" } : { n_gpu_layers: 999 };
+      // Grafikeinheit: in kleinen Happen lesen (n_ubatch). Mit der Voreinstellung 512 belegt jeder Happen sie bis zu 2 Sekunden, so lange
+      // steht die Anzeige. Gemessen beim Tippen (1.1.2027, Median/längster Hänger): E4B 890/2110 → 32/115 ms, E2B 190/630 → 32/80 ms;
+      // dafür dauert das Lesen gut ein Viertel länger
+      const art = this.cpu ? { n_ctx: KI_FENSTER / 2, n_gpu_layers: 0, spec_type: "ngram-simple" } : { n_ctx: KI_FENSTER, n_ubatch: m.id === "e2b" ? 64 : 32, n_gpu_layers: 999 };
       // Liest der Browser die Datei im Hintergrund selbst (Firefox), meldet niemand den Fortschritt: dann nach Zeit schätzen
       let gemeldet = false; const t0 = performance.now(), uhr = setInterval(() => { if (!gemeldet) fortschritt(Math.min(0.9, (performance.now() - t0) / (m.groesse / 4e5))); }, 400);
-      try { await kiMitKlassischemWorker(() => w.loadModel([new KiZaehlBlob(teile, (x) => { gemeldet = true; fortschritt(Math.min(0.99, x)); })], { n_ctx: 8192, n_parallel: 1, ...art, ...kiTestOptionen() })); } finally { clearInterval(uhr); }
+      try { await kiMitKlassischemWorker(() => w.loadModel([new KiZaehlBlob(teile, (x) => { gemeldet = true; fortschritt(Math.min(0.99, x)); })], { n_parallel: 1, ...art, ...kiTestOptionen() })); } finally { clearInterval(uhr); }
       if (signal.aborted) { await w.exit().catch(() => {}); throw kiAbbruchFehler(); }
       this.w = w; this.modell = m; this.vorgelesen = []; fortschritt(1);
     } finally { fertig(); }
@@ -19224,7 +19683,6 @@ function kiState() {
     WEBGPU_BROWSER,
     // Hilfe-Videos liegen auf kauz.baulehrer.de/hilfe/ (die Datei-Version lädt sie von dort, offline fehlen sie still)
     webgpuVideo(id) { return (upIstWeb() ? "" : "https://kauz.baulehrer.de/") + "hilfe/webgpu-" + id + ".webp"; },
-    kiQuelleMax: KI_QUELLE_MAX,
     kiModellId: KI_MODELL.id,   // gerade gewähltes Sprachmodell (e4b | e2b); Wahl der Lehrkraft: ui.kiModell (auto | e4b | e2b)
     kiSpeicher: {},             // gespeicherte Bytes je Modell
     kiLangsam: false,           // Hinweis „kleineres Modell wäre schneller“
@@ -19430,13 +19888,6 @@ function kiState() {
     /* ---------- Können? Quellen? ---------- */
     kiTyp(b) { return KI_TYPEN.has(b.typ) && (!KI_MOTOR.typen || KI_MOTOR.typen.has(b.typ)); },
     kiQuellen(b) { return (b.quellen?.length ? this.blockQuellen(b) : this.quellen).filter((q) => q.status === "ok" && qlNutzText(q).trim()); },
-    // Zusammen länger als das Lesefenster? Dann liest die KI nur passende Abschnitte – Hinweis in der Bubble-Karte
-    kiZuLang(b) {
-      const q = this.kiQuellenDe(b), n = q.reduce((s, x) => s + qlNutzText(x).length, 0);
-      if (n <= KI_QUELLE_MAX) return "";
-      const pdf = q.some((x) => x.typ === "pdf" && x.seiten > 1);
-      return "Zu lang, um alles zu lesen – die KI nimmt nur passende Abschnitte." + (pdf ? " Besser: in der Quelle nur die nötigen PDF-Seiten wählen." : "");
-    },
     // Die KI schreibt deutsch und belegt jedes Wort mit der Quelle – englische Quellen bleiben außen vor
     kiQuellenDe(b) { return this.kiQuellen(b).filter((q) => bsSprache(q.text) !== "en"); },
     // leer = darf füllen, sonst der Grund (steht in der Bubble-Karte und als Meldung beim Klick).
@@ -19538,7 +19989,8 @@ function kiState() {
         const b = this.blockVon(job.id); if (!b) return;
         const el = document.querySelector(`[data-block="${b.id}"]`);
         if (el?.contains(document.activeElement)) document.activeElement.blur(); // offenes Textfeld speichert, danach gesperrt
-        const auftrag = this.kiAuftrag(b); if (job.aendern) this.kiAendernAuftrag(b, auftrag, job.aendern);
+        if (this.kiSeitenWahl(b)?.wartet) { job.phase = "lesen"; this.kiWortWechsel(job); await this.qsVorbereiten(this.kiQuellenDe(b)); } // Seiten heraussuchen
+        const auftrag = this.kiAuftrag(b), seiten = this.kiSeitenWahl(b); if (job.aendern) this.kiAendernAuftrag(b, auftrag, job.aendern);
         const setze = (phase, a) => {
           if (!this.blockVon(job.id)) { ac.abort(); return; } // Bubble gelöscht (auch per Rückgängig)
           const [von, bis] = KI_PHASEN[phase]; job.phase = phase; job.anteil = Math.max(job.anteil, von + (bis - von) * Math.min(1, a));
@@ -19550,6 +20002,7 @@ function kiState() {
         const b2 = this.blockVon(job.id); if (!b2) return;
         // Einsetzen und Einpassen, solange der Kreis die Bubble noch verdeckt; erst dann erscheint der Inhalt
         const ersatz = this.kiEinsetzen(b2, erg, auftrag);
+        if (seiten) b2.kiGelesen = this.qsAlsText(seiten.wahl); else delete b2.kiGelesen;
         if (erg.zweifel?.length) b2.kiZweifel = erg.zweifel.slice(0, 6); else delete b2.kiZweifel;
         if (erg.pruefung) b2.kiGeprueft = true; else delete b2.kiGeprueft;
         await this.kiEinpassen(b2, ac.signal, auftrag, ersatz);
@@ -19581,7 +20034,7 @@ function kiState() {
       const a = { typ: b.typ === "ablauf" ? "reihe" : b.typ, art: b.art || "", lt: !!b.lt, anrede: this.profil.anrede === "du" ? "du" : "sie",
         oberthema: this.dok.oberthema || "", unterthema: s?.unterthema || "", wunsch: (b.kiWunsch || "").trim(), genau: !!this.ui.kiGenau, gruendlich: this.kiGruendlichAn, rechtschreibung: !!this.ui.kiRechtschreibung || !!kiTestOptionen().lt,
         denkAuto: !["an", "aus", true, false].includes(this.ui.kiGruendlich),
-        quellen: this.kiQuellenDe(b).map((q) => ({ titel: q.titel || "", text: qlNutzText(q) })) };
+        quellen: this.kiQuelltexte(b) };
       a.quellen = kiWunschAuszug(a.quellen, a.wunsch);
       if (b.typ === "text") {
         const el = ulEl(b), grob = el ? ulKapazitaet(el) : 60, lz = (n) => Math.max(3, Math.min(25, Math.round(n / 12)));
@@ -19623,7 +20076,7 @@ function kiState() {
       } else if (b.typ === "mc") {
         Object.assign(a, kiMcPlatz(b));
         // schon gestellte Fragen (andere MC-Bausteine) – die KI soll nach etwas anderem fragen
-        a.schon = this.dok.seiten.flatMap((x) => x.bloecke).filter((x) => x.typ === "mc" && x.id !== b.id && x.frage).map((x) => ({ frage: x.frage, richtig: (x.antworten || [])[x.richtig] || "", antworten: x.antworten || [] })).slice(0, 20);
+        a.schon = this.kiNachbarn(b).filter((x) => x.typ === "mc" && x.frage).map((x) => ({ frage: x.frage, richtig: (x.antworten || [])[x.richtig] || "", antworten: x.antworten || [] })).slice(0, 12);
         a.blattSchon = this.kiBlattSchon(b, true);
       } else {
         Object.assign(a, kiRaetselPlatz(b, b.typ === "zuordnung" ? this.zuLeer(b) : this.rtLeer(b)));
@@ -19639,16 +20092,20 @@ function kiState() {
       const i = b.kiInfo && b.kiInfo !== b.id && this.blockVon(b.kiInfo);
       return i?.typ === "text" ? kiBisher(i).replace(/\[\[|\]\]/g, "").trim() : "";
     },
+    // Alle anderen Bausteine, die nächsten Seiten zuerst: Im langen Skript zählt, was im selben Kapitel schon gefragt ist
+    kiNachbarn(b) {
+      const hier = this.dok.seiten.findIndex((s) => s.bloecke.some((x) => x.id === b.id));
+      return this.dok.seiten.map((s, i) => [Math.abs(i - hier), s]).sort((x, y) => x[0] - y[0]).flatMap(([, s]) => s.bloecke).filter((x) => x.id !== b.id);
+    },
     // Begriffe, die andere Rätsel, Zuordnungen und Lückentexte auf dem Blatt schon abfragen
     kiBegriffeSchon(b) {
-      const l = this.dok.seiten.flatMap((s) => s.bloecke).filter((x) => x.id !== b.id).flatMap((x) => x.typ === "zuordnung" ? (x.paare || []).map((p) => p.l) : x.typ === "kreuzwort" || x.typ === "suchsel" ? (x.woerter || []).map((w) => w.w) : x.typ === "erklaeren" ? (x.begriffe || []).map((w) => w.w) : []);
+      const l = this.kiNachbarn(b).flatMap((x) => x.typ === "zuordnung" ? (x.paare || []).map((p) => p.l) : x.typ === "kreuzwort" || x.typ === "suchsel" ? (x.woerter || []).map((w) => w.w) : x.typ === "erklaeren" ? (x.begriffe || []).map((w) => w.w) : []);
       return [...new Set(l.filter(Boolean).map((x) => x.trim()))].slice(0, 30);
     },
     // Klassenarbeit: Was andere Aufgaben auf dem Blatt schon abfragen – eine Aufgabe soll nicht die Lösung einer anderen verraten
     kiBlattSchon(b, ohneMc = false) {
       const l = [];
-      for (const x of this.dok.seiten.flatMap((s) => s.bloecke)) {
-        if (x.id === b.id) continue;
+      for (const x of this.kiNachbarn(b)) {
         if (x.typ === "mc" && !ohneMc && x.frage) l.push(x.frage + " – " + ((x.antworten || [])[x.richtig] || ""));
         if (x.typ === "rf") for (const y of x.aussagen || []) l.push(y.r ? y.t : y.k || y.t);
         if (x.typ === "erklaeren") for (const y of x.begriffe || []) l.push("Begriff erklären: " + y.w);
@@ -19787,13 +20244,22 @@ function kiState() {
 /* ============================================================
    KAUZ – Blatt aus Quelle: Quelle und Ziel wählen, KAUZ schlägt die Aufteilung vor und lässt alle Bausteine füllen.
    Jede Aufgabe erfährt, was die anderen auf dem Blatt schon abfragen (kiBlattSchon) – so wiederholt sich nichts.
+   Ziel „Skript“: Thema und Kapitel vorgeben, KAUZ sucht zu jedem Kapitel die Buchseiten (suche.js) und füllt Kapitel für Kapitel. So reicht
+   auch für mehrere Lehrbücher das normale Lesefenster, und hinten stehen die Quellen mit Seitenzahlen.
    ============================================================ */
 const BQ_ZIELE = [
   { id: "thema", label: "Neues Thema", text: "Infotext lesen und gleich damit arbeiten" },
   { id: "ueben", label: "Üben", text: "Lückentext, Zuordnung und Fragen" },
   { id: "wiederholen", label: "Wiederholen", text: "Rätsel und kurze Fragen zum Auffrischen" },
   { id: "arbeit", label: "Klassenarbeit", text: "Aufgaben ohne Hilfen, mit Musterlösung" },
+  { id: "skript", label: "Skript", text: "Mehrere Kapitel aus Lehrbüchern und anderen langen Quellen" },
 ];
+// Skript: je Kapitel eine Seite mit Infotext und Merke, auf Wunsch eine zweite mit Aufgaben zu diesem Infotext
+const SK_SEITEN = [
+  [["text", 0, 0, 3, 3], ["merke", 0, 3, 3, 1]],
+  [["luecke", 0, 0, 3, 1], ["rf", 0, 1, 3, 1], ["mc", 0, 2, 1, 1], ["mc", 1, 2, 1, 1], ["mc", 2, 2, 1, 1], ["reihe|erklaeren", 0, 3, 3, 1]],
+], SK_MAX = 24;
+let skUhr = 0;
 // Was in ein Feld kann: typ = Baustein, min = kleinste sinnvolle Größe
 const BQ_ARTEN = [
   { id: "text", typ: "text", label: "Infotext", icon: "i-text", h: 210, min: [1, 1] },
@@ -19849,26 +20315,58 @@ function bqState() {
     bqZiele: BQ_ZIELE,
     bqArt(k) { return BQ_ARTEN.find((x) => x.id === k) || BQ_ARTEN[0]; },
     get bqQuellen() { return this.quellen.filter((q) => q.status === "laedt" || q.text); },
-    get bqText() { return this.kiQuellenDe({ quellen: this.bq.quellen }).map((q) => qlNutzText(q)).join("\n"); },
+    // Lange Quellen: nur die Seiten, die KAUZ zum Thema heraussucht
+    get bqText() {
+      const q = this.kiQuellenDe({ quellen: this.bq.quellen }); if (!this.bqLang) return q.map((x) => qlNutzText(x)).join("\n");
+      const w = this.bqWahl; return q.filter((x) => w[x.id]).map((x) => qsText(x, w[x.id])).join("\n");
+    },
+    get bqLang() { return this.bq.ziel !== "skript" && !!this.bq.quellen.length && this.qsLang(this.kiQuellenDe({ quellen: this.bq.quellen })); },
+    get bqWahl() {
+      const d = this.bq, q = this.kiQuellenDe({ quellen: d.quellen }); if (d.fest) return d.fest;
+      if (!d.thema.trim() || !this.qsBereit(q)) return {};
+      return this.qsWahl(q, this.bqSuche());
+    },
+    bqSuche() { return this.qsSuchwoerter(this.bq.thema, this.dok.oberthema, this.bq.wunsch); },
+    bqVorbereiten() { const d = this.bq; if (d && (this.bqLang || d.ziel === "skript")) this.qsVorbereiten(this.kiQuellenDe({ quellen: d.quellen })).then(() => { if (this.bq !== d) return; if (d.ziel === "skript") this.skAlleSuchen(); else this.bqNeuPlanen(); }); },
+    // Thema oder Seiten geändert: Aufteilung nur nachziehen, solange daran nichts von Hand geändert ist
+    bqNeuPlanen() { const d = this.bq; if (d && d.ziel !== "skript" && d.planAuto === JSON.stringify(d.plan)) this.bqPlanen(); },
+    bqThemaNeu() { clearTimeout(skUhr); skUhr = setTimeout(() => { const d = this.bq; if (!d) return; if (d.ziel === "skript") this.skAlleSuchen(); else if (this.bqLang) this.bqNeuPlanen(); }, 300); },
+    bqSeitenWaehlen() {
+      const d = this.bq, quellen = this.kiQuellenDe({ quellen: d.quellen });
+      this.swOeffnen({ quellen, such: [d.thema, qsWunsch(d.wunsch)].join(" ").trim(), wahl: this.bqWahl, auto: () => this.qsWahl(quellen, this.bqSuche()), fertig: (w) => { d.fest = w; this.bqNeuPlanen(); } });
+    },
 
     bqOeffnen(id) {
       const da = this.bqQuellen, q = da.find((x) => x.id === id) || (da.length === 1 ? da[0] : null);
-      this.bq = { quellen: q ? [q.id] : [], ziel: "thema", seiten: 1, thema: q ? bqThema(q.titel) : "", wunsch: "", plan: [], wahl: "" };
-      this.bqPlanen();
+      // Der Titel eines ganzen Buchs ist kein Thema
+      this.bq = { quellen: q ? [q.id] : [], ziel: "thema", seiten: 1, thema: q && !this.qsLang([q]) ? bqThema(q.titel) : "", wunsch: "", plan: [], planAuto: "", wahl: "", fest: null, kapitel: [], inhalt: true, nachweis: true };
+      this.bqPlanen(); this.bqVorbereiten();
     },
     bqQuelle(id) {
-      const d = this.bq, vorher = bqThema(this.quellen.find((x) => x.id === d.quellen[0])?.titel);
+      const d = this.bq, vorher = bqThema(this.quellen.find((x) => x.id === d.quellen[0])?.titel); d.fest = null;
       d.quellen = d.quellen.includes(id) ? d.quellen.filter((x) => x !== id) : [...d.quellen, id];
-      if (!d.thema.trim() || d.thema === vorher) d.thema = bqThema(this.quellen.find((x) => x.id === d.quellen[0])?.titel); // nur der Vorschlag wandert mit
+      // nur der Vorschlag wandert mit
+      if (d.ziel !== "skript" && (!d.thema.trim() || d.thema === vorher)) d.thema = this.bqLang ? "" : bqThema(this.quellen.find((x) => x.id === d.quellen[0])?.titel);
+      for (const k of d.kapitel) k.fest = false;
+      this.bqPlanen(); this.bqVorbereiten();
+    },
+    bqSetzen(teil) {
+      const d = this.bq, neu = teil.ziel === "skript" && d.ziel !== "skript"; Object.assign(d, teil);
+      if (neu) {
+        if (this.dok.oberthema) d.thema = this.dok.oberthema;
+        if (!d.quellen.length) d.quellen = this.bqQuellen.filter((q) => bsSprache(q.text) !== "en").map((q) => q.id);
+        if (!d.kapitel.length) for (let i = 0; i < 3; i++) this.skNeu(false);
+        this.bqVorbereiten();
+      }
       this.bqPlanen();
     },
-    bqSetzen(teil) { Object.assign(this.bq, teil); this.bqPlanen(); },
     bqPlanen() {
+      if (this.bq.ziel === "skript") { this.bq.plan = []; return; }
       const d = this.bq, t = d.quellen.length ? this.bqText : "", kann = { reihe: kiHatAblauf(t, 3), rechnung: kiRwHatMasse(t) && /\d/.test(t) };
       const seiten = [...BQ_PLAENE[d.ziel][d.seiten - 1]], n = bsWoerter(t);
       const eng = d.ziel === "thema" && t && BQ_THEMA.find((x) => n < x.unter && d.seiten >= (x.seiten || 1)); if (eng) seiten[0] = eng.seite;
       d.plan = seiten.map((s) => s.map(([k, x, y, w, h]) => ({ k: k.split("|").find((a, i, l) => i === l.length - 1 || kann[a] !== false), x, y, w, h })));
-      d.wahl = "";
+      d.wahl = ""; d.planAuto = JSON.stringify(d.plan);
     },
     // Auswahlmenü eines Feldes: dorthin, wo im Fenster mehr Platz ist, und höchstens so hoch wie dieser Platz
     bqMenueLage(el) {
@@ -19881,32 +20379,38 @@ function bqState() {
     },
     // Auswahl für ein Feld: nur, was in seine Größe passt
     bqMoeglich(f) { return BQ_ARTEN.filter((a) => f.w >= a.min[0] && f.h >= a.min[1] && (a.id !== "kreuztab" || this.kiModellId !== "e2b")); },
-    bqAnzahl() { return this.bq.plan.flat().filter((f) => f.k).length; },
+    bqFelder() { return this.bq.ziel === "skript" ? this.skKapitel().flatMap(() => SK_SEITEN.slice(0, this.bq.seiten).flat().map(([k]) => ({ k: k.split("|").at(-1) }))) : this.bq.plan.flat().filter((f) => f.k); },
+    bqAnzahl() { return this.bqFelder().length; },
     // Warum geht es (noch) nicht? leer = los
     bqGrund() {
       const d = this.bq;
       if (!d.quellen.length) return "Wähle eine Quelle";
       if (d.quellen.some((id) => this.quellen.find((q) => q.id === id)?.status === "laedt")) return "Die Quelle lädt noch";
       if (!this.kiQuellenDe({ quellen: d.quellen }).length) return this.kiQuellen({ quellen: d.quellen }).length ? "Die Quelle ist auf Englisch – die KI schreibt nur aus deutschen Quellen" : "Die Quelle enthält keinen Text";
+      if (d.ziel === "skript") return this.skGrund();
+      if (this.bqLang && !d.fest && !d.thema.trim()) return "Nenne das Thema, dann sucht KAUZ die passenden Seiten heraus";
+      if (this.bqLang && !this.qsBereit(this.kiQuellenDe({ quellen: d.quellen }))) return "KAUZ blättert durch die Quellen …";
       return this.bqAnzahl() ? "" : "Wähle mindestens einen Baustein";
     },
     bqHinweis() {
       const d = this.bq; if (this.bqGrund()) return "";
+      if (d.ziel === "skript") return this.bqDauer();
       const n = bsWoerter(this.bqText);
-      if (d.quellen.some((id) => this.quelleLang(this.quellen.find((q) => q.id === id) || {}))) return "Die Quelle ist sehr lang. Besser wird es, wenn du dort nur die nötigen Seiten wählst.";
       return n < 60 * this.bqAnzahl() * 0.5 ? `Die Quelle ist kurz (${n} Wörter). Für so viele Bausteine kann der Inhalt knapp werden.` : this.bqDauer();
     },
     // „Dauert etwa 3 Minuten“: Schreibtempo aus den letzten Aufträgen; vor dem ersten kennt KAUZ den Rechner noch nicht
     bqDauer() {
-      const t = [...(KI_MOTOR.schreibtempo || [])].sort((a, b) => a - b), tempo = t[t.length >> 1], felder = this.bq.plan.flat().filter((f) => f.k);
+      const t = [...(KI_MOTOR.schreibtempo || [])].sort((a, b) => a - b), tempo = t[t.length >> 1], felder = this.bqFelder();
       if (!tempo) return felder.length > 2 ? "Das dauert ein paar Minuten. Du kannst dabei weiterarbeiten." : "";
       const genau = this.kiStufe === "sorgfaeltig", denken = this.kiGruendlichAn && (genau || this.kiModellId !== "e2b") ? BQ_DENKEN[genau ? "sorgfaeltig" : "ausgewogen"] : {};
-      const sek = felder.reduce((s, f) => s + 3 + (BQ_LAENGE[f.k] + (denken[f.k] || 0)) / tempo + (genau && !["text", "luecke", "merke", "aufgabe"].includes(f.k) ? 12 : 0), 0);
+      const sek = felder.reduce((s, f) => s + 3 + (BQ_LAENGE[f.k] + (denken[f.k] || 0)) / tempo + (genau && !["text", "luecke", "merke", "aufgabe"].includes(f.k) ? 12 : 0), 0)
+        + (this.bq.ziel === "skript" ? this.skKapitel().length * (KI_SUCHE_MAX / 3 / KI_MOTOR.lesetempo) * (Object.keys(denken).length && this.bq.seiten > 1 ? 2 : 1) : 0);
       return sek < 45 ? "Dauert weniger als eine Minute." : `Dauert etwa ${sek < 90 ? "eine Minute" : Math.round(sek / 60) + " Minuten"}. Du kannst dabei weiterarbeiten.`;
     },
 
     bqFuellen() {
       const d = this.bq; if (!d || this.bqGrund()) return;
+      if (d.ziel === "skript") return this.skFuellen();
       this.bq = null;
       if (this.dok.gruppe === "B") this.gruppeZeigen("A"); // Neues kommt aufs Original, Gruppe B zieht nach
       const neu = [];
@@ -19919,7 +20423,7 @@ function bqState() {
           const b = this.neuerBlock(this.bqArt(f.k).typ, { seite: s.id, x: f.x, y: f.y, w: f.w, h: f.h }, true);
           if (f.k === "merke" || f.k === "aufgabe") this.artSetzen(b, f.k);
           if (f.k === "luecke") { this.ltUmschalten(b); if (d.ziel === "arbeit") b.ltSpeicher = false; }
-          b.quellen = [...d.quellen]; if (d.wunsch.trim()) b.kiWunsch = d.wunsch.trim();
+          b.quellen = [...d.quellen]; if (d.fest) b.kiSeiten = abKopie(d.fest); if (d.wunsch.trim()) b.kiWunsch = d.wunsch.trim();
           neu.push({ b, k: f.k, s });
         }
       });
@@ -19931,6 +20435,82 @@ function bqState() {
       const rang = (x) => (x === info ? 0 : KI_GRUENDLICH_TYPEN.has(x.b.typ) || x.b.typ === "ablauf" ? 2 : 1);
       const liste = [...neu].sort((a, b) => rang(a) - rang(b)).map((x) => x.b), erste = this.dok.seiten.indexOf(neu[0].s);
       this.$nextTick(() => { this.zeigeSeite(erste); this.kiFuellen(liste); });
+    },
+
+    /* ---------- Skript: Kapitel für Kapitel aus langen Quellen ---------- */
+    skNeu(fokus = true) {
+      const d = this.bq; if (d.kapitel.length >= SK_MAX) return; const id = abId();
+      d.kapitel.push({ id, t: "", wahl: {}, fest: false, leer: false });
+      if (fokus) this.$nextTick(() => document.getElementById("sk-" + id)?.focus());
+    },
+    skWeg(k) { this.bq.kapitel = this.bq.kapitel.filter((x) => x.id !== k.id); if (!this.bq.kapitel.length) this.skNeu(); },
+    skKapitel() { return this.bq.kapitel.filter((k) => k.t.trim()); },
+    skQuellen() { return this.kiQuellenDe({ quellen: this.bq.quellen }); },
+    // Eine ganze Gliederung eingefügt: jede Zeile ein Kapitel, ohne Nummern und Seitenzahlen
+    skEinfuegen(ev, k) {
+      const l = (ev.clipboardData?.getData("text/plain") || "").split(/\r?\n/).map((z) => z.replace(/^\s*(?:\d+(?:\.\d+)*[.)]?|[-–•*])\s+/, "").replace(/[\s.…]+\d+\s*$/, "").trim()).filter(Boolean);
+      if (l.length < 2) return; ev.preventDefault();
+      const d = this.bq, i = d.kapitel.findIndex((x) => x.id === k.id), neu = l.map((t) => ({ id: abId(), t: t.slice(0, 80), wahl: {}, fest: false, leer: false }));
+      d.kapitel = [...d.kapitel.slice(0, i), ...(k.t.trim() ? [k] : []), ...neu, ...d.kapitel.slice(i + 1).filter((x) => x.t.trim())].slice(0, SK_MAX); this.skAlleSuchen();
+    },
+    skTippen(k) { k.fest = false; clearTimeout(skUhr); skUhr = setTimeout(() => this.bq && this.skAlleSuchen(), 300); },
+    skSuche(k) { return this.qsSuchwoerter(k.t, this.bq.thema); },
+    async skAlleSuchen() {
+      const d = this.bq, quellen = this.skQuellen(); if (!quellen.length) return;
+      await this.qsVorbereiten(quellen); if (this.bq !== d) return;
+      for (const k of d.kapitel) {
+        if (!k.t.trim()) { k.wahl = {}; k.leer = false; continue; }
+        if (k.fest) continue;
+        k.leer = !qsSuche(quellen, [{ t: k.t, g: 1 }]).length; k.wahl = k.leer ? {} : abKopie(this.qsWahl(quellen, this.skSuche(k)));
+      }
+    },
+    skSeitenWaehlen(k) {
+      const quellen = this.skQuellen(), auto = () => this.qsWahl(quellen, this.skSuche(k));
+      this.swOeffnen({ quellen, such: k.t, wahl: k.wahl, auto, fertig: (w) => { k.fest = !!w; k.leer = false; k.wahl = w || abKopie(auto()); } });
+    },
+    skGrund() {
+      const l = this.skKapitel(); if (!l.length) return "Schreibe auf, welche Kapitel das Skript haben soll";
+      if (!this.qsBereit(this.skQuellen())) return "KAUZ blättert durch die Quellen …";
+      const leer = l.find((k) => k.leer && !k.fest); if (leer) return `Zu „${leer.t.trim()}“ steht nichts in den Quellen. Schreibe es anders oder wähle Seiten`;
+      return l.some((k) => !Object.keys(k.wahl).length) ? "KAUZ sucht die Seiten …" : "";
+    },
+    skFuellen() {
+      const d = this.bq, kapitel = this.skKapitel(), liste = []; let erste = null;
+      const quellen = this.skQuellen(); this.bq = null;
+      if (this.dok.gruppe === "B") this.gruppeZeigen("A");
+      if (d.thema.trim()) this.dok.oberthema = d.thema.trim();
+      const seite = (thema) => {
+        const l = this.dok.seiten.at(-1); if (erste || l.bloecke.length || l.quer || l.deckblatt) this.neueSeite();
+        const s = this.dok.seiten.at(-1); s.unterthema = thema; erste ||= s; return s;
+      };
+      if (d.inhalt && !this.dok.seiten.some(abIstInhalt)) { const s = seite("Inhalt"); this.neuerBlock("inhalt", { seite: s.id, x: 0, y: 0, w: 3, h: kapitel.length > 9 ? 4 : kapitel.length > 4 ? 3 : 2 }, true); }
+      for (const k of kapitel) {
+        const text = quellen.filter((q) => k.wahl[q.id]).map((q) => qsText(q, k.wahl[q.id])).join("\n"), neu = []; let info = null;
+        for (const plan of SK_SEITEN.slice(0, d.seiten)) {
+          const s = seite(k.t.trim());
+          for (const [arten, x, y, w, h] of plan) {
+            const [a0, a1] = arten.split("|"), a = a1 && !kiHatAblauf(text, 3) ? a1 : a0, b = this.neuerBlock(this.bqArt(a).typ, { seite: s.id, x, y, w, h }, true);
+            if (a === "merke") this.artSetzen(b, "merke"); if (a === "luecke") this.ltUmschalten(b);
+            b.quellen = Object.keys(k.wahl); b.kiSeiten = abKopie(k.wahl);
+            if (!info) { info = b; b.skKapitel = true; } else if (a !== "merke") b.kiInfo = info.id; // Aufgaben fragen nur, was im Infotext steht
+            neu.push(b);
+          }
+        }
+        // Kapitel für Kapitel, darin erst alles ohne Nachdenken: So liest die KI die Seiten nur so oft wie nötig
+        const rang = (b) => (b === info ? 0 : KI_GRUENDLICH_TYPEN.has(b.typ) ? 2 : 1); liste.push(...neu.sort((a, b) => rang(a) - rang(b)));
+      }
+      if (d.nachweis) { const s = seite("Quellen"), b = this.neuerBlock("text", { seite: s.id, x: 0, y: 0, w: 3, h: kapitel.length > 12 ? 4 : kapitel.length > 5 ? 3 : 2 }, true); b.html = b.skQuellen = this.skQuellenHtml(); }
+      this.markiert = [];
+      const nr = this.dok.seiten.indexOf(erste); this.$nextTick(() => { this.zeigeSeite(nr); this.kiFuellen(liste); });
+    },
+    // Quellen mit Seitenzahlen, Kapitel für Kapitel
+    skQuellenHtml() {
+      return this.dok.seiten.flatMap((s) => s.bloecke.filter((b) => b.skKapitel && b.kiSeiten).map((b) => `<p><b>${abEsc(s.unterthema || "Kapitel")}</b><br>${this.qsZeilen(b.kiSeiten).map((z) => abEsc(z.titel + ", " + z.seiten)).join("<br>")}</p>`)).join("");
+    },
+    // Andere Seiten gewählt: Liste nachziehen – außer sie ist von Hand geändert
+    skQuellenNeu() {
+      const nur = (h) => String(h || "").replace(/<[^>]+>|\s+/g, "");
+      for (const b of this.dok.seiten.flatMap((s) => s.bloecke)) if (b.skQuellen && nur(b.skQuellen) === nur(b.html)) b.html = b.skQuellen = this.skQuellenHtml();
     },
   };
 }
@@ -19945,7 +20525,7 @@ function bqState() {
    Alles andere in B bleibt – auch, was man dort von Hand geändert, verschoben oder dazugestellt hat.
    ============================================================ */
 const GB_FELDER = ["vonA", "standA", "gbPlatz", "gbGleich"];
-const GB_NICHT = new Set([...GB_FELDER, "id", "kw", "ss", "bloecke", "kiPruefen", "kiZweifel", "kiGeprueft"]); // zählt nicht als Änderung
+const GB_NICHT = new Set([...GB_FELDER, "id", "kw", "ss", "bloecke", "kiPruefen", "kiZweifel", "kiGeprueft", "kiGelesen", "kiSeiten"]); // zählt nicht als Änderung
 const GB_PLATZ = new Set(["x", "y", "w", "h", "fit"]);
 const gbStand = (x) => pjHash(JSON.stringify(x, (k, v) => (GB_NICHT.has(k) ? undefined : v)));
 const gbInhalt = (b) => pjHash(JSON.stringify(b, (k, v) => (GB_NICHT.has(k) || GB_PLATZ.has(k) ? undefined : v)));
@@ -20382,7 +20962,7 @@ function stState() {
    Abgelegte Bausteine beginnen links oben (0, 0) und behalten ihre Lage zueinander.
    ============================================================ */
 // Was zum Projekt gehört und nicht in die Vorlage: Quellen, Prüfmarken der KI, Verweise zwischen Gruppe A und B
-const VO_OHNE = ["quellen", "kiPruefen", "kiZweifel", "kiGeprueft", "kiInfo", "kiBegruendung", "kiRwNr", ...GB_FELDER];
+const VO_OHNE = ["quellen", "kiSeiten", "kiGelesen", "skKapitel", "skQuellen", "kiPruefen", "kiZweifel", "kiGeprueft", "kiInfo", "kiBegruendung", "kiRwNr", ...GB_FELDER];
 // „Nur den Aufbau“: diese Einstellungen bleiben, der Inhalt geht
 const VO_AUFBAU = ["id", "typ", "x", "y", "w", "h", "art", "ohneKopf", "punkte", "kiWunsch", "speicher", "stufe", "sf", "sfAbstand", "lt", "ltSpeicher", "ltAnfang", "liste", "hilfen", "ffUeber", "berichtigen", "mischen", "titelPos", "nummern", "seitenzahl", "aufgaben", "sw"];
 let voDbP = null;
@@ -21097,6 +21677,18 @@ function kiDgProbe(a) {
    Bei jeder neuen Version (Datei VERSION) hier einen Eintrag ergänzen – build.sh bricht sonst ab.
    ============================================================ */
 const KAUZ_AENDERUNGEN = [
+  {
+    version: "3.2.0",
+    datum: "2027-01-02",
+    titel: "KAUZ 3.2 – Skripte aus ganzen Lehrbüchern",
+    punkte: [
+      { gross: true, text: "Neu unter „Blatt aus Quelle“: das Ziel „Skript“. Du gibst Thema und Kapitel vor, KAUZ sucht in deinen Lehrbüchern die passenden Seiten und schreibt Kapitel für Kapitel. Auf Wunsch kommen Aufgaben, ein Inhaltsverzeichnis und die Quellen mit Seitenzahlen dazu." },
+      { gross: true, text: "Lange Quellen: KAUZ gibt der KI jetzt ganze, passende Seiten statt einzelner Schnipsel. Am Baustein siehst du, welche Seiten das sind, und kannst andere wählen." },
+      { gross: true, text: "KAUZ bleibt beim Tippen flüssig, während die KI eine Quelle liest. Auch beim Einlesen großer PDFs steht das Fenster nicht mehr still." },
+      { text: "Kürzere Quellen liest die KI bis etwa 8 Seiten vollständig, vorher waren es 4." },
+      { text: "Ankreuzfragen: Trifft eine „falsche“ Antwort laut Quelle auch zu, tauscht KAUZ sie aus oder lässt die Frage neu stellen." },
+    ],
+  },
   {
     version: "3.1.1",
     datum: "2027-01-01",
@@ -22075,10 +22667,10 @@ function vbState() {
    Shell: Theme + Einstellungen. Editor: ab.js (Seite, Kopf/Fuß), oberflaeche.js (Leiste am Baustein, Seitenleiste auf dem Tablet, Einstellungsfenster),
    bausteine.js (Raster), raetsel.js, mc.js (Multiple Choice), aufgaben.js (Richtig/Falsch, Reihenfolge, Erklären, Punkte), kreuztab.js (Ankreuztabelle),
    fehler.js (Fehler finden), ablauf.js (Ablaufplan), diagramm.js, rechenweg.js + rechnen.js + formeln.js (Rechenweg, Rechenkern, Formelsammlung), skizze.js + skizze-formen.js (Skizze mit Maßen),
-   schreibfeld.js, quellen.js, bild.js (Bild-Baustein, Import-Dialog), format.js (Textformat, Überlauf), zip.js.
+   schreibfeld.js, quellen.js, suche.js (Seitensuche in langen Quellen), bild.js (Bild-Baustein, Import-Dialog), format.js (Textformat, Überlauf), zip.js.
    Projekt: projekt.js (.kauz.html), staende.js (frühere Stände im Browser), vorlagen.js (eigene Vorlagen), gruppen.js (Gruppe B ohne KI), verlauf.js (Rückgängig),
    praesentation.js + pz-datei.js + pz-player.js (Präsentation in der Datei).
-   KI: ki-motor.js … ki.js (Überblick in ki-motor.js), ki-aendern.js (leichter, schwerer, kürzer …), blatt.js (Blatt aus Quelle).
+   KI: ki-motor.js … ki.js (Überblick in ki-motor.js), ki-aendern.js (leichter, schwerer, kürzer …), blatt.js (Blatt aus Quelle, Skript).
    Rundherum: update.js (Version, Updates, Web-App), changelog.js, tour.js (Einführung), willkommen.js + video-untertitel.js (Startseite, Video), vbu.js (Prüfungs-Deckblätter).
    Oberfläche: src/html/1-symbole … 9-start.html · Stile: app.css, ab-seite.css, ab-bausteine.css, ab-inhalte.css, ab-bild-aufgaben.css, oberflaeche.css, tour.css und je
    eine Datei für Skizze, Ankreuztabelle/Fehler finden, Gruppen, Blatt aus Quelle, Stände und Präsentation (Reihenfolge: build.sh).
@@ -22120,14 +22712,14 @@ document.addEventListener("alpine:init", () => {
     },
     setTheme(id) { this.theme = id; document.documentElement.dataset.theme = id; this.applyThemeColor(); try { localStorage.setItem("kauz.theme", id); } catch {} },
     applyThemeColor() { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEMES.find((t) => t.id === this.theme)?.themeColor || "#FFFFFF"); },
-  }, abState(), obState(), bsState(), rtState(), mcState(), afState(), ktState(), ffState(), flState(), skState(), dgState(), rwState(), qlState(), bdState(), pjState(), pzState(), fmState(), sfState(), vlState(), kiState(), kaState(), bqState(), gbState(), stState(), voState(), upState(), tourState(), wkState(), vbState()));
+  }, abState(), obState(), bsState(), rtState(), mcState(), afState(), ktState(), ffState(), flState(), skState(), dgState(), rwState(), qlState(), qsState(), bdState(), pjState(), pzState(), fmState(), sfState(), vlState(), kiState(), kaState(), bqState(), gbState(), stState(), voState(), upState(), tourState(), wkState(), vbState()));
 });
 
 // Für die Kurzprüfung (scripts/pruefen.cjs): reine Textfunktionen, die sonst im Modul verborgen sind
 // Nur für Tests und Messreihen (scripts/pruefen.cjs, ki-test/): Helfer und der austauschbare KI-Motor
 // Alpine lehnt ein Versprechen ab, wenn eine Ein- oder Ausblendung abgebrochen wird. Das ist kein Fehler – nur diese Meldung bleibt aus der Konsole
 addEventListener("unhandledrejection", (e) => { if (e.reason?.isFromCancelledTransition) e.preventDefault(); });
-globalThis.kauzIntern = Object.freeze({ fmSaeubern, qlZeichen, qlNutzText, kiSaetze, kiOhneVerweis, kiWunschAuszug, kiGemma, kiPrompt, kiGrammatik, kiAuswerten, rwRechnen, rwNeueZahlen, stBehalten, bildPut: bdDbPut, bildWeg: bdDbDel,
+globalThis.kauzIntern = Object.freeze({ fmSaeubern, qlZeichen, qlNutzText, qlSeitenSaeubern, kiSaetze, kiOhneVerweis, kiWunschAuszug, qsBeste, qsSuche, qsIndex, qlVersatz, kiQuelleMax, kiGemma, kiPrompt, kiGrammatik, kiAuswerten, rwRechnen, rwNeueZahlen, stBehalten, bildPut: bdDbPut, bildWeg: bdDbDel,
   motor: () => KI_MOTOR, motorSetzen(m) { KI_MOTOR = m; } });
     </script>
     <script type="module">

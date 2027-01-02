@@ -148,6 +148,8 @@ Gleich schwer, aber Abschauen lohnt sich nicht mehr.
 
 - **Quellen:** PDF, Word, PowerPoint, Bilder (mit Texterkennung), Webseiten und YouTube-Videos – einfach in die Seitenleiste ziehen.
 - **Blatt aus Quelle:** Quelle und Ziel wählen – KAUZ schlägt eine Aufteilung vor, und die KI füllt alle Bausteine, ohne dass sich Aufgaben wiederholen.
+- **Skript aus Büchern:** Thema und Kapitel vorgeben – KAUZ sucht in deinen Lehrbüchern die passenden Seiten, schreibt Kapitel für Kapitel und nennt am Ende Buch und Seiten.
+- **Lange Quellen:** KAUZ zeigt am Baustein, welche Seiten die KI liest. Passt etwas nicht, tauschst du sie aus.
 - **Die KI füllt fast jeden Baustein** – Texte, Lückentexte, Ankreuzfragen, Richtig/Falsch, Reihenfolgen, Ablaufpläne, Ankreuztabellen, Fehlertexte, Rätsel, Zuordnungen, Rechenwege, Diagramme – **nur aus deinen Quellen**. Ein kurzer Wunsch genügt, etwa „nur Begriffe zur Bewehrung“.
 - **Die KI läuft auf deinem Rechner.** Deine Unterlagen gehen nicht ins Internet. Sie wird einmal heruntergeladen: die **große KI** (genauer, etwa 4,2 GB) oder auf schwächeren Rechnern die **kleine KI** (schneller, etwa 2,6 GB). KAUZ wählt selbst die passende.
 - **Nachbessern statt neu füllen:** „leichter“, „schwerer“, „kürzer“ oder „andere Frage“ am fertigen Baustein.
